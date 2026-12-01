@@ -17,3 +17,4 @@ Setup once: `mkdir -p /tmp/cadet-work/three && cd /tmp/cadet-work/three && npm p
 
 ## How each moment is reached
 New game by shuttle (name on the manifest), then the game's own `skipTo` to the minute; the first week's story stays on, so Day 1's briefing, shadow job, dinner with Zeke and the first Thursday and Sunday traditions all play as written. Needs are topped up before each shot so no hunger warnings show. Gotcha: `near('calder')` only works on her deck, so go to the Works bay first.
+- `upright/`: the first, upright storyboard and its stills (kept, superseded by the landscape one). `tests/winner-stays-on-wide-try.jpg`: the wide try at Winner Stays On.
