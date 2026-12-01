@@ -10,7 +10,7 @@ const INIT = `(() => { let vt = 1000; const cbs = []; performance.now = () => vt
   window.requestAnimationFrame = cb => { cbs.push(cb); return cbs.length; };
   window.__step = (n, dtMs) => { for (let k = 0; k < n; k++) { vt += dtMs; const q = cbs.splice(0); for (const cb of q) cb(vt); } }; })();`;
 // what a trailer frame never shows: Dev mode's card, tag and arrow, toasts and tips
-const CLEAN = '#dmSheet,#dmTag,#dmArrow,#dmCard,.dmNote{display:none!important} .devmode .hud{outline:none!important;box-shadow:none!important}';
+const CLEAN = '#dmSheet,#dmTag,#dmArrow,#dmCard,.dmNote{display:none!important} #devPoint{display:none!important} .devmode .hud{outline:none!important;box-shadow:none!important;border:1px solid var(--line)!important;cursor:default!important}';
 async function open(o = {}) {
   const THREE = fs.readFileSync(WORK + '/three/package/build/three.min.js', 'utf8');
   const html = fs.readFileSync(o.game || GAME, 'utf8'); const i = html.lastIndexOf('})();');
