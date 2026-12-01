@@ -8,6 +8,7 @@ const cap = async (g, name, n, o = {}) => {   // o.z [from, to] zoom, o.lapse k 
   const ONLY = process.env.TR_ONLY ? process.env.TR_ONLY.split(',') : null, dry = ONLY && !ONLY.includes(name);   // TR_ONLY=lathe,repair: the other shots are played through, not filmed
   const dir = `${OUT}/${name}`; if (!dry) fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); await g.hide('Tap your device');
   const t0 = Date.now(), c0 = await g.ev('clockText()');
+  if (o.off) await g.ev(`(() => { const W = innerWidth, H = innerHeight; camera.setViewOffset(W, H, ${o.off[0]} * W, ${o.off[1]} * H, W, H); camera.updateProjectionMatrix(); })(); 0`);   // o.off [x, y]: the framing shifted by this share of the screen (keeps a neighbouring room out of shot)
   for (let i = 0; i < n; i++) {
     if (o.at && o.at[i]) await o.at[i]();
     if (o.z) await g.ev(`camera.zoom = ${(o.z[0] + (o.z[1] - o.z[0]) * i / (n - 1)).toFixed(5)}; camera.updateProjectionMatrix(); 0`);
@@ -51,6 +52,29 @@ const PARTS = {
     const walk = () => g.ev("(() => { const a = TRL.crew('torres-zeke'); if (!a) return; const c = nearestOpen(a.x, a.z, player); if (c) playerGo(c); })()");
     await g.zoom(1.0); await walk(); await g.run(15); const at = {}; for (let f = 0; f < 150; f += 12) at[f] = walk;
     await cap(g, 'tour', 150, { z: [1.0, 1.06], at });
+  },
+  async plaza(g) {   // cut 3's arrival shot: the same tour, but filmed as the lift lets you out onto Deck 3's lift plaza behind Zeke (not the mess)
+    await begin(g); await g.hud(false); await g.run(300);
+    for (let i = 0; i < 500; i++) { await g.full();
+      const st = JSON.parse(await g.ev("JSON.stringify([SHIP.intro.step, deckDef.num, !!DIALOGUE, typeof DEV !== 'undefined' && DEV.open, !!TRL.crew('torres-zeke')])"));
+      if (st[1] === 3) break;
+      const lift = await g.ev("(() => { const s = introStepById(SHIP.intro.step), d = s && s.checkpoint && s.checkpoint.deck; if (d && d !== deckDef.num && /lift/i.test(document.getElementById('room').textContent)) { goToDeck(d); return d; } return 0; })()"); if (lift) { console.log('lift to', lift); if (lift === 3) break; await g.run(60); continue; }
+      if (st[2]) await g.skipTalk();
+      else if (st[3]) await g.ev('deviceClose()');
+      else if (st[0] === 'stow') await g.ev("(() => { const w = clothesWardrobe(); if (w && w.tile) player.obj.position.copy(cellPos(...w.tile)); wardrobeUse(); })()");
+      else if (st[4]) await g.ev("TRL.near('torres-zeke')");
+      else await g.ev('TRL.use()');
+      await g.run(90); }
+    const walk = () => g.ev("(() => { const a = TRL.crew('torres-zeke'); if (!a) return; const c = nearestOpen(a.x, a.z, player); if (c) playerGo(c); })()");
+    await g.zoom(+(process.env.TR_PLAZA_Z || 1.1)); await g.run(+(process.env.TR_PLAZA_PRE || 20)); await walk(); const at = {}; for (let f = 0; f < 160; f += 12) at[f] = walk;
+    await cap(g, 'plaza', +(process.env.TR_PLAZA_N || 120), { z: [+(process.env.TR_PLAZA_Z || 1.1), +(process.env.TR_PLAZA_Z || 1.1) + 0.06], at, off: (process.env.TR_PLAZA_OFF || '-0.2,0').split(',').map(Number) });
+  },
+  async wash(g) {   // cut 3's morning shot: the Deck 4 washroom before breakfast; you walk in from the corridor to the basins (the game's own tap, walk and wash)
+    await begin(g); await g.run(200); await g.to(+(process.env.TR_WASH_T || 6 * 60 + 33)); await g.ev("TRL.go(4, 'p')"); await g.run(30);
+    const c = (process.env.TR_WASH_FROM || '6,4'); await g.ev(`player.obj.position.copy(cellPos(${c})); target.copy(player.obj.position).setY(.7); lastRoom = null; 0`); await g.run(60); await g.zoom(1.15);
+    console.log('wash', await g.ev("(() => { const P = new THREE.Vector3(); let best = null, bd = 1e9; for (const i of ITEMS) { if (!i.hit || !/^Basins/.test(i.t)) continue; i.hit.getWorldPosition(P); const d = Math.hypot(P.x - player.obj.position.x, P.z - player.obj.position.z); if (d < bd) { bd = d; best = [i, P.clone()]; } } return best ? best[0].t + ':' + !!playerTap(best[0], best[1].clone(), best[1].clone()) + ' ' + bd.toFixed(1) : 'none'; })()"));
+    await g.run(+(process.env.TR_WASH_PRE || 14));
+    await cap(g, 'wash', +(process.env.TR_WASH_N || 130), { z: [1.4, 1.5], off: (process.env.TR_WASH_OFF || '0.12,-0.08').split(',').map(Number) }); console.log(await g.info());
   },
   async work(g) {
     await begin(g); await g.run(200); await g.to(8 * 60 + 52); await g.ev("TRL.go(5, 'w')"); await g.run(30); await g.ev("TRL.near('calder')"); await g.run(120);
