@@ -6,7 +6,7 @@ const H = require('./drive.js'); const { execSync } = require('child_process'); 
 const secs = +(process.argv[2] || 3), out = process.argv[3] || '/tmp/cadet-work/walk';
 (async () => { process.env.TR_OUT = out; const g = await H.start('frames', { dsf: 2 });
   await g.page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important}' });   // page fades run on real time: off while filming
-  await g.sign(); await g.run(200); await g.to(7 * 60 + 25); await g.ev("deviceShow('home'); deviceClose()");
+  await g.sign(); await g.run(200); await g.zoom(g.z); await g.to(7 * 60 + 25); await g.ev("deviceShow('home'); deviceClose()");
   await g.ev("TRL.go(3, '=')"); await g.run(90);          // the promenade on Deck 3 at breakfast time
   // walk to the servery the game's own way: the open tile beside it, through playerGo (what a tap on the floor does)
   console.log('walk to', await g.ev("(() => { const it = ITEMS.find(i => i.hit && /^Servery/.test(i.t)); if (!it) return 'no servery'; const P = new THREE.Vector3(); it.hit.getWorldPosition(P); const c = nearestOpen(P.x, P.z, player); return JSON.stringify([it.t, c, playerGo(c)]); })()"));

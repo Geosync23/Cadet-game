@@ -17,7 +17,7 @@ async function open(o = {}) {
   const tmp = path.join(WORK, `trailer_${process.pid}.html`);
   fs.writeFileSync(tmp, html.slice(0, i) + 'window.__sc = src => eval(src);\n' + html.slice(i));
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
-  const ctx = await b.newContext({ viewport: { width: o.w || 540, height: o.h || 960 }, deviceScaleFactor: o.dsf || 2, hasTouch: true, isMobile: true });
+  const ctx = await b.newContext({ viewport: { width: o.w || 960, height: o.h || 540 }, deviceScaleFactor: o.dsf || 2, hasTouch: true, isMobile: true });
   const page = await ctx.newPage(); const errs = [];
   page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); page.on('pageerror', e => errs.push('pageerror ' + e.message));
   await page.route(/three\.min\.js/, r => r.fulfill({ body: THREE, contentType: 'application/javascript' }));

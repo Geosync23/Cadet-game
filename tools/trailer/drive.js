@@ -23,7 +23,7 @@ exports.start = async (name, o = {}) => { const g = await open({ hash: '#dev', d
   await g.page.addStyleTag({ content: '.controls,#toast,.toast,#needStrip,#needFx,#devHu,.devhu,#devBtn,#devMail,#trkBtn,#seatBtn,#handBtns,#putDown,.ixpin,.ixlab,.nf,.devtip,#hobbyBtn,#repairBtn,#liftBtn,#ixGoal{display:none!important} body.nohud .hud{display:none!important}' });
   g.full = () => g.ev("NEED_KEYS.forEach(k => SHIP.player.needs[k] = 100)");
   g.walls = m => g.ev(`(() => { for (let i = 0; i < 3 && wallsMode !== '${m}'; i++) wallsBtn.onclick(); return wallsMode; })()`);
-  g.zoom = z => g.ev(`camera.zoom = ${z}; camera.updateProjectionMatrix(); 0`);
+  g.z = +(process.env.TR_ZOOM || 1.15); g.zoom = z => { g.z = z; return g.ev(`camera.zoom = ${z}; camera.updateProjectionMatrix(); 0`); };
   g.to = async (abs) => { await g.ev(`skipTo(${abs})`); await g.run(3); await g.full(); };
   g.tap = async (what) => { const p = JSON.parse(await g.ev(typeof what === 'string' ? `JSON.stringify(TRL.crewScr('${what}'))` : `JSON.stringify(TRL.itemScr(${what}))`)); if (!p) { console.log('tap: not found', String(what)); return false; } await g.page.touchscreen.tap(p[0], p[1]); await g.run(4); return p; };
   g.hide = (txt) => g.page.evaluate(t => { for (const e of document.querySelectorAll('body *')) if (e.children.length === 0 && e.textContent.trim() === t) (e.closest('div,button') || e).style.display = 'none'; }, txt);
@@ -31,7 +31,7 @@ exports.start = async (name, o = {}) => { const g = await open({ hash: '#dev', d
   g.btns = () => g.page.evaluate(() => [...document.querySelectorAll('button')].filter(b => b.offsetParent && !b.closest('.controls') && b.getBoundingClientRect().width > 0 && getComputedStyle(b).display !== 'none').map(b => b.textContent.trim().slice(0, 28)));
   g.click = re => g.page.evaluate(src => { const r = new RegExp(src, 'i'); const b = [...document.querySelectorAll('button')].find(b => b.offsetParent && r.test(b.textContent)); if (b) b.click(); return !!b; }, re);
   let k = 0; g.D = D; g.info = () => g.ev('TRL.info()');
-  g.snap = async (label) => { await g.hide('Tap your device'); await g.sleep(150); const p = `${D}/${String(k++).padStart(2, '0')}${label ? '-' + String(label).replace(/[^a-z0-9]+/gi, '_').slice(0, 30) : ''}.png`; await g.shot(p); console.log(k - 1, label || '', (await g.info()).slice(0, 240)); };
+  g.snap = async (label) => { await g.hide('Tap your device'); if (Math.abs(await g.ev('camera.zoom') - g.z) > 0.01) await g.zoom(g.z); await g.run(1); await g.sleep(150); const p = `${D}/${String(k++).padStart(2, '0')}${label ? '-' + String(label).replace(/[^a-z0-9]+/gi, '_').slice(0, 30) : ''}.png`; await g.shot(p); console.log(k - 1, label || '', (await g.info()).slice(0, 240)); };
   g.sign = async () => { await g.run(10); await g.page.fill('form input', 'Robin'); await g.page.tap('text=Sign and go aboard'); await g.run(30); };
   g.clock = async () => { const t = await g.ev('shipNow()'); return t; };
   g.until = async (abs, chunk = 15) => { for (let i = 0; i < 4000 && await g.ev('shipNow()') < abs; i++) await g.run(chunk); };   // real frames up to a ship minute (lights, crowds settle)

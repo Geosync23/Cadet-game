@@ -7,7 +7,7 @@
 const { open } = require('./lib'); const fs = require('fs');
 const [out, secs = '60', from = '5.5'] = process.argv.slice(2);
 (async () => {
-  const g = await open({ hash: '#title', dsf: 1, realClock: true, clean: false, w: 390, h: 700 });
+  const g = await open({ hash: '#title', dsf: 1, realClock: true, clean: false });
   const t0 = Date.now();
   const r = await g.page.evaluate(async ([secs, from]) => {
     const SND = window.__sc('SND'), sr = 48000, off = new OfflineAudioContext(2, sr * secs, sr);
