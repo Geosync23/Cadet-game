@@ -5,12 +5,14 @@
 const H = require('./drive.js'); const fs = require('fs'); const DAY = n => (n - 1) * 1440;
 const OUT = process.env.TR_FILM || '/tmp/cadet-work/film';
 const cap = async (g, name, n, o = {}) => {   // o.z [from, to] zoom, o.lapse k (k game frames per film frame), o.at { frame: fn }
-  const dir = `${OUT}/${name}`; fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); await g.hide('Tap your device');
+  const ONLY = process.env.TR_ONLY ? process.env.TR_ONLY.split(',') : null, dry = ONLY && !ONLY.includes(name);   // TR_ONLY=lathe,repair: the other shots are played through, not filmed
+  const dir = `${OUT}/${name}`; if (!dry) fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); await g.hide('Tap your device');
   const t0 = Date.now(), c0 = await g.ev('clockText()');
   for (let i = 0; i < n; i++) {
     if (o.at && o.at[i]) await o.at[i]();
     if (o.z) await g.ev(`camera.zoom = ${(o.z[0] + (o.z[1] - o.z[0]) * i / (n - 1)).toFixed(5)}; camera.updateProjectionMatrix(); 0`);
     if (o.lapse > 1) await g.page.evaluate(([k, dt]) => { window.__skip = true; window.__step(k, dt); window.__skip = false; }, [o.lapse - 1, 1000 / 30]);
+    if (dry) { await g.page.evaluate(dt => { window.__skip = true; window.__step(1, dt); window.__skip = false; }, 1000 / 30); continue; }
     await g.step(1); await g.page.screenshot({ path: `${dir}/f${String(i).padStart(4, '0')}.jpg`, type: 'jpeg', quality: 95 });
   }
   console.log(`SHOT ${name}: ${n} frames, ${c0} to ${await g.ev('clockText()')}, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
