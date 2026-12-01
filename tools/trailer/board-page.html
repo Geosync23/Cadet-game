@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trailer storyboard</title>
+<style>
+:root{--bg:#0b1420;--card:#101c2b;--line:rgba(150,200,196,.22);--ink:#e8eef0;--muted:#9fb3b8;--crt:#6ff0dc;--dim:#4ab1a3;--gold:#e2b653}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+h1{font:600 26px/1.2 ui-monospace,Menlo,Consolas,monospace;color:#e8fffb;letter-spacing:.04em;margin:8px 0 6px}
+.lede{color:var(--muted);margin:0 0 18px}
+h2{font-size:18px;margin:0}h3{font-size:17px;margin:26px 0 8px;color:#e8fffb}
+.beat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;margin:0 0 18px}
+.beat header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:10px}
+.t{font:600 13px ui-monospace,Menlo,Consolas,monospace;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.words{flex-basis:100%;margin:4px 0 0;font:600 16px/1.35 ui-monospace,Menlo,Consolas,monospace;color:var(--crt)}.words::before{content:"> ";color:var(--dim)}
+.row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px;-webkit-overflow-scrolling:touch}
+figure{flex:0 0 min(64vw,270px);margin:0;scroll-snap-align:start}
+figure img{display:block;width:100%;aspect-ratio:9/16;border-radius:10px;border:1px solid var(--line);background:#03141a}
+figcaption{font-size:13.5px;line-height:1.4;color:var(--muted);margin-top:6px}figcaption b{color:var(--gold);font-family:ui-monospace,Menlo,Consolas,monospace}
+label{display:block;font-size:13.5px;color:var(--muted);margin-top:8px}
+textarea{display:block;width:100%;margin-top:4px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:#0a121c;color:var(--ink);font:15px/1.4 inherit;resize:vertical}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px 14px;margin:0 0 18px}
+.box p,.box li{font-size:15px}.box ul{padding-left:20px;margin:6px 0}.box li{margin:5px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}td,th{border-bottom:1px solid var(--line);padding:6px 8px 6px 0;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}.q{border-left:3px solid var(--gold);padding-left:12px;margin:14px 0}
+.q .opt{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:15px;color:var(--ink)}.q input{margin-top:4px}
+button{font:600 15px inherit;color:#03141a;background:var(--crt);border:0;border-radius:10px;padding:11px 16px;min-height:44px;cursor:pointer}
+#saved{font-size:13.5px;color:var(--muted);margin-left:10px}
+</style></head><body><main>
+<h1>ONE DAY ABOARD THE WREN</h1>
+<p class="lede">Storyboard for the 60-second trailer. Every picture is a real frame from the game (version 0.99.92-review), filmed upright at 1080 x 1920; only the lines of text and the last card are added. Swipe each row sideways. There is a box for your notes under every beat, and questions for you at the end.</p>
+<!--BEATS-->
+<!--NOTES-->
+<div class="box"><h3>Your overall notes</h3>
+<label>Anything else<textarea data-k="overall" rows="3" placeholder="Approve as it is, or what to change before the full cut..."></textarea></label>
+<p><button id="copy" type="button">Copy all my notes</button><span id="saved"></span></p>
+<p style="color:var(--muted);font-size:13.5px">Your notes are kept in this browser as you type. "Copy all my notes" puts them on the clipboard so you can paste them to the lead.</p></div>
+</main>
+<script>
+(function () {
+  var KEY = 'starship-cadet-trailer-storyboard-notes', store = {};
+  try { store = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { store = {}; }
+  var save = function () { try { localStorage.setItem(KEY, JSON.stringify(store)); document.getElementById('saved').textContent = 'Saved in this browser.'; } catch (e) { document.getElementById('saved').textContent = 'Could not save here: copy your notes before leaving.'; } };
+  document.querySelectorAll('textarea[data-k]').forEach(function (t) { if (store[t.dataset.k]) t.value = store[t.dataset.k]; t.addEventListener('input', function () { store[t.dataset.k] = t.value; save(); }); });
+  document.querySelectorAll('input[data-k]').forEach(function (r) { if (store[r.dataset.k] === r.value) r.checked = true; r.addEventListener('change', function () { if (r.checked) { store[r.dataset.k] = r.value; save(); } }); });
+  document.getElementById('copy').addEventListener('click', function () {
+    var out = ['Trailer storyboard: my notes'];
+    Object.keys(store).sort().forEach(function (k) { if (store[k]) out.push(k + ': ' + store[k]); });
+    var text = out.join('\n'), done = function () { document.getElementById('saved').textContent = 'Copied.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { prompt('Copy your notes:', text); }); else prompt('Copy your notes:', text);
+  });
+})();
+</script></body></html>

@@ -1,0 +1,36 @@
+<div class="box"><h3>What I changed from the plan, and why</h3><ul>
+<li><b>Winner Stays On is replaced by the Sunday swap meet (5d).</b> From the stands the court is out of frame and dark, so the shot reads as a few people on benches. The swap meet is busier and has its own funny lines. If you would rather keep the sport, I can try filming a Lightdisc match itself in the full cut.</li>
+<li><b>"Your cabin" is dropped; lights out is in Bunk 1 (6b, 6c).</b> The cabin (yours from Day 12) is boxed in by tall wardrobes and its own walls, and the cadet is hard to find in it. Bunk 1 is open and full of people, it mirrors the 06:00 wake exactly, and it keeps the story inside one day.</li>
+<li><b>The speech bubble is not a shot of its own.</b> Bubbles are in many shots already (dinner, the lathe, the Last Light), so the crew beat has three stronger shots: dinner, the gift, the call home.</li>
+<li><b>The day on screen.</b> Beats 1, 2, 3 and 6 are all the real Day 1 (the arrival is the evening before). The gift, the call home, the Last Light and Quiz night are the real first Thursday (Day 4); the Line and the swap meet are the first Sunday (Day 7). Every one is reached by playing, not staged.</li>
+<li><b>The cadet is called Robin</b> on the shuttle's list, so cards such as "CALLING HOME · Robin" show it. Tell me the name you want.</li></ul></div>
+<div class="box"><h3>Choices I made for the look</h3><ul>
+<li><b>What stays on screen:</b> only the game's own place-and-time card, top left (it carries the "one day" story: Sun 17:15, Mon 05:59, 09:02, 18:28, 22:04). The game's own speech bubbles, name tags and story cards (the time clock, the briefing, the oath, the call, the quiz) stay too: they are the game talking.</li>
+<li><b>What is hidden:</b> the buttons, the needs bars, the tracker, tips, pop-up messages, the goal arrow, and everything of Dev mode.</li>
+<li><b>The words:</b> one line per beat in the crew terminal's own look (its typeface, teal on near-black, the "&gt;" prompt). Lower third normally; moved to the top, under the place card, when a game card sits at the bottom. Never over a face. In the film each line types on, holds, and goes before the next beat.</li>
+<li><b>Walls:</b> left on the game's automatic setting, which already lowers the ones in front of you. No shot needed them forced down.</li></ul></div>
+<div class="box"><h3>The two tests</h3>
+<p><b>(a) The title song as a sound file: it works.</b> The song is rendered straight from the game's own music code (the same notes and instruments, through the game's own loudness limiter), not recorded off a speaker. Sixty seconds renders in about 26 seconds. Files: <code>plans/trailer/tests/title-song-whole.mp3</code> and <code>title-song-as-heard.mp3</code>.</p>
+<ul><li><b>Length:</b> the song is 58.2 seconds, 16 bars of 3.64 seconds each. It almost exactly fills the minute.</li>
+<li><b>Loudness:</b> as the game plays it, it is quiet: about -26 LUFS, peaks at -11 dB (the game keeps music under its other sounds). For the trailer I will raise it by about 10 dB to the usual level for phone video (-16 LUFS). Nothing else changes.</li>
+<li><b>Shape:</b> a soft pulse (bars 1 to 2), a gentle pattern joins (bars 3 to 8), then <b>the melody, the song's strong part, for 14.5 seconds</b> (bars 9 to 12, about 8 dB louder than the rest), then a calm close (bars 13 to 16).</li></ul>
+<div class="scroll"><table><tr><th>Version</th><th>Melody falls at</th><th>What lands on it</th></tr>
+<tr><td><b>Whole song, started 1.8 s in, ending on its last bar at 60.0 s</b> (my pick)</td><td>30.9 to 45.5 s</td><td>The gift, the call home, the Last Light, the Line. Bar lines fall at 5.5, 12.7, 27.3, 38.2, 49.1 and 56.4 s, within about a second of every planned cut, so I would move the cuts onto them (beats at 0, 5.5, 12.7, 27.3, 38.2, 49.1, 56.4).</td></tr>
+<tr><td>As heard under the title in the game (starts 5.5 s into the song, loops)</td><td>23.7 to 38.2 s</td><td>The repair, dinner, the gift, the call home. The song then winds down under the traditions and has started again by the title card.</td></tr></table></div>
+<p><b>(b) Smooth footage without a graphics chip: it works.</b> I step the game's clock by hand, one thirtieth of a second at a time, and save each frame; ffmpeg joins them. Test shot: 3 seconds of the cadet walking from the promenade into the mess at breakfast, 1080 x 1920, 30 frames a second (<code>plans/trailer/tests/walk-test.mp4</code>).</p>
+<ul><li><b>Speed:</b> about 35 seconds of filming for each second of footage (1.2 seconds a frame), plus 5 seconds to encode. The whole minute is about 35 minutes of filming per pass.</li>
+<li><b>Evenness:</b> the cadet moves 6.2 cm every frame, the same to within half a millimetre across all 90 frames. The camera eases in at the start, as it does in the game, then holds steady. Because the clock is stepped by hand, a slow machine cannot cause a stutter.</li>
+<li><b>One limit:</b> the page's own fades (a bubble or card fading in) run on real time, so they are switched off while filming; bubbles and cards appear at once. I can add soft fades in the edit where it matters.</li></ul></div>
+<div class="box"><h3>Questions for you</h3>
+<div class="q"><b>1. The fourth tradition (5d)</b>
+<label class="opt"><input type="radio" name="q1" data-k="q1" value="Swap meet"> The Sunday swap meet, as shown (recommended)</label>
+<label class="opt"><input type="radio" name="q1" data-k="q1" value="Try a Lightdisc match"> Try filming a Lightdisc match for Winner Stays On</label>
+<label class="opt"><input type="radio" name="q1" data-k="q1" value="Something else"> Something else (say which below)</label></div>
+<div class="q"><b>2. Lights out</b>
+<label class="opt"><input type="radio" name="q2" data-k="q2" value="Bunk 1"> In Bunk 1, mirroring the wake-up (recommended)</label>
+<label class="opt"><input type="radio" name="q2" data-k="q2" value="Cabin"> In your own cabin, even though it reads less clearly</label></div>
+<div class="q"><b>3. The music</b>
+<label class="opt"><input type="radio" name="q3" data-k="q3" value="Whole song ending at 60 s"> The whole song, ending on its last bar at 60 seconds, cuts moved onto the bar lines (recommended)</label>
+<label class="opt"><input type="radio" name="q3" data-k="q3" value="As heard in the game"> As heard under the title in the game, planned cut times kept</label></div>
+<div class="q"><b>4. The cadet's name on screen</b><label>Name<textarea data-k="q4-name" rows="1" placeholder="Robin, or the name you want"></textarea></label></div>
+<label>Anything about these questions<textarea data-k="questions" rows="2"></textarea></label></div>

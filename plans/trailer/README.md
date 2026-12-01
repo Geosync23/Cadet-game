@@ -1,0 +1,19 @@
+# Trailer: storyboard and tests (TR1, 2026-12-01)
+
+Films the review build 0.99.92-review (starship-cadet.html sha256 d6b9ce81...a1c0). The game is not changed: the scripts open a test copy with the checks' eval hook, in a phone-shaped headless browser (540 x 960 at 2x = 1080 x 1920), with three.js served locally.
+
+- `storyboard.html`: the storyboard page (self-contained, pictures embedded, notes boxes kept in the browser).
+- `stills/`: the 23 chosen frames at 1080 x 1920 with the words laid over.
+- `tests/title-song-whole.mp3`, `tests/title-song-as-heard.mp3`: the title song rendered from the game's own music code (60 s each).
+- `tests/walk-test.mp4`: 3 seconds of walking at 30 frames a second, filmed frame by frame.
+
+## Scripts (tools/trailer/)
+Setup once: `mkdir -p /tmp/cadet-work/three && cd /tmp/cadet-work/three && npm pack three@0.128.0 && tar xzf three-0.128.0.tgz`
+- `lib.js`: opens the game (virtual clock, `step` draws every frame, `run` draws only the last). `drive.js`: reaching a moment the way a player does (the game's own arrow via `goalNow`, real taps, `skipTo`, `devmodeMove`), and clean frames (buttons, needs, tips, toasts, arrows and Dev mode hidden; the place-and-time card kept).
+- `stills.js day1|thu|sun|cabin|brief`: candidate frames into /tmp/cadet-work/stills/. `title.js`: the title terminal.
+- `board.js`: lays the words over the chosen frames and builds storyboard.html (page shell `board-page.html`, notes `board-notes.html`).
+- `song.js OUT.wav [seconds] [from]`: the title song through an OfflineAudioContext (`SND.makeMusic`, the game's compressor settings).
+- `walk.js [seconds]`: the frame-by-frame filming test, with its evenness numbers.
+
+## How each moment is reached
+New game by shuttle (name on the manifest), then the game's own `skipTo` to the minute; the first week's story stays on, so Day 1's briefing, shadow job, dinner with Zeke and the first Thursday and Sunday traditions all play as written. Needs are topped up before each shot so no hunger warnings show. Gotcha: `near('calder')` only works on her deck, so go to the Works bay first.
