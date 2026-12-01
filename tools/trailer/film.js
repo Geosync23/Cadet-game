@@ -74,7 +74,7 @@ const PARTS = {
     const c = (process.env.TR_WASH_FROM || '6,4'); await g.ev(`player.obj.position.copy(cellPos(${c})); target.copy(player.obj.position).setY(.7); lastRoom = null; 0`); await g.run(60); await g.zoom(1.15);
     console.log('wash', await g.ev("(() => { const P = new THREE.Vector3(); let best = null, bd = 1e9; for (const i of ITEMS) { if (!i.hit || !/^Basins/.test(i.t)) continue; i.hit.getWorldPosition(P); const d = Math.hypot(P.x - player.obj.position.x, P.z - player.obj.position.z); if (d < bd) { bd = d; best = [i, P.clone()]; } } return best ? best[0].t + ':' + !!playerTap(best[0], best[1].clone(), best[1].clone()) + ' ' + bd.toFixed(1) : 'none'; })()"));
     await g.run(+(process.env.TR_WASH_PRE || 14));
-    await cap(g, 'wash', +(process.env.TR_WASH_N || 130), { z: [1.4, 1.5], off: (process.env.TR_WASH_OFF || '0.12,-0.08').split(',').map(Number) }); console.log(await g.info());
+    await cap(g, 'wash', +(process.env.TR_WASH_N || 130), { z: [1.4, 1.5], off: (process.env.TR_WASH_OFF || '0.2,-0.08').split(',').map(Number) }); console.log(await g.info());
   },
   async work(g) {
     await begin(g); await g.run(200); await g.to(8 * 60 + 52); await g.ev("TRL.go(5, 'w')"); await g.run(30); await g.ev("TRL.near('calder')"); await g.run(120);
