@@ -3,7 +3,7 @@
 The user asked for a 60-second trailer (2026-12-01), was pitched this plan, and said "Go" with the lead's recommendations.
 
 ## Decisions (the user's "Go")
-- Shape: upright, for phones (1080 x 1920, 30 frames a second, 60.0 seconds).
+- Shape: LANDSCAPE, 1920 x 1080, 30 frames a second, 60.0 seconds (the user changed this from upright on 2026-12-01, after the first Go).
 - Build to film: the review version 0.99.92-review (claude/staging-fable-review, game commit c4999dae, sha256 d6b9ce81...a1c0).
 - Angle: one ship day from the wake-up to lights out, real game footage only, short lines of text in the game's voice, no voice-over.
 - Music: the game's own title song across the whole minute.
