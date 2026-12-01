@@ -35,6 +35,23 @@ const PARTS = {
     console.log('walk', await g.ev("(() => { const it = ITEMS.find(i => i.hit && /^Servery/.test(i.t)); const P = new THREE.Vector3(); it.hit.getWorldPosition(P); const c = nearestOpen(P.x, P.z, player); return JSON.stringify([c, playerGo(c)]); })()")); await g.run(20);
     await cap(g, 'walk', 109, {});
   },
+  async tour(g) {   // the arrival evening: stay with Zeke on his tour until Deck 3, then film walking behind him
+    await begin(g); await g.hud(false); await g.run(300); let last = '', seen3 = 0;
+    for (let i = 0; i < 500; i++) { await g.full();
+      const st = JSON.parse(await g.ev("JSON.stringify([SHIP.intro.step, deckDef.num, clockText(), !!DIALOGUE, typeof DEV !== 'undefined' && DEV.open, (a => a ? [Math.round(a.x), Math.round(a.z)] : null)(TRL.crew('torres-zeke')), document.getElementById('room').textContent])"));
+      const key = st[0] + '|' + st[1] + '|' + st[6]; if (key !== last) { last = key; console.log(i, JSON.stringify(st)); }
+      if (st[1] === 3 && st[5] && /Promenade|Lift plaza|Mess/.test(st[6]) && ++seen3 >= 2) break;
+      const lift = await g.ev("(() => { const s = introStepById(SHIP.intro.step), d = s && s.checkpoint && s.checkpoint.deck; if (d && d !== deckDef.num && /lift/i.test(document.getElementById('room').textContent)) { goToDeck(d); return d; } return 0; })()"); if (lift) { console.log('lift to', lift); await g.run(60); continue; }
+      if (st[3]) await g.skipTalk();
+      else if (st[4]) await g.ev('deviceClose()');
+      else if (st[0] === 'stow') await g.ev("(() => { const w = clothesWardrobe(); if (w && w.tile) player.obj.position.copy(cellPos(...w.tile)); wardrobeUse(); })()");
+      else if (st[5]) await g.ev("TRL.near('torres-zeke')");
+      else await g.ev('TRL.use()');
+      await g.run(90); }
+    const walk = () => g.ev("(() => { const a = TRL.crew('torres-zeke'); if (!a) return; const c = nearestOpen(a.x, a.z, player); if (c) playerGo(c); })()");
+    await g.zoom(1.0); await walk(); await g.run(15); const at = {}; for (let f = 0; f < 150; f += 12) at[f] = walk;
+    await cap(g, 'tour', 150, { z: [1.0, 1.06], at });
+  },
   async work(g) {
     await begin(g); await g.run(200); await g.to(8 * 60 + 52); await g.ev("TRL.go(5, 'w')"); await g.run(30); await g.ev("TRL.near('calder')"); await g.run(120);
     await cap(g, 'brief', 91, { z: [0.9, 0.97], at: { 52: () => g.ev('TRL.talk(1)') } });
