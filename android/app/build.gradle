@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+// The signing key lives outside git: android/keystore.properties (storeFile, storePassword, keyAlias, keyPassword).
+def ksFile = rootProject.file('keystore.properties'); def ks = new Properties(); if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
+android {
+    namespace 'app.starshipcadet'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.starshipcadet'
+        minSdk 24
+        targetSdk 35
+        versionCode((project.findProperty('gameCode') ?: '1') as int)
+        versionName((project.findProperty('gameVersion') ?: 'dev') as String)
+    }
+    signingConfigs { release { if (ksFile.exists()) { storeFile rootProject.file(ks['storeFile']); storePassword ks['storePassword']; keyAlias ks['keyAlias']; keyPassword ks['keyPassword'] } } }
+    buildTypes { release { minifyEnabled false; if (ksFile.exists()) signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    androidResources { noCompress 'html', 'js' }
+}
