@@ -54,7 +54,7 @@ class Game:
         b = pw.chromium.launch(executable_path=os.environ.get('CADET_CHROME') or None, args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
         self.b = b
         self.page = b.new_page(viewport={'width': w, 'height': h}, device_scale_factor=1)
-        self.page.on('console', lambda m: m.type in ('error', 'warning') and self.errors.append(f'{m.type}: {m.text}'))
+        self.page.on('console', lambda m: m.type in ('error', 'warning') and not (m.type == 'warning' and 'GL Driver Message' in m.text and 'GPU stall due to ReadPixels' in m.text) and self.errors.append(f'{m.type}: {m.text}'))   # (lead 53, 2026-12-11) Chrome 158's software renderer warns on every readPixels (a bare canvas does it too): not the game's
         self.page.on('pageerror', lambda e: self.errors.append(f'pageerror: {e}'))
         self.page.route(re.compile(r'.*three\.min\.js'), lambda r: r.fulfill(body=THREE, content_type='application/javascript'))
         self.page.add_init_script(INIT)

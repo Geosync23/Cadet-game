@@ -927,7 +927,7 @@ with sync_playwright() as pw:
             elif not t1['ok'] or t1['dlg'] != 'introAsk': fail('tapping Torres during the evening did not open introAsk')
             if t1['other']: fail('introTap answered for someone who is not the escort')
         else: print('  not yet: tap-to-ask (needs introTap, the writers\' introAsk and sim 0.26.31\'s hook in tapCrew)')
-        tl2 = g.ev("(() => { const L = (typeof VOICE !== 'undefined' && VOICE['torres-zeke'] && VOICE['torres-zeke'].lines && VOICE['torres-zeke'].lines.week1) || []; return INTRO_TOUR.map(x => [x.id, introTourLines(x.id, x.stub).length, L.filter(e => (e.flag || '').startsWith('walk.' + x.id + '.')).length]); })()")
+        tl2 = g.ev("(() => { const L = (typeof VOICE !== 'undefined' && VOICE['torres-zeke'] && VOICE['torres-zeke'].lines && VOICE['torres-zeke'].lines.week1) || []; return INTRO_TOUR.map(x => [x.id, introTourLines(x.id, x.stub).length, L.filter(e => new RegExp('^walk\\.' + x.id + '\\.\\d+$').test(e.flag || '')).length]); })()")
         wrong = [i for i, n, w in tl2 if w and n != w]
         print('  tour lines with the week under way (place, played, written):', tl2)
         if wrong: fail('a tour place plays other lines than its own: ' + ', '.join(wrong))

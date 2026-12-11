@@ -389,7 +389,7 @@ body.tiDev .device,body.tiDev .devdlg,body.tiDev .devtip{z-index:71}
 // [one-byte script] (tools/one_byte.py; FR1's review, A10): no character outside Latin-1 below. In a string write \uXXXX; in a comment, plain words. names_check fails on one.
 (() => {
 /* =====================================================================
-   STARSHIP CADET: CSV Wren                           build 0.99.92-review
+   STARSHIP CADET: CSV Wren                           build 0.99.94-review
    Cozy starship life sim. Single file, three.js r128, no image assets.
 
    FILE MAP
@@ -9715,7 +9715,7 @@ function applyLight(k) {
 // use it); ?debug shows the Night/Day button (skip to 21:40, sleep to 07:40).
 // Nothing here calls R().
 // =====================================================================
-const GAME_BUILD = '0.99.92-review';                            // keep in step with the header's build line
+const GAME_BUILD = '0.99.94-review';                            // keep in step with the header's build line
 // ---- the ship notes bus and the flag store (Pillar 4): how every section tells the others what happened ----
 // simNote(kind, data) -> the note { kind, t (ship minute), ...data }: handed to every onSim(kind, fn) listener (and
 //   onSim('*', fn) ones), each in try/catch, so one bad listener never stops the rest. Each note is also kept for two
@@ -12364,7 +12364,7 @@ function devItemGoal(x) {
     if (g && x.title) g.label = x.title + ', ' + hhmm(x.from) + ': ' + g.label;
     return g;
   }
-  if (x.kind === 'meal') return { deck: 3, room: 'M', label: 'The mess hall, Deck 3' };
+  if (x.kind === 'meal') return ARR94_MEAL_ON && !SHIP.player.tray ? { deck: 3, item: /^servery$/i, meal: true, label: 'The servery, in the mess hall, Deck 3' } : { deck: 3, room: 'M', label: 'The mess hall, Deck 3' };   // (0.99.94) the servery itself, where the trays are
   if (x.kind === 'shift') return { deck: 5, room: 'w', label: 'The Works bay, Deck 5' };
   if (x.kind === 'tea') return { deck: 5, item: /^tea table$/i, room: 't', label: 'The Tea corner, Deck 5' };   // 0.72.5; the arrow at the table (playtest 1, note 10)
   if (x.kind === 'delivery') return { deck: 5, room: 'c', label: 'The cargo hold, Deck 5' };
@@ -15606,7 +15606,7 @@ function dinnerTick() {
   if (!cp || deckDef.num !== cp.deck) return;
   const done = (I.done || {}).chief, yours = I.step === 'table' || I.step === 'chief' || done !== undefined && !(I.missed || []).includes('chief') && shipNow() - done < DINNER_MINS;
   if (!yours) return;
-  const c = cellPos(...cp.tile), p = player.obj.position; if (Math.hypot(p.x - c.x, p.z - c.z) > DINNER_NEAR) return;
+  const c = cellPos(...cp.tile), p = player.obj.position; if (Math.hypot(p.x - c.x, p.z - c.z) > DINNER_NEAR && !(typeof arr94SitFar === 'function' && arr94SitFar(cp, c, p))) return;
   const mine = typeof introSeat === 'function' ? introSeat('you') : null, sp = mine && PLACE_OF.has(mine) && !heldBy(mine) ? placeSpot(mine) : null;
   if (sp) { actStart('sit', mine, { pose: sp.pose, title: 'Mess table', after: 'You sit down at the table. Tap anywhere to get up.' }); dinnerSat(true); return; }
   dinnerSat(playerSitNear(cp.deck, cp.tile));
@@ -16929,7 +16929,7 @@ function tp997DevWork(now) {
 // one call home a day (the relay's rule, 20c's homeCalledToday). Day 4's evening tip says the same, so it's marked seen.
 // Note 9: the Schedule tracker (the HUD's target button, 15b), from 06:00 on Day 1, any quiet moment of Days 1-3.
 // Both TEACH rows ('sure': when due, whatever the pacing), put at the front of TEACH so nothing passes them by.
-if (TP997.n9) TEACH.unshift(['t:997trk', c => c.d >= 1 && c.d <= 3 && c.min >= 360 && !sleeping && !!trkBtn && !trkBtn.hidden && !!trkBtn.offsetWidth,
+if (TP997.n9) TEACH.unshift(['t:997trk', c => c.d >= (ARR94_TRK_ON ? 2 : 1) && c.d <= 3 && c.min >= 360 && !sleeping && !!trkBtn && !trkBtn.hidden && !!trkBtn.offsetWidth,
   () => careerText('tip.tp997.tracker') || 'The Schedule tracker, the target button under your needs, lists what\'s on now and next, and a few places. Tap one for an arrow; tap it again to stop.', { sure: true }]);
 if (TP998_BOOTH_ON) for (const r of TEACH) if (r[0] === 't:call' || r[0] === 't:eve-call') { const t = r[1]; r[1] = c => t(c) && !(typeof homeCalledToday === 'function' && homeCalledToday()); }   // (after 0.99.7, R4's find) the tips that send you to the booths wait for a day you haven't called yet
 if (TP997.n6) TEACH.unshift(['t:997call', c => c.d === 2 && c.min < 22 * 60 && !sleeping && (c.min >= 19 * 60 || typeof homeCalledToday === 'function' && homeCalledToday() && !(ACT && ACT.kind === 'call')),
@@ -18101,6 +18101,7 @@ function trkDoneCheck() {
     if (deckDef.num === g.deck && !free(g.place)) g.place = TRK_BOOTHS.find(free) || g.place;   // taken: the first free one (all taken: as it was, where the line forms)
     return;
   }
+  if (g.meal) { if (SHIP.player.tray || typeof ACT !== 'undefined' && ACT && ACT.kind === 'eat') trkDone(g); return; }   // (0.99.94, ARR94_MEAL_ON) a meal's arrow at the servery: up till you've a tray (or the meal's over, above)
   if (deckDef.num !== g.deck || g.trkFrom != null && now < g.trkFrom) return;
   const w = ixGoalWorld(g); if (!w) return;
   const p = player.obj.position, mine = roomAt(...player.here()), inRoom = mine != null && mine === roomAt(...cellAt(w.x, w.z));
@@ -31429,6 +31430,8 @@ const VOICE = JSON.parse([
   '{"text":"She keeps a book of everyone\'s favourite dish. Think hard.","id":"yz5ys","flag":"walk.servery.4"},',
   '{"text":"Sunday\'s bread day. She lets juniors knead, if you\'re early.","id":"1lpr89k","flag":"walk.servery.5"},',
   '{"text":"Grab shelf. Covered plates. For emergencies, and Pell.","id":"194y6mh","tone":"funny","flag":"walk.servery.6"},',
+  '{"text":"That\'s the servery. You get your tray there, after we\'ve sat down for a minute.","id":"1ytu17c","flag":"walk.servery.1b"},',
+  '{"text":"That\'s Chef Brennan. Thank her when you get your food. It matters.","id":"8qe0ad","flag":"walk.servery.2b"},',
   '{"text":"This way! Over here.","id":"1whjp08","flag":"walk.call.1"},',
   '{"text":"Over here, {me}. She\'s bigger than she looks.","id":"1vkatjh","flag":"walk.call.2"},',
   '{"text":"I\'ll wait. No rush. Well, a bit of rush.","id":"ilp5c9","tone":"funny","flag":"walk.call.3"},',
@@ -43679,6 +43682,8 @@ const LINES = JSON.parse([
   '{"text":"Call home from the booths","id":"1e6zjtq"}]',
   ',"tip.clothes":[',
   '{"text":"Fresh clothes are in your wardrobe: change each morning. When you run out, do your laundry on Deck 4.","id":"19o8qsh"}]',
+  ',"tip.d1.tracker":[',
+  '{"text":"Your Schedule tracker is the target button under your needs. Tap it: it shows your schedule for today, what is on now and next, and where you are expected to be. Tap a line and an arrow leads you there. Your first shift is this morning: be at the Works bay on Deck 5 by 08:50.","id":"wpgmxl"}]',
   ',"tip.device":[',
   '{"text":"While a long job\'s bar fills, you can open your device: check your Schedule, Mail or Schedule tracker. The work carries on.","id":"azoslg"}]',
   ',"tip.eve.call":[',
@@ -49327,10 +49332,10 @@ function dialogueShow(scriptId, m) {
 }
 function dialogueView() {
   const D = DIALOGUE, sc = MEETING_SCRIPTS[D.id], l = D.queue[D.i]; if (!l) return null;
-  if (l.choice) return l.prompt ? { title: l.label || sc.title, name: castName(D, l.who), who: castName(D, l.who), id: l.who, role: '', text: evText(l.prompt, D.ctx), choices: l.choice.map(c => c.text), i: D.i, n: sc.noCount ? 0 : D.queue.length }   // a question asked with its answers (the quiz, 0.34.51)
-    : { title: sc.title, name: D.ctx.you, who: D.ctx.you, id: 'you', role: '', text: '', choices: l.choice.map(c => c.text), i: D.i, n: D.queue.length };
+  if (l.choice) return l.prompt ? { title: l.label || sc.title, name: castName(D, l.who), who: castName(D, l.who), id: l.who, role: '', text: evText(l.prompt, D.ctx), choices: l.choice.map(c => c.text), i: D.i - (D.base || 0), n: sc.noCount ? 0 : D.queue.length - (D.base || 0) }   // a question asked with its answers (the quiz, 0.34.51)
+    : { title: sc.title, name: D.ctx.you, who: D.ctx.you, id: 'you', role: '', text: '', choices: l.choice.map(c => c.text), i: D.i - (D.base || 0), n: D.queue.length - (D.base || 0) };
   const p = D.cast[l.who] || evPerson(l.who);
-  return { title: sc.title, name: castName(D, l.who), who: castName(D, l.who), id: p ? p.id : l.who, role: p ? p.role || '' : '', text: evText(l.text, D.ctx), to: evText(l.to, D.ctx) || null, pose: l.pose || null, choices: null, i: D.i, n: sc.noCount ? 0 : D.queue.length };   // noCount: no "2/8" (the quiz says Question 2 of 3)
+  return { title: sc.title, name: castName(D, l.who), who: castName(D, l.who), id: p ? p.id : l.who, role: p ? p.role || '' : '', text: evText(l.text, D.ctx), to: evText(l.to, D.ctx) || null, pose: l.pose || null, choices: null, i: D.i - (D.base || 0), n: sc.noCount ? 0 : D.queue.length - (D.base || 0) };   // noCount: no "2/8" (the quiz says Question 2 of 3)
 }
 function dialogueDraw() {
   const v = DIALOGUE && dialogueView();
@@ -57248,7 +57253,7 @@ function homeBooth(t = shipNow()) {                      // the booth: whom to c
   lines.push({ choice: can.map(x => ({ text: 'Call ' + x.name + (x.due && !x.first ? ' (news)' : ''), k: x.contact })).concat([{ text: can.length ? 'Not now' : 'Hang up', k: null }]) });
   MEETING_SCRIPTS['home:booth'] = { title: 'Calling home', lines,
     onPick: (i, c) => { if (call) return; const s = c.k && homeScript(c.k, t); if (!s || !DIALOGUE) return;
-      call = s; MEETING_SCRIPTS['home:booth'].title = s.title; DIALOGUE.queue.splice(DIALOGUE.i + 1, 0, ...s.lines); },   // the call goes on in the same panel
+      call = s; MEETING_SCRIPTS['home:booth'].title = s.title; DIALOGUE.queue.splice(DIALOGUE.i + 1, 0, ...s.lines); if (ARR94_PAGES_ON) DIALOGUE.base = DIALOGUE.i + 1; },   // (0.99.94) base: the call's own cards count from 1   // the call goes on in the same panel
     onEnd: f => { delete MEETING_SCRIPTS['home:booth']; if (call) call.onEnd(f); } };
   return dialogueShow('home:booth', { id: 'home:booth', who: [], at: t, where: HOME_WHERE });
 }
@@ -57756,6 +57761,28 @@ function introBeside(st, here, t) {
   const c = cellAt(a.x, a.z); if (Math.max(Math.abs(c[0] - cp.tile[0]), Math.abs(c[1] - cp.tile[1])) > 1 || !st.besideReady(t)) return false;
   SHIP.intro.done['beside:' + st.id] = Math.floor(t); return true;   // (introTick: its meeting then plays wherever you are beside him)
 }
+// ---- 0.99.94-review (lead 53, the user 2026-12-11): three small fixes to the arrival evening and two to the first morning, each behind its own switch (off: the game as 0.99.92-review)
+// ARR94_SIT_ON: the dinner sit-down. Section 15's dinnerTick only sat you within DINNER_NEAR (3 m) of the tile by your chair; Zeke comes
+//   in from the other side, so a player who stopped a couple of tiles behind him was never sat and the chat never began. On: once he's at
+//   his chair and you're in the mess hall within ARR94_SIT_NEAR m, the game walks you to your chair and sits you (the scene itself unchanged).
+// ARR94_ROUTE_ON: Zeke no longer leads you past the serving line ("it makes the player think they need to get their food right then"): the
+//   'servery' step's spot is just inside the mess door, his three servery lines are said strolling to the table from there (no stop; "I'll
+//   find us a table" first), and two are the writers' reworded walk.servery.1b and .2b (the user: "let's just make it very clear").
+//   The Chief still sends you to eat after her welcome.
+// ARR94_PAGES_ON: a call home's cards count from 1 (the booth's own card and the choice were counted: "3/9" on the call's first card).
+// (A fourth, a tip after the call home, was built and CUT by the user the same day: "That messaging is already in there... Leave it alone.")
+const ARR94_SIT_ON = true;
+const ARR94_ROUTE_ON = true;
+const ARR94_PAGES_ON = true;
+// ARR94_TRK_ON (the user, 2026-12-11: "remind the player of the schedule tracker... highlight it just the way it does your device... a good
+//   tooltip... and remind them of work the first morning"): Day 1, before your shift, once you've had breakfast (or from 07:45), the tip
+//   t:d1trk (the writers' tip.d1.tracker) and the tracker button glowing like the new device until you open it (21b's arr94TrkTick). The
+//   older tracker tip (t:997trk) then waits for Day 2 and is marked seen when this one shows.
+// ARR94_MEAL_ON (the user: "make sure it doesn't just take you to the mess hall, but it highlights the server tray"): a meal's Go there,
+//   and its Schedule tracker row, point at the servery itself, unless you already carry a tray.
+const ARR94_TRK_ON = true;
+const ARR94_MEAL_ON = true;
+const ARR94_SIT_NEAR = 9;                                  // m from your table's tile: anywhere in that end of the mess hall
 const INTRO_STEPS = [
   { id: 'manifest', day: 0, at: 17 * 60 + 15, who: null, mode: 'free', where: 'the shuttle manifest',
     teaches: 'your name' },
@@ -57786,7 +57813,7 @@ const INTRO_STEPS = [
   { id: 'toMess', day: 0, at: 17 * 60 + 40, who: INTRO_ESCORT, mode: 'lead', where: 'to the mess, Deck 3', hold: t => introHandBusy() || introHandDue(t),
     checkpoint: { deck: 3, tile: [22, 7], room: 'Lift plaza' }, fallback: { wait: 20, later: 'servery' } },
   { id: 'servery', day: 0, at: 17 * 60 + 47, who: INTRO_ESCORT, mode: 'lead', where: 'the mess servery',
-    checkpoint: { deck: 3, tile: [33, 3], room: 'Mess hall' }, rel: { pell: 5, brennan: 3 }, fallback: { wait: 25, later: 'table' } },
+    checkpoint: { deck: 3, tile: ARR94_ROUTE_ON ? [27, 6] : [33, 3], room: 'Mess hall' }, rel: { pell: 5, brennan: 3 }, fallback: { wait: 25, later: 'table' } },   // (0.99.94) on: just inside the mess door, on the way to your table, not the serving line
   { id: 'table', day: 0, at: 17 * 60 + 49, who: INTRO_ESCORT, mode: 'meet', where: 'your table in the mess', meeting: 'introDinner',   // 0.42.20: Torres about himself, before the Chief
     checkpoint: { deck: 3, tile: [28, 1], room: 'Mess hall' }, fallback: { wait: 15, later: 'chief' } },
   { id: 'chief', day: 0, at: 18 * 60 + 5, who: 'calder', mode: 'meet', where: 'your table in the mess', meeting: 'introChief',
@@ -58229,12 +58256,12 @@ function escortPlan(p, t) {
   const st = introStepById(I.step);
   // he's yours until he lets you go (the 'free' step): he waits where he's to meet you or show you something, and leads
   // you everywhere else, including to the table where the Chief stops by (her step, not his)
-  if (introEscorting(st) && introSeat(p.id)) return { mode: 'wait', to: introSeat(p.id) };   // at dinner: he walks to his seat and sits (section 10, sim 0.26.26)
+  if (introEscorting(st) && introSeat(p.id)) return { mode: 'wait', to: introSeat(p.id), ...(ARR94_ROUTE_ON && st.id === 'table' && INTRO_UI.tour.some(q => q.core.length) ? { pace: INTRO_STROLL } : {}) };   // at dinner: he walks to his seat and sits (section 10, sim 0.26.26); (0.99.94) strolling while his servery lines are still to say
   if (introEscorting(st) && st.near && t >= introAbs(st.day, st.at) && typeof deckDef !== 'undefined' && deckDef.num === st.checkpoint.deck) return { mode: 'follow', to: st.checkpoint };   // (0.64.15's playtest) the device: he comes to you, wherever you are
   if (introEscorting(st) && typeof introHandDue === 'function' && introHandDue()) return { mode: 'follow', to: introStepById('device').checkpoint };   // (DS1) the device hand-over: he comes to you and stays, facing you
   if (introEscorting(st) && st.mode === 'lead' && INTRO_UI.pause) return { mode: 'wait', to: INTRO_UI.pause };   // pausing for the tour's core lines (introTourTick)
   if (introEscorting(st)) return { mode: st.who === p.id && st.mode !== 'lead' ? 'wait' : 'lead', to: { deck: st.checkpoint.deck, tile: st.checkpoint.tile },
-    pace: st.mode === 'lead' && st.checkpoint.deck === 5 && I.done['tour:lift'] === undefined ? INTRO_STROLL : 1 };   // strolling to the lift (section 10 reads pace)
+    pace: st.mode === 'lead' && st.checkpoint.deck === 5 && I.done['tour:lift'] === undefined || ARR94_ROUTE_ON && st.id === 'servery' && typeof I.done['tour:servery'] === 'number' && I.done['tour:servery'] >= 0 ? INTRO_STROLL : 1 };   // strolling to the lift (section 10 reads pace)
   if (st && st.id === 'free' && introSeat(p.id)) return { mode: 'wait', to: introSeat(p.id) };   // at the table until his goodnight
   if (introLingers(INTRO_ESCORT, t)) return { mode: 'wait', to: introStepById('chief').seats[INTRO_ESCORT] };   // (playtest patch 1, #6) and a little after it, then his own evening
   const scene = typeof DIALOGUE !== 'undefined' && DIALOGUE && DIALOGUE.m && /^intro-/.test(DIALOGUE.m.id || '');   // (the lead, 0.42.30: Calder's briefing plays in full first)
@@ -58331,7 +58358,8 @@ const INTRO_TOUR = [
   // (DS1, the user on 0.91.0: he stood ~7 s off the lift) the officers' corridor is walk-and-talk: he leads off at once (must: its
   // lines all heard, the wing's wait for them)
   { id: 'officers', deck: 4, at: [21, 5], r: 3, step: 'wing', core: 3, walk: true, must: true, noHold: true }, { id: 'wing', deck: 4, at: [12, 4], r: 3, stub: 'wing', step: 'wing', core: 2 },
-  { id: 'deck3', deck: 3, at: [22, 7], r: 3, stub: 'toMess', step: 'toMess', core: 2 }, { id: 'servery', deck: 3, at: [33, 3], r: 2, stub: 'servery', step: 'servery', core: 3 },
+  { id: 'deck3', deck: 3, at: [22, 7], r: 3, stub: 'toMess', step: 'toMess', core: 2 }, ARR94_ROUTE_ON ? { id: 'servery', deck: 3, at: [25, 9], r: 1, stub: 'servery', step: 'servery', core: 3, walk: true, must: true }   // (0.99.94) from the mess door, strolling to the table: no stop at the serving line
+    : { id: 'servery', deck: 3, at: [33, 3], r: 2, stub: 'servery', step: 'servery', core: 3 },
 ];
 // a place's lines split into { core, extra }: the writers' entries marked core if any are, else its first `core` lines
 // (head writer 3, content 0.48.49: walk.<place>.1..N are core, N as below)
@@ -58344,6 +58372,10 @@ function introTourSplit(t) {
 const introAtTour = (t, here) => deckDef.num === t.deck && Math.max(Math.abs(here[0] - t.at[0]), Math.abs(here[1] - t.at[1])) <= t.r + 1;
 function introTourLines(id, stub) {
   const out = []; for (let n = 1; n <= 12; n++) { const l = introWriterLine('walk.' + id + '.' + n); if (!l) break; out.push(l[0]); }
+  if (ARR94_ROUTE_ON && id === 'servery' && out.length > 2) {   // (0.99.94) the reworded lines, and "I'll find us a table" first, as you come in (it landed as he sat down)
+    for (const k of [0, 1]) { const b = introWriterLine('walk.servery.' + (k + 1) + 'b'); if (b) out[k] = b[0]; }
+    out.unshift(out.splice(2, 1)[0]);
+  }
   return out.length ? out : (stub && INTRO_LINES[stub]) || [];
 }
 function introTourTick() {
@@ -58841,7 +58873,7 @@ function introTick() {
   // his lines for a step once its time has come and no meeting is on ("I'm on Four if you need me" waits for 19:00)
   const cur = introStepById(I.step);
   if (I.step !== INTRO_UI.step && !DIALOGUE && (!cur || Math.floor(shipNow()) >= introAbs(cur.day, cur.at))) { INTRO_UI.step = I.step; }   // ('free' said walk.free here until 0.42.27: his goodnight, introNightTick, says it now)
-  introTourTick(); introNightTick(); introBedTick(); introTernTick(); introBeatTick(); introDayEndTick(); introNightOwedTick(); introFollowTick(); introArrowTick(); introDevGlowTick();
+  introTourTick(); introNightTick(); introBedTick(); introTernTick(); introBeatTick(); introDayEndTick(); introNightOwedTick(); introFollowTick(); introArrowTick(); introDevGlowTick(); arr94TrkTick();
   // the goal arrow points at him while he's leading you (section 15b's setGoal), and is cleared when he lets you go
   const clk = typeof IX_GOAL !== 'undefined' && IX_GOAL && /^clock:/.test(IX_GOAL.trk || '');   // the time clock's arrow you tracked (Tracked's "Clock in"): it stays till you've punched (fresh-eyes, FE1 item 36)
   const st = introStep(), lead = !DIALOGUE && introEscorting(st) && !INTRO_UI.arrow && !clk;   // while he's yours, not over a meeting (nor over a first-time arrow: the servery after the Chief's "Eat something")
@@ -59268,6 +59300,34 @@ function clothesRemark(C, grubby = false) {               // grubby (patch 0.92.
 }
 
 // ---- slot: Onboarding engineer (section 21b). New code of this seat's goes here, above the end line (plans/owners.md) ----
+// (0.99.94, ARR94_TRK_ON) the first morning's Schedule tracker reminder. The tip: Day 1 before 09:00, up, the tracker button on screen, once
+// you've eaten (Food over 60, no tray, not eating) or from 07:45 if you haven't; 'sure' (when due, whatever the pacing). Then the button
+// glows (the device's own glow) until you open the tracker, or 10:00. Saved: tipsSeen['t:d1trk'], SHIP.intro.done['d1trk:open'].
+const ARR94_TRK_TIP = 'Your Schedule tracker is the target button under your needs. Tap it: it shows your schedule for today, what is on now and next, and where you are expected to be. Tap a line and an arrow leads you there. Your first shift is this morning: be at the Works bay on Deck 5 by 08:50.';
+if (ARR94_TRK_ON) {
+  TEACH.unshift(['t:d1trk', c => c.d === 1 && c.min >= 6 * 60 && c.min < 9 * 60 && !sleeping && typeof introOn === 'function' && introOn() && !!trkBtn && !trkBtn.hidden && !!trkBtn.offsetWidth
+    && (c.min >= 7 * 60 + 45 || c.n.hunger > 60 && !SHIP.player.tray && !(ACT && ACT.kind === 'eat')),
+    () => { SHIP.device.tipsSeen['t:997trk'] = true; return introText('tip.d1.tracker', ARR94_TRK_TIP); }, { sure: true }]);
+  const st = document.createElement('style'); st.textContent = '.trkbtn.trkglow{animation:devglow 1.6s ease-in-out infinite}'; document.head.appendChild(st);
+}
+let ARR94_TRK_GLOW = false;
+function arr94TrkTick() {
+  if (!ARR94_TRK_ON || typeof trkBtn === 'undefined' || !trkBtn) return;
+  const I = SHIP.intro, D = SHIP.device;
+  if (ARR94_TRK_GLOW && !trkEl.hidden && I.done['d1trk:open'] === undefined) I.done['d1trk:open'] = Math.floor(shipNow());
+  const on = introOn() && !!D && !!D.tipsSeen['t:d1trk'] && SHIP.time.day === 1 && SHIP.time.min < 10 * 60 && I.done['d1trk:open'] === undefined;
+  if (on !== ARR94_TRK_GLOW) { trkBtn.classList.toggle('trkglow', on); ARR94_TRK_GLOW = on; }
+}
+// (0.99.94, ARR94_SIT_ON) the arrival dinner's sit-down from further off: section 15's dinnerTick asks this when you stand idle beyond
+// its 3 m. True once the table step is yours (or the Chief's), you're in the mess hall within ARR94_SIT_NEAR m of your table's tile and
+// Zeke has reached his chair: dinnerTick then walks you to your chair (actStart's own walk) and the table step is reached from there
+function arr94SitFar(cp, c, p) {
+  if (!ARR94_SIT_ON || typeof introOn !== 'function' || !introOn()) return false;
+  const I = SHIP.intro; if (I.step !== 'table' && I.step !== 'chief') return false;
+  if (Math.hypot(p.x - c.x, p.z - c.z) > ARR94_SIT_NEAR || introRoomAt(cp.deck, cellAt(p.x, p.z)) !== cp.room) return false;
+  const a = introWalker(), seat = introSeat(INTRO_ESCORT), sp = seat && typeof placeSpot === 'function' ? placeSpot(seat) : null;
+  return !!(a && sp && Math.hypot(a.x - sp.x, a.z - sp.z) < 1.6);
+}
 // the patch, #1 (Day 2's first solo job, plans/patch-plan.html): a week beat's own timing. `early`: the speaker's block
 // starts that many minutes before `at` (section 14's introPlan reads it); `release`: their block ends when the meeting's
 // done (I.done '<id>:end', saved; introSig changes, so the day is planned again); `hold`: with the speaker not in the room

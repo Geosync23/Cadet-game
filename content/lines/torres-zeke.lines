@@ -348,6 +348,11 @@
 - Sunday's bread day. She lets juniors knead, if you're early.
 ? flag:walk.servery.6
 - Grab shelf. Covered plates. For emergencies, and Pell.   #funny
+// (0.99.94, the user 2026-12-11) said in place of walk.servery.1 and .2 now that he no longer leads you past the serving line (ARR94_ROUTE_ON)
+? flag:walk.servery.1b
+- That's the servery. You get your tray there, after we've sat down for a minute.
+? flag:walk.servery.2b
+- That's Chef Brennan. Thank her when you get your food. It matters.
 // point: call
 ? flag:walk.call.1
 - This way! Over here.
