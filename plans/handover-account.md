@@ -1,11 +1,112 @@
 # Starship Cadet: handing the project to another account
 
-First written by lead 46 (2026-10-30); brought up to date by lead 48 on 2026-11-01 (~9:30 PM ET Oct 31), right after
-0.99.5 was published, at the user's request ("Only after 99.5 is published prepare the project to move to another
-account"). This page is the starting point for whoever (or whichever Claude account) picks the project up next.
-Everything that matters lives in this GitHub repository; nothing important lives only in a chat session.
+First written by lead 46 (2026-10-30); updated by lead 48 (2026-11-01) and lead 49 after that move; **brought up to
+date by lead 52 on 2026-12-11** at the user's request ("Please prepare the files and the project for transfer to
+another account once again"). This page is the starting point for whoever (or whichever Claude account) picks the
+project up next. Everything that matters lives in this GitHub repository; nothing important lives only in a chat.
 
-## 0. NEW ACCOUNT (lead 49, 2026-11-01): the links to use now
+## A. Where things stand (2026-12-11)
+
+- **Live game: 0.99.91.** `main` = `claude/integration` = commit `cdd9efd`; game file `starship-cadet.html` sha256
+  `b321a4ec9f15ac692f342b4339991a1c7d4011f9a083eaa3cde8b79fae7495f3`. Keep `main` and `claude/integration` equal.
+- **Review version: 0.99.92-review**, separate on purpose. Branch `claude/staging-fable-review` (game commit
+  `c4999dae`, sha256 `d6b9ce81a5254ab089f07afad01ed20edbd05e38d12a6043092f0578f9efa1c0`): 0.99.91 plus 21 reviewed
+  fixes, full round of six passed (`plans/round-fable.md` there). **Not adopted into main**: the user wants to play it
+  first. Steps to adopt it: `plans/handover-bm29.md` on that branch.
+- **Review update 2 (0.99.93-review): PAUSED by the user.** Plan and the user's 18 answers: `plans/patch-review2.md`
+  (claude/lead-52). Work in progress on `claude/r2-w1`, `claude/r2-w2`, `claude/r2-w3`. Details:
+  `plans/handover-lead52.md`.
+- **Trailer (60 s, landscape):** branch `claude/trailer`; cut 3 is `plans/trailer/starship-cadet-trailer.mp4`,
+  waiting for the user's verdict. Earlier cuts and a spare are beside it.
+- **Repository:** `Geosync23/Cadet-game` on GitHub. About 625 branches; the ones that matter are named on this page
+  and in `plans/handover-lead52.md`.
+- **Rules that have not changed:** every game change runs the full round of six before it is published
+  (`plans/testing-guide.md`); every update is a 0.99.x; 1.0 is only the user's own playtest notes; each publish needs
+  the user's OK.
+
+## B. The links on the account being left (they keep working; another account cannot update them)
+
+| Link | What | Holds |
+|---|---|---|
+| https://claude.ai/artifact/2Uyqpm6jS9dvUW4ML7mb5H | Playtest (slug 0c01401d-1612-4e1c-a69a-5df090589360) | 0.99.91 |
+| https://claude.ai/artifact/JftiS793gzEPhKRekatcon | Dev (slug 8f197d97-106b-4f75-83f3-37b6695372ad) | 0.99.91 |
+| https://claude.ai/artifact/WCna9m9EcZVxVgFZC3vNwn | Starship Cadet Review (slug ec7e497e-90b4-4157-8067-bae2662e48a5) | 0.99.92-review |
+| https://claude.ai/artifact/4nh7HAToSuc84AjeQ1G62w | Starship Cadet Review Dev (slug 1eac9a6c-9154-49e7-b3c3-04d29864a71c) | 0.99.92-review |
+| https://claude.ai/artifact/RtaryhDaBFcQx9Jz2biFmn | Review questions (answered; copy in plans/review-questions.html) | page only |
+| https://claude.ai/artifact/9wDJuaqwdB79et19wrMh1Y | Trailer storyboard (approved; copy in plans/trailer/storyboard.html) | page only |
+| https://claude.ai/artifact/6daNCLCJAcsLCZn27CEthq | the user's "current save" Dev link (0.92.2), on a still older account | never publish over it |
+
+## C. What changes with a new account
+
+- **A page belongs to the account that published it.** The new account publishes NEW links: Playtest and Dev from
+  `claude/integration` (0.99.91), and, if the user still wants the review version to play, Review and Review Dev from
+  `claude/staging-fable-review` (0.99.92-review). Recipe: `tools/publish/build.py` and `phone.js` on
+  `claude/publish-pub3`; the review titles and the exact steps are in `plans/handover-lead52.md` ("Publish recipe").
+  Check: building the same game file gives the same sha256 as the old pages (Review play c96229d8...4d73, Review Dev
+  0eaa9f6d...a1dd; Playtest dcb4ca9f...1237, Dev 9f508138...384d). Each new page needs the downloads capability
+  declared, or Download my save will not work.
+- **Saves live in the browser, per link.** A new link starts with no save. Before switching, on every link you play:
+  open your device, **Saves, Download my save**. On the new link: **Saves, Load a save file**.
+- **No helper session can be reached from another account.** Each left a handover note (section E); hire fresh ones.
+- **Scheduled check-ins do not move.** Lead 52's is switched off.
+- **Videos and pictures** sent in chat stay in the old chat. The trailer files are in the repository on
+  `claude/trailer` (plans/trailer/), so nothing is lost.
+
+## D. How a new account picks it up (step by step)
+
+1. On the new claude.ai account, connect GitHub and make sure it can reach `Geosync23/Cadet-game` (the GitHub owner
+   installs the Claude GitHub app on the repository for that account).
+2. Start ONE Claude Code session on the repository as the lead, from claude.ai/code, with this first message:
+   *"You are lead 53 for Starship Cadet, on a new account. Read CLAUDE.md, then plans/handover-account.md and
+   plans/handover-lead52.md on branch claude/lead-52, then the bottom of TEAM.md on claude/lead-52. Make your branch
+   claude/lead-53 from claude/lead-52 and add a TEAM.md line saying you have started. No helper sessions from the old
+   account can be reached: hire fresh ones from their handover notes when work resumes. Do not start any work yet:
+   first tell me in plain words where things stand and ask me what to do next. Plain language, no emojis, times in US
+   Eastern."*
+3. First jobs for the new lead, only when the user says so: publish new Playtest and Dev links (0.99.91) and, if
+   wanted, new Review links (0.99.92-review); give the user the links; the user loads their saved games there.
+4. Then the user's open decisions (end of `plans/handover-lead52.md`): adopt the review version or not; resume review
+   update 2 or not; the trailer's cut 3.
+5. CLAUDE.md names the user's "current save" link (6daN). Ask the user whether it should name a new one after the move.
+
+## E. Where everything is written down
+
+- `CLAUDE.md`: the project rules (read first, every session). `DEV_NOTES.md`: how the build works, the rules that keep
+  it working, testing, "Next". `design-doc.md`: what the game is.
+- `plans/testing-guide.md`: the full round. `plans/round-fable.md` (claude/staging-fable-review): the latest round, the
+  whole round on one page, with the usage-saving rules.
+- `plans/build-table.md`, `plans/backlog.md`: newest copies are on `claude/staging-fable-review`.
+- `TEAM.md` (bottom, on `claude/lead-52`): the running log of who did what and every user decision, with times.
+- The review: `plans/review-fable-code.md` (claude/fable-review-code), `plans/review-fable-play.md`
+  (claude/fable-review-play), `plans/review-rv37.md` (claude/review-rv37).
+- The user's answers and the paused update: `plans/patch-review2.md` (claude/lead-52), `plans/pay-plan.md`
+  (claude/r2-w3).
+- The trailer: `plans/trailer-plan.md` (claude/lead-52); everything else on `claude/trailer`.
+- Handover notes from the latest seats:
+  - lead: `plans/handover-lead52.md` (claude/lead-52); before it `plans/handover-lead51.md`
+  - build master: `plans/handover-bm29.md` (claude/staging-fable-review)
+  - reviewer: `plans/handover-rv37.md` (claude/review-rv37)
+  - review builders: `plans/handover-fr1.md` (claude/fable-review-code), `plans/handover-fr2.md` (claude/fable-review-play)
+  - update 2 builders: `plans/handover-r2-w1.md`, `-r2-w2.md`, `-r2-w3.md` on claude/r2-w1, -w2, -w3 (asked for on
+    2026-12-11; if one is missing, the seat's state is in plans/handover-lead52.md)
+  - trailer: `plans/handover-tr1.md` and `plans/handover-tr2.md` (claude/trailer)
+  - check runners: `plans/checks-fable-r1.md` .. `-r6.md` on claude/checks-fable-r1 .. r6; their notes
+    `plans/handover-rN.md` on claude/checks-09991-rN
+  - publisher: `plans/handover-publisher-3.md` (claude/publish-pub3)
+
+## F. Before switching: what the user does
+
+1. **Download your saves** from every link you play on (Playtest, Dev, Review, Review Dev, and the old current-save
+   link if it still matters): device, Saves, Download my save.
+2. **Save the trailer file** from the chat if you want it on your device now (it is also in the repository).
+3. On GitHub, give the new account access to `Geosync23/Cadet-game`.
+4. Nothing else is needed on the old account: all the work is pushed to GitHub.
+
+---
+
+# Earlier versions of this page (history, kept for reference)
+
+## (2026-11-01) 0. NEW ACCOUNT (lead 49, 2026-11-01): the links to use now
 
 | Link | What | Current |
 |---|---|---|
