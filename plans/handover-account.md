@@ -89,8 +89,8 @@ project up next. Everything that matters lives in this GitHub repository; nothin
   - build master: `plans/handover-bm29.md` (claude/staging-fable-review)
   - reviewer: `plans/handover-rv37.md` (claude/review-rv37)
   - review builders: `plans/handover-fr1.md` (claude/fable-review-code), `plans/handover-fr2.md` (claude/fable-review-play)
-  - update 2 builders: `plans/handover-r2-w1.md`, `-r2-w2.md`, `-r2-w3.md` on claude/r2-w1, -w2, -w3 (asked for on
-    2026-12-11; if one is missing, the seat's state is in plans/handover-lead52.md)
+  - update 2 builders: `plans/handover-r2-w1.md`, `-r2-w2.md`, `-r2-w3.md` on claude/r2-w1, -w2, -w3 (all three
+    written 2026-12-11 and checked on GitHub)
   - trailer: `plans/handover-tr1.md` and `plans/handover-tr2.md` (claude/trailer)
   - check runners: `plans/checks-fable-rN.md` on claude/checks-fable-rN for N = 1, 2, 3, 4, 6 (share 5 was the build
     master's and is in `plans/round-fable.md`); the runners' own notes are `plans/handover-rN.md` on
