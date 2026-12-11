@@ -56,7 +56,9 @@ project up next. Everything that matters lives in this GitHub repository; nothin
 
 1. On the new claude.ai account, connect GitHub and make sure it can reach `Geosync23/Cadet-game` (the GitHub owner
    installs the Claude GitHub app on the repository for that account).
-2. Start ONE Claude Code session on the repository as the lead, from claude.ai/code, with this first message:
+2. Start ONE Claude Code session on the repository as the lead, from claude.ai/code. **Use the first message in
+   `plans/first-prompt-lead53.md`** (it carries the user's first job: the automatic sit-down in the arrival dinner
+   scene with Calder). The shorter message below is the same without that job:
    *"You are lead 53 for Starship Cadet, on a new account. Read CLAUDE.md, then plans/handover-account.md and
    plans/handover-lead52.md on branch claude/lead-52, then the bottom of TEAM.md on claude/lead-52. Make your branch
    claude/lead-53 from claude/lead-52 and add a TEAM.md line saying you have started. No helper sessions from the old

@@ -86,6 +86,11 @@ three@0.128.0 next to it). Publish each as index.html of its own page, then decl
 - Runners' automatic walks (fresh_walk) differ between builds once an arrow changes on Day 0; that is not a fault.
 - *.png and large videos: `git add -f`. Keep temporary publish copies out of git (.git/info/exclude).
 
+## The user's FIRST job for the new account (2026-12-11)
+One small fix only: in the introduction, following Zeke into the mess on the arrival evening, the game should sit you
+down automatically and start the dinner scene with Calder; for the user it does not. Change nothing else in that scene.
+The full wording, the message to paste and notes on where to look: `plans/first-prompt-lead53.md`.
+
 ## Open questions for the user
 1. Adopt 0.99.92-review into the main game? (steps: `plans/handover-bm29.md`)
 2. Resume review update 2? And the freeze-only card for piece F: keep it or no card at all?
