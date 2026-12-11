@@ -1,0 +1,2758 @@
+{
+ "new": {
+  "scenes": [
+   {
+    "name": "arrival: shuttle bay 17:40",
+    "views": {
+     "portrait": {
+      "calls": 100,
+      "gl": 172,
+      "tris": 39,
+      "crew": 0,
+      "js": 0.34,
+      "stood": "Shuttle bay"
+     },
+     "portrait-wide": {
+      "calls": 177,
+      "gl": 278,
+      "tris": 62,
+      "crew": 0,
+      "js": 0.53,
+      "stood": "Shuttle bay"
+     },
+     "landscape": {
+      "calls": 125,
+      "gl": 177,
+      "tris": 61,
+      "crew": 0,
+      "js": 0.52,
+      "stood": "Shuttle bay"
+     }
+    },
+    "room": "Shuttle bay"
+   },
+   {
+    "name": "arrival: Works bay door 17:46",
+    "views": {
+     "portrait": {
+      "calls": 155,
+      "gl": 233,
+      "tris": 60,
+      "crew": 0,
+      "js": 0.5,
+      "stood": "Works bay"
+     },
+     "portrait-wide": {
+      "calls": 255,
+      "gl": 349,
+      "tris": 67,
+      "crew": 0,
+      "js": 0.4,
+      "stood": "Works bay"
+     },
+     "landscape": {
+      "calls": 178,
+      "gl": 249,
+      "tris": 62,
+      "crew": 0,
+      "js": 0.27,
+      "stood": "Works bay"
+     }
+    },
+    "room": "Works bay"
+   },
+   {
+    "name": "Sunday dinner, the mess 18:30",
+    "views": {
+     "portrait": {
+      "calls": 171,
+      "gl": 313,
+      "tris": 584,
+      "crew": 67,
+      "js": 2.36,
+      "stood": "Mess hall"
+     },
+     "portrait-wide": {
+      "calls": 299,
+      "gl": 454,
+      "tris": 534,
+      "crew": 67,
+      "js": 2.25,
+      "stood": "Mess hall"
+     },
+     "landscape": {
+      "calls": 206,
+      "gl": 314,
+      "tris": 588,
+      "crew": 67,
+      "js": 2.35,
+      "stood": "Mess hall"
+     }
+    },
+    "room": "Mess hall"
+   },
+   {
+    "name": "junior wing, Sunday 20:30",
+    "views": {
+     "portrait": {
+      "calls": 181,
+      "gl": 258,
+      "tris": 141,
+      "crew": 6,
+      "js": 0.47,
+      "stood": "Junior common room"
+     },
+     "portrait-wide": {
+      "calls": 282,
+      "gl": 432,
+      "tris": 169,
+      "crew": 6,
+      "js": 0.91,
+      "stood": "Junior common room"
+     },
+     "landscape": {
+      "calls": 219,
+      "gl": 279,
+      "tris": 166,
+      "crew": 6,
+      "js": 0.85,
+      "stood": "Junior common room"
+     }
+    },
+    "room": "Junior common room"
+   },
+   {
+    "name": "Sowing / harvest morning, garden 10:00",
+    "views": {
+     "portrait": {
+      "calls": 144,
+      "gl": 230,
+      "tris": 402,
+      "crew": 29,
+      "js": 0.87,
+      "stood": "Hydroponics garden"
+     },
+     "portrait-wide": {
+      "calls": 224,
+      "gl": 366,
+      "tris": 400,
+      "crew": 29,
+      "js": 0.95,
+      "stood": "Hydroponics garden"
+     },
+     "landscape": {
+      "calls": 161,
+      "gl": 234,
+      "tris": 402,
+      "crew": 29,
+      "js": 0.93,
+      "stood": "Hydroponics garden"
+     }
+    },
+    "room": "Hydroponics garden"
+   },
+   {
+    "name": "Tiles night, bow lounge Tue 20:30",
+    "views": {
+     "portrait": {
+      "calls": 217,
+      "gl": 324,
+      "tris": 423,
+      "crew": 52,
+      "js": 1.22,
+      "stood": "Bow lounge"
+     },
+     "portrait-wide": {
+      "calls": 288,
+      "gl": 436,
+      "tris": 406,
+      "crew": 52,
+      "js": 2.5,
+      "stood": "Bow lounge"
+     },
+     "landscape": {
+      "calls": 200,
+      "gl": 281,
+      "tris": 420,
+      "crew": 52,
+      "js": 1.7,
+      "stood": "Bow lounge"
+     }
+    },
+    "room": "Bow lounge"
+   },
+   {
+    "name": "quiz night, bow lounge 20:30",
+    "views": {
+     "portrait": {
+      "calls": 220,
+      "gl": 329,
+      "tris": 478,
+      "crew": 55,
+      "js": 1.18,
+      "stood": "Bow lounge"
+     },
+     "portrait-wide": {
+      "calls": 292,
+      "gl": 442,
+      "tris": 446,
+      "crew": 55,
+      "js": 1.13,
+      "stood": "Bow lounge"
+     },
+     "landscape": {
+      "calls": 203,
+      "gl": 286,
+      "tris": 475,
+      "crew": 55,
+      "js": 1.36,
+      "stood": "Bow lounge"
+     }
+    },
+    "room": "Bow lounge"
+   },
+   {
+    "name": "breakfast rush, the mess 07:10",
+    "views": {
+     "portrait": {
+      "calls": 164,
+      "gl": 303,
+      "tris": 432,
+      "crew": 27,
+      "js": 1.14,
+      "stood": "Mess hall"
+     },
+     "portrait-wide": {
+      "calls": 292,
+      "gl": 444,
+      "tris": 452,
+      "crew": 27,
+      "js": 1.39,
+      "stood": "Mess hall"
+     },
+     "landscape": {
+      "calls": 199,
+      "gl": 304,
+      "tris": 435,
+      "crew": 27,
+      "js": 0.87,
+      "stood": "Mess hall"
+     }
+    },
+    "room": "Mess hall"
+   },
+   {
+    "name": "Captain's address, auditorium Fri 16:10",
+    "views": {
+     "portrait": {
+      "calls": 103,
+      "gl": 166,
+      "tris": 305,
+      "crew": 48,
+      "js": 1.28,
+      "stood": "Auditorium"
+     },
+     "portrait-wide": {
+      "calls": 138,
+      "gl": 227,
+      "tris": 221,
+      "crew": 48,
+      "js": 0.88,
+      "stood": "Auditorium"
+     },
+     "landscape": {
+      "calls": 106,
+      "gl": 164,
+      "tris": 307,
+      "crew": 48,
+      "js": 0.91,
+      "stood": "Auditorium"
+     },
+     "trifold-folded": {
+      "calls": 103,
+      "gl": 166,
+      "tris": 305,
+      "crew": 48,
+      "js": 1.02,
+      "stood": "Auditorium"
+     },
+     "trifold-folded-turned": {
+      "calls": 108,
+      "gl": 167,
+      "tris": 307,
+      "crew": 48,
+      "js": 1.2,
+      "stood": "Auditorium"
+     },
+     "trifold-open": {
+      "calls": 96,
+      "gl": 154,
+      "tris": 303,
+      "crew": 48,
+      "js": 1,
+      "stood": "Auditorium"
+     },
+     "trifold-open-turned": {
+      "calls": 92,
+      "gl": 148,
+      "tris": 303,
+      "crew": 48,
+      "js": 1.02,
+      "stood": "Auditorium"
+     }
+    },
+    "on": [
+     "SHORT_FRIDAY"
+    ],
+    "room": "Auditorium"
+   },
+   {
+    "name": "after the address, rec lift lobby 16:52",
+    "views": {
+     "portrait": {
+      "calls": 152,
+      "gl": 224,
+      "tris": 146,
+      "crew": 15,
+      "js": 0.81,
+      "stood": "Lift lobby"
+     },
+     "portrait-wide": {
+      "calls": 214,
+      "gl": 294,
+      "tris": 151,
+      "crew": 15,
+      "js": 0.83,
+      "stood": "Lift lobby"
+     },
+     "landscape": {
+      "calls": 169,
+      "gl": 227,
+      "tris": 148,
+      "crew": 15,
+      "js": 0.53,
+      "stood": "Lift lobby"
+     },
+     "trifold-folded": {
+      "calls": 155,
+      "gl": 230,
+      "tris": 146,
+      "crew": 15,
+      "js": 0.72,
+      "stood": "Lift lobby"
+     },
+     "trifold-folded-turned": {
+      "calls": 172,
+      "gl": 231,
+      "tris": 150,
+      "crew": 15,
+      "js": 0.73,
+      "stood": "Lift lobby"
+     },
+     "trifold-open": {
+      "calls": 139,
+      "gl": 194,
+      "tris": 146,
+      "crew": 15,
+      "js": 0.78,
+      "stood": "Lift lobby"
+     },
+     "trifold-open-turned": {
+      "calls": 142,
+      "gl": 194,
+      "tris": 145,
+      "crew": 15,
+      "js": 0.67,
+      "stood": "Lift lobby"
+     }
+    },
+    "on": [
+     "SHORT_FRIDAY"
+    ],
+    "room": "Lift lobby"
+   },
+   {
+    "name": "film night, auditorium Sat 20:40",
+    "views": {
+     "portrait": {
+      "calls": 100,
+      "gl": 159,
+      "tris": 161,
+      "crew": 17,
+      "js": 0.81,
+      "stood": "Auditorium"
+     },
+     "portrait-wide": {
+      "calls": 135,
+      "gl": 220,
+      "tris": 138,
+      "crew": 17,
+      "js": 0.82,
+      "stood": "Auditorium"
+     },
+     "landscape": {
+      "calls": 103,
+      "gl": 157,
+      "tris": 163,
+      "crew": 17,
+      "js": 0.72,
+      "stood": "Auditorium"
+     },
+     "trifold-folded": {
+      "calls": 100,
+      "gl": 159,
+      "tris": 161,
+      "crew": 17,
+      "js": 1.1,
+      "stood": "Auditorium"
+     },
+     "trifold-folded-turned": {
+      "calls": 105,
+      "gl": 160,
+      "tris": 163,
+      "crew": 17,
+      "js": 0.89,
+      "stood": "Auditorium"
+     },
+     "trifold-open": {
+      "calls": 93,
+      "gl": 147,
+      "tris": 159,
+      "crew": 17,
+      "js": 0.98,
+      "stood": "Auditorium"
+     },
+     "trifold-open-turned": {
+      "calls": 89,
+      "gl": 141,
+      "tris": 159,
+      "crew": 17,
+      "js": 0.8,
+      "stood": "Auditorium"
+     }
+    },
+    "on": [
+     "REC_FILM"
+    ],
+    "room": "Auditorium"
+   },
+   {
+    "name": "Friday dinner, the mess 17:20",
+    "views": {
+     "portrait": {
+      "calls": 160,
+      "gl": 295,
+      "tris": 456,
+      "crew": 51,
+      "js": 1.35,
+      "stood": "Mess hall"
+     },
+     "portrait-wide": {
+      "calls": 288,
+      "gl": 436,
+      "tris": 451,
+      "crew": 51,
+      "js": 1.09,
+      "stood": "Mess hall"
+     },
+     "landscape": {
+      "calls": 195,
+      "gl": 296,
+      "tris": 459,
+      "crew": 51,
+      "js": 1.19,
+      "stood": "Mess hall"
+     },
+     "trifold-folded": {
+      "calls": 163,
+      "gl": 305,
+      "tris": 456,
+      "crew": 51,
+      "js": 1.34,
+      "stood": "Mess hall"
+     },
+     "trifold-folded-turned": {
+      "calls": 210,
+      "gl": 315,
+      "tris": 490,
+      "crew": 51,
+      "js": 1.7,
+      "stood": "Mess hall"
+     },
+     "trifold-open": {
+      "calls": 153,
+      "gl": 253,
+      "tris": 456,
+      "crew": 51,
+      "js": 1.09,
+      "stood": "Mess hall"
+     },
+     "trifold-open-turned": {
+      "calls": 144,
+      "gl": 241,
+      "tris": 455,
+      "crew": 51,
+      "js": 1.28,
+      "stood": "Mess hall"
+     }
+    },
+    "on": [
+     "SHORT_FRIDAY"
+    ],
+    "room": "Mess hall"
+   },
+   {
+    "name": "lantern supper, the mess Sat 18:30",
+    "views": {
+     "portrait": {
+      "calls": 171,
+      "gl": 313,
+      "tris": 563,
+      "crew": 61,
+      "js": 1.3,
+      "stood": "Mess hall"
+     },
+     "portrait-wide": {
+      "calls": 299,
+      "gl": 454,
+      "tris": 465,
+      "crew": 61,
+      "js": 1.9,
+      "stood": "Mess hall"
+     },
+     "landscape": {
+      "calls": 206,
+      "gl": 314,
+      "tris": 566,
+      "crew": 61,
+      "js": 1.67,
+      "stood": "Mess hall"
+     },
+     "trifold-folded": {
+      "calls": 174,
+      "gl": 323,
+      "tris": 563,
+      "crew": 61,
+      "js": 1.36,
+      "stood": "Mess hall"
+     },
+     "trifold-folded-turned": {
+      "calls": 221,
+      "gl": 333,
+      "tris": 597,
+      "crew": 61,
+      "js": 1.48,
+      "stood": "Mess hall"
+     },
+     "trifold-open": {
+      "calls": 164,
+      "gl": 271,
+      "tris": 563,
+      "crew": 61,
+      "js": 1.29,
+      "stood": "Mess hall"
+     },
+     "trifold-open-turned": {
+      "calls": 155,
+      "gl": 259,
+      "tris": 562,
+      "crew": 61,
+      "js": 1.53,
+      "stood": "Mess hall"
+     }
+    },
+    "on": [
+     "EVENTS_ON"
+    ],
+    "room": "Mess hall"
+   },
+   {
+    "name": "storm all-clear party, bow lounge Sun 19:30",
+    "views": {
+     "portrait": {
+      "calls": 252,
+      "gl": 371,
+      "tris": 498,
+      "crew": 60,
+      "js": 2.13,
+      "stood": "Bow lounge"
+     },
+     "portrait-wide": {
+      "calls": 311,
+      "gl": 467,
+      "tris": 415,
+      "crew": 60,
+      "js": 1.57,
+      "stood": "Bow lounge"
+     },
+     "landscape": {
+      "calls": 222,
+      "gl": 314,
+      "tris": 495,
+      "crew": 60,
+      "js": 1.32,
+      "stood": "Bow lounge"
+     },
+     "trifold-folded": {
+      "calls": 253,
+      "gl": 373,
+      "tris": 498,
+      "crew": 60,
+      "js": 1.89,
+      "stood": "Bow lounge"
+     },
+     "trifold-folded-turned": {
+      "calls": 222,
+      "gl": 315,
+      "tris": 495,
+      "crew": 60,
+      "js": 1.41,
+      "stood": "Bow lounge"
+     },
+     "trifold-open": {
+      "calls": 213,
+      "gl": 305,
+      "tris": 493,
+      "crew": 60,
+      "js": 1.39,
+      "stood": "Bow lounge"
+     },
+     "trifold-open-turned": {
+      "calls": 199,
+      "gl": 288,
+      "tris": 492,
+      "crew": 60,
+      "js": 1.14,
+      "stood": "Bow lounge"
+     }
+    },
+    "on": [
+     "EVENTS_ON"
+    ],
+    "room": "Bow lounge"
+   },
+   {
+    "name": "the Last Light blink, bow lounge Thu 14:08",
+    "views": {
+     "portrait": {
+      "calls": 217,
+      "gl": 325,
+      "tris": 449,
+      "crew": 30,
+      "js": 1.27,
+      "stood": "Bow lounge"
+     },
+     "portrait-wide": {
+      "calls": 288,
+      "gl": 437,
+      "tris": 414,
+      "crew": 30,
+      "js": 1.26,
+      "stood": "Bow lounge"
+     },
+     "landscape": {
+      "calls": 200,
+      "gl": 282,
+      "tris": 446,
+      "crew": 30,
+      "js": 1.11,
+      "stood": "Bow lounge"
+     },
+     "trifold-folded": {
+      "calls": 220,
+      "gl": 333,
+      "tris": 449,
+      "crew": 30,
+      "js": 1.45,
+      "stood": "Bow lounge"
+     },
+     "trifold-folded-turned": {
+      "calls": 201,
+      "gl": 285,
+      "tris": 446,
+      "crew": 30,
+      "js": 1.1,
+      "stood": "Bow lounge"
+     },
+     "trifold-open": {
+      "calls": 183,
+      "gl": 262,
+      "tris": 444,
+      "crew": 30,
+      "js": 1.24,
+      "stood": "Bow lounge"
+     },
+     "trifold-open-turned": {
+      "calls": 182,
+      "gl": 260,
+      "tris": 444,
+      "crew": 30,
+      "js": 1.34,
+      "stood": "Bow lounge"
+     }
+    },
+    "on": [
+     "EV999_BLINK_ON"
+    ],
+    "room": "Bow lounge"
+   },
+   {
+    "name": "the Line ceremony, bow lounge Sun 14:45",
+    "views": {
+     "portrait": {
+      "calls": 241,
+      "gl": 357,
+      "tris": 491,
+      "crew": 45,
+      "js": 1.47,
+      "stood": "Bow lounge"
+     },
+     "portrait-wide": {
+      "calls": 303,
+      "gl": 456,
+      "tris": 387,
+      "crew": 45,
+      "js": 1.11,
+      "stood": "Bow lounge"
+     },
+     "landscape": {
+      "calls": 216,
+      "gl": 305,
+      "tris": 488,
+      "crew": 45,
+      "js": 1.37,
+      "stood": "Bow lounge"
+     },
+     "trifold-folded": {
+      "calls": 242,
+      "gl": 359,
+      "tris": 491,
+      "crew": 45,
+      "js": 1.38,
+      "stood": "Bow lounge"
+     },
+     "trifold-folded-turned": {
+      "calls": 216,
+      "gl": 306,
+      "tris": 488,
+      "crew": 45,
+      "js": 1.24,
+      "stood": "Bow lounge"
+     },
+     "trifold-open": {
+      "calls": 204,
+      "gl": 293,
+      "tris": 486,
+      "crew": 45,
+      "js": 1,
+      "stood": "Bow lounge"
+     },
+     "trifold-open-turned": {
+      "calls": 190,
+      "gl": 276,
+      "tris": 486,
+      "crew": 45,
+      "js": 1.08,
+      "stood": "Bow lounge"
+     }
+    },
+    "on": [
+     "EVENTS_ON",
+     "EV_LINE_ON"
+    ],
+    "room": "Bow lounge"
+   },
+   {
+    "name": "the Line supper, the mess Sun 18:30",
+    "views": {
+     "portrait": {
+      "calls": 171,
+      "gl": 313,
+      "tris": 584,
+      "crew": 67,
+      "js": 1.87,
+      "stood": "Mess hall"
+     },
+     "portrait-wide": {
+      "calls": 299,
+      "gl": 454,
+      "tris": 534,
+      "crew": 67,
+      "js": 2.03,
+      "stood": "Mess hall"
+     },
+     "landscape": {
+      "calls": 206,
+      "gl": 314,
+      "tris": 588,
+      "crew": 67,
+      "js": 1.86,
+      "stood": "Mess hall"
+     },
+     "trifold-folded": {
+      "calls": 174,
+      "gl": 323,
+      "tris": 585,
+      "crew": 67,
+      "js": 1.6,
+      "stood": "Mess hall"
+     },
+     "trifold-folded-turned": {
+      "calls": 221,
+      "gl": 333,
+      "tris": 618,
+      "crew": 67,
+      "js": 2.61,
+      "stood": "Mess hall"
+     },
+     "trifold-open": {
+      "calls": 164,
+      "gl": 271,
+      "tris": 584,
+      "crew": 67,
+      "js": 1.47,
+      "stood": "Mess hall"
+     },
+     "trifold-open-turned": {
+      "calls": 155,
+      "gl": 259,
+      "tris": 584,
+      "crew": 67,
+      "js": 2.15,
+      "stood": "Mess hall"
+     }
+    },
+    "on": [
+     "EVENTS_ON",
+     "EV_LINE_ON"
+    ],
+    "room": "Mess hall"
+   },
+   {
+    "name": "first new crew off the Tern, shuttle bay Sun 17:40",
+    "views": {
+     "portrait": {
+      "calls": 102,
+      "gl": 175,
+      "tris": 75,
+      "crew": 9,
+      "js": 0.49,
+      "stood": "Shuttle bay"
+     },
+     "portrait-wide": {
+      "calls": 179,
+      "gl": 281,
+      "tris": 81,
+      "crew": 9,
+      "js": 0.8,
+      "stood": "Shuttle bay"
+     },
+     "landscape": {
+      "calls": 127,
+      "gl": 180,
+      "tris": 96,
+      "crew": 9,
+      "js": 0.43,
+      "stood": "Shuttle bay"
+     },
+     "trifold-folded": {
+      "calls": 102,
+      "gl": 180,
+      "tris": 75,
+      "crew": 9,
+      "js": 0.63,
+      "stood": "Shuttle bay"
+     },
+     "trifold-folded-turned": {
+      "calls": 131,
+      "gl": 188,
+      "tris": 97,
+      "crew": 9,
+      "js": 1,
+      "stood": "Shuttle bay"
+     },
+     "trifold-open": {
+      "calls": 92,
+      "gl": 145,
+      "tris": 75,
+      "crew": 9,
+      "js": 0.96,
+      "stood": "Shuttle bay"
+     },
+     "trifold-open-turned": {
+      "calls": 94,
+      "gl": 146,
+      "tris": 76,
+      "crew": 9,
+      "js": 0.87,
+      "stood": "Shuttle bay"
+     }
+    },
+    "room": "Shuttle bay"
+   },
+   {
+    "name": "weekend: Bread day, the galley Sun 07:25",
+    "views": {
+     "portrait": {
+      "calls": 217,
+      "gl": 346,
+      "tris": 418,
+      "crew": 33,
+      "js": 1.79,
+      "stood": "Galley"
+     },
+     "portrait-wide": {
+      "calls": 283,
+      "gl": 435,
+      "tris": 397,
+      "crew": 33,
+      "js": 2.19,
+      "stood": "Galley"
+     },
+     "landscape": {
+      "calls": 221,
+      "gl": 315,
+      "tris": 417,
+      "crew": 33,
+      "js": 1.42,
+      "stood": "Galley"
+     },
+     "trifold-folded": {
+      "calls": 220,
+      "gl": 352,
+      "tris": 418,
+      "crew": 33,
+      "js": 1.48,
+      "stood": "Galley"
+     },
+     "trifold-folded-turned": {
+      "calls": 222,
+      "gl": 321,
+      "tris": 428,
+      "crew": 33,
+      "js": 1.59,
+      "stood": "Galley"
+     },
+     "trifold-open": {
+      "calls": 195,
+      "gl": 288,
+      "tris": 416,
+      "crew": 33,
+      "js": 1.23,
+      "stood": "Galley"
+     },
+     "trifold-open-turned": {
+      "calls": 211,
+      "gl": 302,
+      "tris": 416,
+      "crew": 33,
+      "js": 1.57,
+      "stood": "Galley"
+     }
+    },
+    "room": "Galley"
+   },
+   {
+    "name": "weekend: Every song, music room Sat 17:40",
+    "views": {
+     "portrait": {
+      "calls": 169,
+      "gl": 263,
+      "tris": 201,
+      "crew": 13,
+      "js": 1,
+      "stood": "Music room"
+     },
+     "portrait-wide": {
+      "calls": 266,
+      "gl": 419,
+      "tris": 194,
+      "crew": 13,
+      "js": 0.91,
+      "stood": "Music room"
+     },
+     "landscape": {
+      "calls": 163,
+      "gl": 234,
+      "tris": 202,
+      "crew": 13,
+      "js": 0.92,
+      "stood": "Music room"
+     }
+    },
+    "room": "Music room"
+   },
+   {
+    "name": "weekend: garden picnic, garden Sat 13:25",
+    "views": {
+     "portrait": {
+      "calls": 145,
+      "gl": 230,
+      "tris": 403,
+      "crew": 26,
+      "js": 0.92,
+      "stood": "Hydroponics garden"
+     },
+     "portrait-wide": {
+      "calls": 225,
+      "gl": 367,
+      "tris": 388,
+      "crew": 26,
+      "js": 1.23,
+      "stood": "Hydroponics garden"
+     },
+     "landscape": {
+      "calls": 162,
+      "gl": 234,
+      "tris": 403,
+      "crew": 26,
+      "js": 1.05,
+      "stood": "Hydroponics garden"
+     },
+     "trifold-folded": {
+      "calls": 145,
+      "gl": 230,
+      "tris": 403,
+      "crew": 26,
+      "js": 0.87,
+      "stood": "Hydroponics garden"
+     },
+     "trifold-folded-turned": {
+      "calls": 171,
+      "gl": 245,
+      "tris": 403,
+      "crew": 26,
+      "js": 1.14,
+      "stood": "Hydroponics garden"
+     },
+     "trifold-open": {
+      "calls": 134,
+      "gl": 206,
+      "tris": 402,
+      "crew": 26,
+      "js": 0.87,
+      "stood": "Hydroponics garden"
+     },
+     "trifold-open-turned": {
+      "calls": 142,
+      "gl": 213,
+      "tris": 398,
+      "crew": 26,
+      "js": 0.98,
+      "stood": "Hydroponics garden"
+     }
+    },
+    "room": "Hydroponics garden"
+   },
+   {
+    "name": "weekend: the big jigsaw, observation room Sun 14:00",
+    "views": {
+     "portrait": {
+      "calls": 108,
+      "gl": 161,
+      "tris": 124,
+      "crew": 9,
+      "js": 0.82,
+      "stood": "Observation room"
+     },
+     "portrait-wide": {
+      "calls": 166,
+      "gl": 219,
+      "tris": 123,
+      "crew": 9,
+      "js": 0.77,
+      "stood": "Observation room"
+     },
+     "landscape": {
+      "calls": 153,
+      "gl": 205,
+      "tris": 128,
+      "crew": 9,
+      "js": 1.07,
+      "stood": "Observation room"
+     }
+    },
+    "room": "Observation room"
+   },
+   {
+    "name": "weekend: night owls' cocoa, bow lounge Sat 22:55",
+    "views": {
+     "portrait": {
+      "calls": 220,
+      "gl": 326,
+      "tris": 356,
+      "crew": 19,
+      "js": 0.84,
+      "stood": "Bow lounge"
+     },
+     "portrait-wide": {
+      "calls": 294,
+      "gl": 441,
+      "tris": 356,
+      "crew": 19,
+      "js": 1.02,
+      "stood": "Bow lounge"
+     },
+     "landscape": {
+      "calls": 203,
+      "gl": 283,
+      "tris": 353,
+      "crew": 19,
+      "js": 1.2,
+      "stood": "Bow lounge"
+     }
+    },
+    "room": "Bow lounge"
+   },
+   {
+    "name": "weekend: the Sunday story, junior common room Sun 21:35",
+    "views": {
+     "portrait": {
+      "calls": 187,
+      "gl": 268,
+      "tris": 188,
+      "crew": 11,
+      "js": 1.02,
+      "stood": "Junior common room"
+     },
+     "portrait-wide": {
+      "calls": 288,
+      "gl": 442,
+      "tris": 208,
+      "crew": 11,
+      "js": 1.18,
+      "stood": "Junior common room"
+     },
+     "landscape": {
+      "calls": 225,
+      "gl": 289,
+      "tris": 213,
+      "crew": 11,
+      "js": 0.8,
+      "stood": "Junior common room"
+     }
+    },
+    "room": "Junior common room"
+   },
+   {
+    "name": "Veyli vessel: the parts chain, Works bay Sun 13:30",
+    "views": {
+     "portrait": {
+      "calls": 174,
+      "gl": 255,
+      "tris": 160,
+      "crew": 31,
+      "js": 1.32,
+      "stood": "Works bay"
+     },
+     "portrait-wide": {
+      "calls": 276,
+      "gl": 373,
+      "tris": 136,
+      "crew": 31,
+      "js": 1.28,
+      "stood": "Works bay"
+     },
+     "landscape": {
+      "calls": 197,
+      "gl": 271,
+      "tris": 162,
+      "crew": 31,
+      "js": 1.36,
+      "stood": "Works bay"
+     },
+     "trifold-folded": {
+      "calls": 174,
+      "gl": 258,
+      "tris": 160,
+      "crew": 31,
+      "js": 0.89,
+      "stood": "Works bay"
+     },
+     "trifold-folded-turned": {
+      "calls": 210,
+      "gl": 284,
+      "tris": 163,
+      "crew": 31,
+      "js": 0.85,
+      "stood": "Works bay"
+     },
+     "trifold-open": {
+      "calls": 156,
+      "gl": 229,
+      "tris": 159,
+      "crew": 31,
+      "js": 0.58,
+      "stood": "Works bay"
+     },
+     "trifold-open-turned": {
+      "calls": 168,
+      "gl": 239,
+      "tris": 160,
+      "crew": 31,
+      "js": 0.58,
+      "stood": "Works bay"
+     }
+    },
+    "on": [
+     "EV_VESSEL_ON"
+    ],
+    "room": "Works bay"
+   },
+   {
+    "name": "Veyli vessel: the parts chain, shuttle bay Sun 13:30",
+    "views": {
+     "portrait": {
+      "calls": 111,
+      "gl": 189,
+      "tris": 154,
+      "crew": 30,
+      "js": 0.77,
+      "stood": "Shuttle bay"
+     },
+     "portrait-wide": {
+      "calls": 188,
+      "gl": 295,
+      "tris": 145,
+      "crew": 30,
+      "js": 0.7,
+      "stood": "Shuttle bay"
+     },
+     "landscape": {
+      "calls": 136,
+      "gl": 194,
+      "tris": 175,
+      "crew": 30,
+      "js": 0.87,
+      "stood": "Shuttle bay"
+     },
+     "trifold-folded": {
+      "calls": 111,
+      "gl": 194,
+      "tris": 154,
+      "crew": 30,
+      "js": 0.82,
+      "stood": "Shuttle bay"
+     },
+     "trifold-folded-turned": {
+      "calls": 140,
+      "gl": 202,
+      "tris": 176,
+      "crew": 30,
+      "js": 0.88,
+      "stood": "Shuttle bay"
+     },
+     "trifold-open": {
+      "calls": 101,
+      "gl": 159,
+      "tris": 154,
+      "crew": 30,
+      "js": 0.93,
+      "stood": "Shuttle bay"
+     },
+     "trifold-open-turned": {
+      "calls": 103,
+      "gl": 160,
+      "tris": 155,
+      "crew": 30,
+      "js": 0.82,
+      "stood": "Shuttle bay"
+     }
+    },
+    "on": [
+     "EV_VESSEL_ON"
+    ],
+    "room": "Shuttle bay"
+   },
+   {
+    "name": "Veyli vessel: the engine lights, bow lounge Mon 17:41",
+    "views": {
+     "portrait": {
+      "calls": 225,
+      "gl": 336,
+      "tris": 497,
+      "crew": 61,
+      "js": 1.61,
+      "stood": "Bow lounge"
+     },
+     "portrait-wide": {
+      "calls": 299,
+      "gl": 451,
+      "tris": 421,
+      "crew": 61,
+      "js": 1.54,
+      "stood": "Bow lounge"
+     },
+     "landscape": {
+      "calls": 208,
+      "gl": 293,
+      "tris": 494,
+      "crew": 61,
+      "js": 1.27,
+      "stood": "Bow lounge"
+     },
+     "trifold-folded": {
+      "calls": 228,
+      "gl": 344,
+      "tris": 497,
+      "crew": 61,
+      "js": 1.52,
+      "stood": "Bow lounge"
+     },
+     "trifold-folded-turned": {
+      "calls": 213,
+      "gl": 300,
+      "tris": 496,
+      "crew": 61,
+      "js": 1.77,
+      "stood": "Bow lounge"
+     },
+     "trifold-open": {
+      "calls": 191,
+      "gl": 273,
+      "tris": 492,
+      "crew": 61,
+      "js": 1.33,
+      "stood": "Bow lounge"
+     },
+     "trifold-open-turned": {
+      "calls": 190,
+      "gl": 271,
+      "tris": 492,
+      "crew": 61,
+      "js": 1.44,
+      "stood": "Bow lounge"
+     }
+    },
+    "on": [
+     "EV_VESSEL_ON"
+    ],
+    "room": "Bow lounge"
+   },
+   {
+    "name": "Step 6: the engine room, Tue 21:00",
+    "views": {},
+    "skip": "SKIP: not all of P5_STEP6 in this build"
+   },
+   {
+    "name": "Step 6: engine control, Tue 21:00",
+    "views": {},
+    "skip": "SKIP: not all of P5_STEP6 in this build"
+   }
+  ],
+  "trip": [
+   {
+    "geo": 470,
+    "tex": 41,
+    "heap": 93
+   },
+   {
+    "geo": 470,
+    "tex": 41,
+    "heap": 93
+   },
+   {
+    "geo": 470,
+    "tex": 41,
+    "heap": 93
+   }
+  ],
+  "errors": [],
+  "size": 8920855,
+  "load": [
+   3.2,
+   3.3,
+   3.8
+  ],
+  "long": [
+   {
+    "geo": 470,
+    "tex": 41,
+    "heap": 93
+   },
+   {
+    "geo": 472,
+    "tex": 41,
+    "heap": 93
+   }
+  ]
+ },
+ "old": {
+  "scenes": [
+   {
+    "name": "arrival: shuttle bay 17:40",
+    "views": {
+     "portrait": {
+      "calls": 100,
+      "gl": 172,
+      "tris": 39,
+      "crew": 0,
+      "js": 0.28,
+      "stood": "Shuttle bay"
+     },
+     "portrait-wide": {
+      "calls": 177,
+      "gl": 278,
+      "tris": 62,
+      "crew": 0,
+      "js": 0.33,
+      "stood": "Shuttle bay"
+     },
+     "landscape": {
+      "calls": 125,
+      "gl": 177,
+      "tris": 61,
+      "crew": 0,
+      "js": 0.29,
+      "stood": "Shuttle bay"
+     }
+    },
+    "room": "Shuttle bay"
+   },
+   {
+    "name": "arrival: Works bay door 17:46",
+    "views": {
+     "portrait": {
+      "calls": 155,
+      "gl": 233,
+      "tris": 60,
+      "crew": 0,
+      "js": 0.34,
+      "stood": "Works bay"
+     },
+     "portrait-wide": {
+      "calls": 255,
+      "gl": 349,
+      "tris": 67,
+      "crew": 0,
+      "js": 0.48,
+      "stood": "Works bay"
+     },
+     "landscape": {
+      "calls": 178,
+      "gl": 249,
+      "tris": 62,
+      "crew": 0,
+      "js": 0.39,
+      "stood": "Works bay"
+     }
+    },
+    "room": "Works bay"
+   },
+   {
+    "name": "Sunday dinner, the mess 18:30",
+    "views": {
+     "portrait": {
+      "calls": 171,
+      "gl": 313,
+      "tris": 584,
+      "crew": 67,
+      "js": 1.77,
+      "stood": "Mess hall"
+     },
+     "portrait-wide": {
+      "calls": 299,
+      "gl": 454,
+      "tris": 534,
+      "crew": 67,
+      "js": 2.6,
+      "stood": "Mess hall"
+     },
+     "landscape": {
+      "calls": 206,
+      "gl": 314,
+      "tris": 588,
+      "crew": 67,
+      "js": 2.05,
+      "stood": "Mess hall"
+     }
+    },
+    "room": "Mess hall"
+   },
+   {
+    "name": "junior wing, Sunday 20:30",
+    "views": {
+     "portrait": {
+      "calls": 181,
+      "gl": 258,
+      "tris": 141,
+      "crew": 6,
+      "js": 0.53,
+      "stood": "Junior common room"
+     },
+     "portrait-wide": {
+      "calls": 282,
+      "gl": 432,
+      "tris": 169,
+      "crew": 6,
+      "js": 0.56,
+      "stood": "Junior common room"
+     },
+     "landscape": {
+      "calls": 219,
+      "gl": 279,
+      "tris": 166,
+      "crew": 6,
+      "js": 0.42,
+      "stood": "Junior common room"
+     }
+    },
+    "room": "Junior common room"
+   },
+   {
+    "name": "Sowing / harvest morning, garden 10:00",
+    "views": {
+     "portrait": {
+      "calls": 144,
+      "gl": 230,
+      "tris": 402,
+      "crew": 29,
+      "js": 1.16,
+      "stood": "Hydroponics garden"
+     },
+     "portrait-wide": {
+      "calls": 224,
+      "gl": 366,
+      "tris": 400,
+      "crew": 29,
+      "js": 1.16,
+      "stood": "Hydroponics garden"
+     },
+     "landscape": {
+      "calls": 161,
+      "gl": 234,
+      "tris": 402,
+      "crew": 29,
+      "js": 1.09,
+      "stood": "Hydroponics garden"
+     }
+    },
+    "room": "Hydroponics garden"
+   },
+   {
+    "name": "Tiles night, bow lounge Tue 20:30",
+    "views": {
+     "portrait": {
+      "calls": 217,
+      "gl": 324,
+      "tris": 423,
+      "crew": 52,
+      "js": 1.93,
+      "stood": "Bow lounge"
+     },
+     "portrait-wide": {
+      "calls": 288,
+      "gl": 436,
+      "tris": 406,
+      "crew": 52,
+      "js": 1.9,
+      "stood": "Bow lounge"
+     },
+     "landscape": {
+      "calls": 200,
+      "gl": 281,
+      "tris": 420,
+      "crew": 52,
+      "js": 1.69,
+      "stood": "Bow lounge"
+     }
+    },
+    "room": "Bow lounge"
+   },
+   {
+    "name": "quiz night, bow lounge 20:30",
+    "views": {
+     "portrait": {
+      "calls": 220,
+      "gl": 329,
+      "tris": 478,
+      "crew": 55,
+      "js": 1.73,
+      "stood": "Bow lounge"
+     },
+     "portrait-wide": {
+      "calls": 292,
+      "gl": 442,
+      "tris": 446,
+      "crew": 55,
+      "js": 1.4,
+      "stood": "Bow lounge"
+     },
+     "landscape": {
+      "calls": 203,
+      "gl": 286,
+      "tris": 475,
+      "crew": 55,
+      "js": 1.17,
+      "stood": "Bow lounge"
+     }
+    },
+    "room": "Bow lounge"
+   },
+   {
+    "name": "breakfast rush, the mess 07:10",
+    "views": {
+     "portrait": {
+      "calls": 164,
+      "gl": 303,
+      "tris": 432,
+      "crew": 27,
+      "js": 1.3,
+      "stood": "Mess hall"
+     },
+     "portrait-wide": {
+      "calls": 292,
+      "gl": 444,
+      "tris": 452,
+      "crew": 27,
+      "js": 1.34,
+      "stood": "Mess hall"
+     },
+     "landscape": {
+      "calls": 199,
+      "gl": 304,
+      "tris": 435,
+      "crew": 27,
+      "js": 1.38,
+      "stood": "Mess hall"
+     }
+    },
+    "room": "Mess hall"
+   },
+   {
+    "name": "Captain's address, auditorium Fri 16:10",
+    "views": {
+     "portrait": {
+      "calls": 103,
+      "gl": 166,
+      "tris": 305,
+      "crew": 48,
+      "js": 1.07,
+      "stood": "Auditorium"
+     },
+     "portrait-wide": {
+      "calls": 138,
+      "gl": 227,
+      "tris": 221,
+      "crew": 48,
+      "js": 1.44,
+      "stood": "Auditorium"
+     },
+     "landscape": {
+      "calls": 106,
+      "gl": 164,
+      "tris": 307,
+      "crew": 48,
+      "js": 1.07,
+      "stood": "Auditorium"
+     },
+     "trifold-folded": {
+      "calls": 103,
+      "gl": 166,
+      "tris": 305,
+      "crew": 48,
+      "js": 1.18,
+      "stood": "Auditorium"
+     },
+     "trifold-folded-turned": {
+      "calls": 108,
+      "gl": 167,
+      "tris": 307,
+      "crew": 48,
+      "js": 1.14,
+      "stood": "Auditorium"
+     },
+     "trifold-open": {
+      "calls": 96,
+      "gl": 154,
+      "tris": 303,
+      "crew": 48,
+      "js": 1.26,
+      "stood": "Auditorium"
+     },
+     "trifold-open-turned": {
+      "calls": 92,
+      "gl": 148,
+      "tris": 303,
+      "crew": 48,
+      "js": 1.25,
+      "stood": "Auditorium"
+     }
+    },
+    "on": [
+     "SHORT_FRIDAY"
+    ],
+    "room": "Auditorium"
+   },
+   {
+    "name": "after the address, rec lift lobby 16:52",
+    "views": {
+     "portrait": {
+      "calls": 152,
+      "gl": 224,
+      "tris": 146,
+      "crew": 15,
+      "js": 0.6,
+      "stood": "Lift lobby"
+     },
+     "portrait-wide": {
+      "calls": 214,
+      "gl": 294,
+      "tris": 151,
+      "crew": 15,
+      "js": 0.88,
+      "stood": "Lift lobby"
+     },
+     "landscape": {
+      "calls": 169,
+      "gl": 227,
+      "tris": 148,
+      "crew": 15,
+      "js": 1.03,
+      "stood": "Lift lobby"
+     },
+     "trifold-folded": {
+      "calls": 155,
+      "gl": 230,
+      "tris": 146,
+      "crew": 15,
+      "js": 0.62,
+      "stood": "Lift lobby"
+     },
+     "trifold-folded-turned": {
+      "calls": 172,
+      "gl": 231,
+      "tris": 150,
+      "crew": 15,
+      "js": 0.57,
+      "stood": "Lift lobby"
+     },
+     "trifold-open": {
+      "calls": 139,
+      "gl": 194,
+      "tris": 146,
+      "crew": 15,
+      "js": 0.59,
+      "stood": "Lift lobby"
+     },
+     "trifold-open-turned": {
+      "calls": 142,
+      "gl": 194,
+      "tris": 145,
+      "crew": 15,
+      "js": 0.78,
+      "stood": "Lift lobby"
+     }
+    },
+    "on": [
+     "SHORT_FRIDAY"
+    ],
+    "room": "Lift lobby"
+   },
+   {
+    "name": "film night, auditorium Sat 20:40",
+    "views": {
+     "portrait": {
+      "calls": 100,
+      "gl": 159,
+      "tris": 161,
+      "crew": 17,
+      "js": 0.7,
+      "stood": "Auditorium"
+     },
+     "portrait-wide": {
+      "calls": 135,
+      "gl": 220,
+      "tris": 138,
+      "crew": 17,
+      "js": 0.69,
+      "stood": "Auditorium"
+     },
+     "landscape": {
+      "calls": 103,
+      "gl": 157,
+      "tris": 163,
+      "crew": 17,
+      "js": 0.71,
+      "stood": "Auditorium"
+     },
+     "trifold-folded": {
+      "calls": 100,
+      "gl": 159,
+      "tris": 161,
+      "crew": 17,
+      "js": 1.16,
+      "stood": "Auditorium"
+     },
+     "trifold-folded-turned": {
+      "calls": 105,
+      "gl": 160,
+      "tris": 163,
+      "crew": 17,
+      "js": 1.24,
+      "stood": "Auditorium"
+     },
+     "trifold-open": {
+      "calls": 93,
+      "gl": 147,
+      "tris": 159,
+      "crew": 17,
+      "js": 0.99,
+      "stood": "Auditorium"
+     },
+     "trifold-open-turned": {
+      "calls": 89,
+      "gl": 141,
+      "tris": 159,
+      "crew": 17,
+      "js": 0.77,
+      "stood": "Auditorium"
+     }
+    },
+    "on": [
+     "REC_FILM"
+    ],
+    "room": "Auditorium"
+   },
+   {
+    "name": "Friday dinner, the mess 17:20",
+    "views": {
+     "portrait": {
+      "calls": 160,
+      "gl": 295,
+      "tris": 456,
+      "crew": 51,
+      "js": 1.37,
+      "stood": "Mess hall"
+     },
+     "portrait-wide": {
+      "calls": 288,
+      "gl": 436,
+      "tris": 451,
+      "crew": 51,
+      "js": 1.43,
+      "stood": "Mess hall"
+     },
+     "landscape": {
+      "calls": 195,
+      "gl": 296,
+      "tris": 459,
+      "crew": 51,
+      "js": 1.68,
+      "stood": "Mess hall"
+     },
+     "trifold-folded": {
+      "calls": 163,
+      "gl": 305,
+      "tris": 456,
+      "crew": 51,
+      "js": 1.49,
+      "stood": "Mess hall"
+     },
+     "trifold-folded-turned": {
+      "calls": 210,
+      "gl": 315,
+      "tris": 490,
+      "crew": 51,
+      "js": 1.2,
+      "stood": "Mess hall"
+     },
+     "trifold-open": {
+      "calls": 153,
+      "gl": 253,
+      "tris": 456,
+      "crew": 51,
+      "js": 1.73,
+      "stood": "Mess hall"
+     },
+     "trifold-open-turned": {
+      "calls": 144,
+      "gl": 241,
+      "tris": 455,
+      "crew": 51,
+      "js": 1.24,
+      "stood": "Mess hall"
+     }
+    },
+    "on": [
+     "SHORT_FRIDAY"
+    ],
+    "room": "Mess hall"
+   },
+   {
+    "name": "lantern supper, the mess Sat 18:30",
+    "views": {
+     "portrait": {
+      "calls": 171,
+      "gl": 313,
+      "tris": 563,
+      "crew": 61,
+      "js": 1.99,
+      "stood": "Mess hall"
+     },
+     "portrait-wide": {
+      "calls": 299,
+      "gl": 454,
+      "tris": 465,
+      "crew": 61,
+      "js": 1.38,
+      "stood": "Mess hall"
+     },
+     "landscape": {
+      "calls": 206,
+      "gl": 314,
+      "tris": 566,
+      "crew": 61,
+      "js": 1.57,
+      "stood": "Mess hall"
+     },
+     "trifold-folded": {
+      "calls": 174,
+      "gl": 323,
+      "tris": 563,
+      "crew": 61,
+      "js": 1.34,
+      "stood": "Mess hall"
+     },
+     "trifold-folded-turned": {
+      "calls": 221,
+      "gl": 333,
+      "tris": 597,
+      "crew": 61,
+      "js": 2.2,
+      "stood": "Mess hall"
+     },
+     "trifold-open": {
+      "calls": 164,
+      "gl": 271,
+      "tris": 563,
+      "crew": 61,
+      "js": 1.34,
+      "stood": "Mess hall"
+     },
+     "trifold-open-turned": {
+      "calls": 155,
+      "gl": 259,
+      "tris": 562,
+      "crew": 61,
+      "js": 1.92,
+      "stood": "Mess hall"
+     }
+    },
+    "on": [
+     "EVENTS_ON"
+    ],
+    "room": "Mess hall"
+   },
+   {
+    "name": "storm all-clear party, bow lounge Sun 19:30",
+    "views": {
+     "portrait": {
+      "calls": 252,
+      "gl": 371,
+      "tris": 498,
+      "crew": 60,
+      "js": 1.18,
+      "stood": "Bow lounge"
+     },
+     "portrait-wide": {
+      "calls": 311,
+      "gl": 467,
+      "tris": 415,
+      "crew": 60,
+      "js": 1.7,
+      "stood": "Bow lounge"
+     },
+     "landscape": {
+      "calls": 222,
+      "gl": 314,
+      "tris": 495,
+      "crew": 60,
+      "js": 1.47,
+      "stood": "Bow lounge"
+     },
+     "trifold-folded": {
+      "calls": 253,
+      "gl": 373,
+      "tris": 498,
+      "crew": 60,
+      "js": 1.7,
+      "stood": "Bow lounge"
+     },
+     "trifold-folded-turned": {
+      "calls": 222,
+      "gl": 315,
+      "tris": 495,
+      "crew": 60,
+      "js": 1.55,
+      "stood": "Bow lounge"
+     },
+     "trifold-open": {
+      "calls": 213,
+      "gl": 305,
+      "tris": 493,
+      "crew": 60,
+      "js": 1.02,
+      "stood": "Bow lounge"
+     },
+     "trifold-open-turned": {
+      "calls": 199,
+      "gl": 288,
+      "tris": 492,
+      "crew": 60,
+      "js": 1.95,
+      "stood": "Bow lounge"
+     }
+    },
+    "on": [
+     "EVENTS_ON"
+    ],
+    "room": "Bow lounge"
+   },
+   {
+    "name": "the Last Light blink, bow lounge Thu 14:08",
+    "views": {
+     "portrait": {
+      "calls": 217,
+      "gl": 325,
+      "tris": 449,
+      "crew": 30,
+      "js": 1.3,
+      "stood": "Bow lounge"
+     },
+     "portrait-wide": {
+      "calls": 288,
+      "gl": 437,
+      "tris": 414,
+      "crew": 30,
+      "js": 0.82,
+      "stood": "Bow lounge"
+     },
+     "landscape": {
+      "calls": 200,
+      "gl": 282,
+      "tris": 446,
+      "crew": 30,
+      "js": 1,
+      "stood": "Bow lounge"
+     },
+     "trifold-folded": {
+      "calls": 220,
+      "gl": 333,
+      "tris": 449,
+      "crew": 30,
+      "js": 1.2,
+      "stood": "Bow lounge"
+     },
+     "trifold-folded-turned": {
+      "calls": 201,
+      "gl": 285,
+      "tris": 446,
+      "crew": 30,
+      "js": 1.14,
+      "stood": "Bow lounge"
+     },
+     "trifold-open": {
+      "calls": 183,
+      "gl": 262,
+      "tris": 444,
+      "crew": 30,
+      "js": 1.23,
+      "stood": "Bow lounge"
+     },
+     "trifold-open-turned": {
+      "calls": 182,
+      "gl": 260,
+      "tris": 444,
+      "crew": 30,
+      "js": 0.93,
+      "stood": "Bow lounge"
+     }
+    },
+    "on": [
+     "EV999_BLINK_ON"
+    ],
+    "room": "Bow lounge"
+   },
+   {
+    "name": "the Line ceremony, bow lounge Sun 14:45",
+    "views": {
+     "portrait": {
+      "calls": 241,
+      "gl": 357,
+      "tris": 491,
+      "crew": 45,
+      "js": 1.31,
+      "stood": "Bow lounge"
+     },
+     "portrait-wide": {
+      "calls": 303,
+      "gl": 456,
+      "tris": 387,
+      "crew": 45,
+      "js": 1.67,
+      "stood": "Bow lounge"
+     },
+     "landscape": {
+      "calls": 216,
+      "gl": 305,
+      "tris": 488,
+      "crew": 45,
+      "js": 1.09,
+      "stood": "Bow lounge"
+     },
+     "trifold-folded": {
+      "calls": 242,
+      "gl": 359,
+      "tris": 491,
+      "crew": 45,
+      "js": 1.07,
+      "stood": "Bow lounge"
+     },
+     "trifold-folded-turned": {
+      "calls": 216,
+      "gl": 306,
+      "tris": 488,
+      "crew": 45,
+      "js": 0.97,
+      "stood": "Bow lounge"
+     },
+     "trifold-open": {
+      "calls": 204,
+      "gl": 293,
+      "tris": 486,
+      "crew": 45,
+      "js": 1.1,
+      "stood": "Bow lounge"
+     },
+     "trifold-open-turned": {
+      "calls": 190,
+      "gl": 276,
+      "tris": 486,
+      "crew": 45,
+      "js": 1.05,
+      "stood": "Bow lounge"
+     }
+    },
+    "on": [
+     "EVENTS_ON",
+     "EV_LINE_ON"
+    ],
+    "room": "Bow lounge"
+   },
+   {
+    "name": "the Line supper, the mess Sun 18:30",
+    "views": {
+     "portrait": {
+      "calls": 171,
+      "gl": 313,
+      "tris": 584,
+      "crew": 67,
+      "js": 1.82,
+      "stood": "Mess hall"
+     },
+     "portrait-wide": {
+      "calls": 299,
+      "gl": 454,
+      "tris": 534,
+      "crew": 67,
+      "js": 2.66,
+      "stood": "Mess hall"
+     },
+     "landscape": {
+      "calls": 206,
+      "gl": 314,
+      "tris": 588,
+      "crew": 67,
+      "js": 2.41,
+      "stood": "Mess hall"
+     },
+     "trifold-folded": {
+      "calls": 174,
+      "gl": 323,
+      "tris": 585,
+      "crew": 67,
+      "js": 1.82,
+      "stood": "Mess hall"
+     },
+     "trifold-folded-turned": {
+      "calls": 221,
+      "gl": 333,
+      "tris": 618,
+      "crew": 67,
+      "js": 2.31,
+      "stood": "Mess hall"
+     },
+     "trifold-open": {
+      "calls": 164,
+      "gl": 271,
+      "tris": 584,
+      "crew": 67,
+      "js": 2.15,
+      "stood": "Mess hall"
+     },
+     "trifold-open-turned": {
+      "calls": 155,
+      "gl": 259,
+      "tris": 584,
+      "crew": 67,
+      "js": 2.55,
+      "stood": "Mess hall"
+     }
+    },
+    "on": [
+     "EVENTS_ON",
+     "EV_LINE_ON"
+    ],
+    "room": "Mess hall"
+   },
+   {
+    "name": "first new crew off the Tern, shuttle bay Sun 17:40",
+    "views": {
+     "portrait": {
+      "calls": 102,
+      "gl": 175,
+      "tris": 75,
+      "crew": 9,
+      "js": 0.62,
+      "stood": "Shuttle bay"
+     },
+     "portrait-wide": {
+      "calls": 179,
+      "gl": 281,
+      "tris": 81,
+      "crew": 9,
+      "js": 0.71,
+      "stood": "Shuttle bay"
+     },
+     "landscape": {
+      "calls": 127,
+      "gl": 180,
+      "tris": 96,
+      "crew": 9,
+      "js": 1.12,
+      "stood": "Shuttle bay"
+     },
+     "trifold-folded": {
+      "calls": 102,
+      "gl": 180,
+      "tris": 75,
+      "crew": 9,
+      "js": 0.64,
+      "stood": "Shuttle bay"
+     },
+     "trifold-folded-turned": {
+      "calls": 131,
+      "gl": 188,
+      "tris": 97,
+      "crew": 9,
+      "js": 1.07,
+      "stood": "Shuttle bay"
+     },
+     "trifold-open": {
+      "calls": 92,
+      "gl": 145,
+      "tris": 75,
+      "crew": 9,
+      "js": 0.49,
+      "stood": "Shuttle bay"
+     },
+     "trifold-open-turned": {
+      "calls": 94,
+      "gl": 146,
+      "tris": 76,
+      "crew": 9,
+      "js": 0.82,
+      "stood": "Shuttle bay"
+     }
+    },
+    "room": "Shuttle bay"
+   },
+   {
+    "name": "weekend: Bread day, the galley Sun 07:25",
+    "views": {
+     "portrait": {
+      "calls": 217,
+      "gl": 346,
+      "tris": 418,
+      "crew": 33,
+      "js": 1.87,
+      "stood": "Galley"
+     },
+     "portrait-wide": {
+      "calls": 283,
+      "gl": 435,
+      "tris": 397,
+      "crew": 33,
+      "js": 1.3,
+      "stood": "Galley"
+     },
+     "landscape": {
+      "calls": 221,
+      "gl": 315,
+      "tris": 417,
+      "crew": 33,
+      "js": 1.86,
+      "stood": "Galley"
+     },
+     "trifold-folded": {
+      "calls": 220,
+      "gl": 352,
+      "tris": 418,
+      "crew": 33,
+      "js": 1.94,
+      "stood": "Galley"
+     },
+     "trifold-folded-turned": {
+      "calls": 222,
+      "gl": 321,
+      "tris": 428,
+      "crew": 33,
+      "js": 1.52,
+      "stood": "Galley"
+     },
+     "trifold-open": {
+      "calls": 195,
+      "gl": 288,
+      "tris": 416,
+      "crew": 33,
+      "js": 1.65,
+      "stood": "Galley"
+     },
+     "trifold-open-turned": {
+      "calls": 211,
+      "gl": 302,
+      "tris": 416,
+      "crew": 33,
+      "js": 1.4,
+      "stood": "Galley"
+     }
+    },
+    "room": "Galley"
+   },
+   {
+    "name": "weekend: Every song, music room Sat 17:40",
+    "views": {
+     "portrait": {
+      "calls": 169,
+      "gl": 263,
+      "tris": 201,
+      "crew": 13,
+      "js": 1.29,
+      "stood": "Music room"
+     },
+     "portrait-wide": {
+      "calls": 266,
+      "gl": 419,
+      "tris": 194,
+      "crew": 13,
+      "js": 1.17,
+      "stood": "Music room"
+     },
+     "landscape": {
+      "calls": 163,
+      "gl": 234,
+      "tris": 202,
+      "crew": 13,
+      "js": 1.18,
+      "stood": "Music room"
+     }
+    },
+    "room": "Music room"
+   },
+   {
+    "name": "weekend: garden picnic, garden Sat 13:25",
+    "views": {
+     "portrait": {
+      "calls": 145,
+      "gl": 230,
+      "tris": 403,
+      "crew": 26,
+      "js": 1.01,
+      "stood": "Hydroponics garden"
+     },
+     "portrait-wide": {
+      "calls": 225,
+      "gl": 367,
+      "tris": 388,
+      "crew": 26,
+      "js": 0.81,
+      "stood": "Hydroponics garden"
+     },
+     "landscape": {
+      "calls": 162,
+      "gl": 234,
+      "tris": 403,
+      "crew": 26,
+      "js": 1.28,
+      "stood": "Hydroponics garden"
+     },
+     "trifold-folded": {
+      "calls": 145,
+      "gl": 230,
+      "tris": 403,
+      "crew": 26,
+      "js": 1.12,
+      "stood": "Hydroponics garden"
+     },
+     "trifold-folded-turned": {
+      "calls": 171,
+      "gl": 245,
+      "tris": 403,
+      "crew": 26,
+      "js": 1.37,
+      "stood": "Hydroponics garden"
+     },
+     "trifold-open": {
+      "calls": 134,
+      "gl": 206,
+      "tris": 402,
+      "crew": 26,
+      "js": 0.92,
+      "stood": "Hydroponics garden"
+     },
+     "trifold-open-turned": {
+      "calls": 142,
+      "gl": 213,
+      "tris": 398,
+      "crew": 26,
+      "js": 0.8,
+      "stood": "Hydroponics garden"
+     }
+    },
+    "room": "Hydroponics garden"
+   },
+   {
+    "name": "weekend: the big jigsaw, observation room Sun 14:00",
+    "views": {
+     "portrait": {
+      "calls": 108,
+      "gl": 161,
+      "tris": 124,
+      "crew": 9,
+      "js": 1.03,
+      "stood": "Observation room"
+     },
+     "portrait-wide": {
+      "calls": 166,
+      "gl": 219,
+      "tris": 123,
+      "crew": 9,
+      "js": 0.85,
+      "stood": "Observation room"
+     },
+     "landscape": {
+      "calls": 153,
+      "gl": 205,
+      "tris": 128,
+      "crew": 9,
+      "js": 0.74,
+      "stood": "Observation room"
+     }
+    },
+    "room": "Observation room"
+   },
+   {
+    "name": "weekend: night owls' cocoa, bow lounge Sat 22:55",
+    "views": {
+     "portrait": {
+      "calls": 220,
+      "gl": 326,
+      "tris": 356,
+      "crew": 19,
+      "js": 1.25,
+      "stood": "Bow lounge"
+     },
+     "portrait-wide": {
+      "calls": 294,
+      "gl": 441,
+      "tris": 356,
+      "crew": 19,
+      "js": 1.4,
+      "stood": "Bow lounge"
+     },
+     "landscape": {
+      "calls": 203,
+      "gl": 283,
+      "tris": 353,
+      "crew": 19,
+      "js": 1.13,
+      "stood": "Bow lounge"
+     }
+    },
+    "room": "Bow lounge"
+   },
+   {
+    "name": "weekend: the Sunday story, junior common room Sun 21:35",
+    "views": {
+     "portrait": {
+      "calls": 187,
+      "gl": 268,
+      "tris": 188,
+      "crew": 11,
+      "js": 0.98,
+      "stood": "Junior common room"
+     },
+     "portrait-wide": {
+      "calls": 288,
+      "gl": 442,
+      "tris": 208,
+      "crew": 11,
+      "js": 1.4,
+      "stood": "Junior common room"
+     },
+     "landscape": {
+      "calls": 225,
+      "gl": 289,
+      "tris": 213,
+      "crew": 11,
+      "js": 1.07,
+      "stood": "Junior common room"
+     }
+    },
+    "room": "Junior common room"
+   },
+   {
+    "name": "Veyli vessel: the parts chain, Works bay Sun 13:30",
+    "views": {
+     "portrait": {
+      "calls": 174,
+      "gl": 255,
+      "tris": 160,
+      "crew": 31,
+      "js": 0.98,
+      "stood": "Works bay"
+     },
+     "portrait-wide": {
+      "calls": 276,
+      "gl": 373,
+      "tris": 136,
+      "crew": 31,
+      "js": 1.34,
+      "stood": "Works bay"
+     },
+     "landscape": {
+      "calls": 197,
+      "gl": 271,
+      "tris": 162,
+      "crew": 31,
+      "js": 0.78,
+      "stood": "Works bay"
+     },
+     "trifold-folded": {
+      "calls": 174,
+      "gl": 258,
+      "tris": 160,
+      "crew": 31,
+      "js": 1.27,
+      "stood": "Works bay"
+     },
+     "trifold-folded-turned": {
+      "calls": 210,
+      "gl": 284,
+      "tris": 163,
+      "crew": 31,
+      "js": 1.4,
+      "stood": "Works bay"
+     },
+     "trifold-open": {
+      "calls": 156,
+      "gl": 229,
+      "tris": 159,
+      "crew": 31,
+      "js": 1.08,
+      "stood": "Works bay"
+     },
+     "trifold-open-turned": {
+      "calls": 168,
+      "gl": 239,
+      "tris": 160,
+      "crew": 31,
+      "js": 0.97,
+      "stood": "Works bay"
+     }
+    },
+    "on": [
+     "EV_VESSEL_ON"
+    ],
+    "room": "Works bay"
+   },
+   {
+    "name": "Veyli vessel: the parts chain, shuttle bay Sun 13:30",
+    "views": {
+     "portrait": {
+      "calls": 111,
+      "gl": 189,
+      "tris": 154,
+      "crew": 30,
+      "js": 0.93,
+      "stood": "Shuttle bay"
+     },
+     "portrait-wide": {
+      "calls": 188,
+      "gl": 295,
+      "tris": 145,
+      "crew": 30,
+      "js": 1.03,
+      "stood": "Shuttle bay"
+     },
+     "landscape": {
+      "calls": 136,
+      "gl": 194,
+      "tris": 175,
+      "crew": 30,
+      "js": 1.14,
+      "stood": "Shuttle bay"
+     },
+     "trifold-folded": {
+      "calls": 111,
+      "gl": 194,
+      "tris": 154,
+      "crew": 30,
+      "js": 0.99,
+      "stood": "Shuttle bay"
+     },
+     "trifold-folded-turned": {
+      "calls": 140,
+      "gl": 202,
+      "tris": 176,
+      "crew": 30,
+      "js": 1.46,
+      "stood": "Shuttle bay"
+     },
+     "trifold-open": {
+      "calls": 101,
+      "gl": 159,
+      "tris": 154,
+      "crew": 30,
+      "js": 0.79,
+      "stood": "Shuttle bay"
+     },
+     "trifold-open-turned": {
+      "calls": 103,
+      "gl": 160,
+      "tris": 155,
+      "crew": 30,
+      "js": 1,
+      "stood": "Shuttle bay"
+     }
+    },
+    "on": [
+     "EV_VESSEL_ON"
+    ],
+    "room": "Shuttle bay"
+   },
+   {
+    "name": "Veyli vessel: the engine lights, bow lounge Mon 17:41",
+    "views": {
+     "portrait": {
+      "calls": 225,
+      "gl": 336,
+      "tris": 497,
+      "crew": 61,
+      "js": 1.58,
+      "stood": "Bow lounge"
+     },
+     "portrait-wide": {
+      "calls": 299,
+      "gl": 451,
+      "tris": 421,
+      "crew": 61,
+      "js": 1.93,
+      "stood": "Bow lounge"
+     },
+     "landscape": {
+      "calls": 208,
+      "gl": 293,
+      "tris": 494,
+      "crew": 61,
+      "js": 1.73,
+      "stood": "Bow lounge"
+     },
+     "trifold-folded": {
+      "calls": 228,
+      "gl": 344,
+      "tris": 497,
+      "crew": 61,
+      "js": 1.73,
+      "stood": "Bow lounge"
+     },
+     "trifold-folded-turned": {
+      "calls": 213,
+      "gl": 300,
+      "tris": 496,
+      "crew": 61,
+      "js": 1.49,
+      "stood": "Bow lounge"
+     },
+     "trifold-open": {
+      "calls": 191,
+      "gl": 273,
+      "tris": 492,
+      "crew": 61,
+      "js": 1.98,
+      "stood": "Bow lounge"
+     },
+     "trifold-open-turned": {
+      "calls": 190,
+      "gl": 271,
+      "tris": 492,
+      "crew": 61,
+      "js": 1.52,
+      "stood": "Bow lounge"
+     }
+    },
+    "on": [
+     "EV_VESSEL_ON"
+    ],
+    "room": "Bow lounge"
+   },
+   {
+    "name": "Step 6: the engine room, Tue 21:00",
+    "views": {},
+    "skip": "SKIP: not all of P5_STEP6 in this build"
+   },
+   {
+    "name": "Step 6: engine control, Tue 21:00",
+    "views": {},
+    "skip": "SKIP: not all of P5_STEP6 in this build"
+   }
+  ],
+  "trip": [
+   {
+    "geo": 470,
+    "tex": 41,
+    "heap": 93
+   },
+   {
+    "geo": 470,
+    "tex": 41,
+    "heap": 93
+   },
+   {
+    "geo": 470,
+    "tex": 41,
+    "heap": 93
+   }
+  ],
+  "errors": [],
+  "size": 8912996,
+  "load": [
+   3.1,
+   3.2,
+   3.2
+  ],
+  "long": [
+   {
+    "geo": 470,
+    "tex": 41,
+    "heap": 93
+   },
+   {
+    "geo": 472,
+    "tex": 41,
+    "heap": 93
+   }
+  ]
+ }
+}
