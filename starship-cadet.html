@@ -43684,7 +43684,7 @@ const LINES = JSON.parse([
   ',"tip.clothes":[',
   '{"text":"Fresh clothes are in your wardrobe: change each morning. When you run out, do your laundry on Deck 4.","id":"19o8qsh"}]',
   ',"tip.d1.tracker":[',
-  '{"text":"Your Schedule tracker is the target button under your needs. Tap it: it shows your schedule for today, what is on now and next, and where you are expected to be. Tap a line and an arrow leads you there. Your first shift is this morning: be at the Works bay on Deck 5 by 08:50.","id":"wpgmxl"}]',
+  '{"text":"Your Schedule tracker is the target button under your needs. Tap it to see today\'s schedule and where you are expected to be. Your first shift is this morning: the Works bay, Deck 5, by 08:50.","id":"1y4wofz"}]',
   ',"tip.device":[',
   '{"text":"While a long job\'s bar fills, you can open your device: check your Schedule, Mail or Schedule tracker. The work carries on.","id":"azoslg"}]',
   ',"tip.eve.call":[',
@@ -59304,7 +59304,7 @@ function clothesRemark(C, grubby = false) {               // grubby (patch 0.92.
 // (0.99.94, ARR94_TRK_ON) the first morning's Schedule tracker reminder. The tip: Day 1 before 09:00, up, the tracker button on screen, once
 // you've eaten (Food over 60, no tray, not eating) or from 07:45 if you haven't; 'sure' (when due, whatever the pacing). Then the button
 // glows (the device's own glow) until you open the tracker, or 10:00. Saved: tipsSeen['t:d1trk'], SHIP.intro.done['d1trk:open'].
-const ARR94_TRK_TIP = 'Your Schedule tracker is the target button under your needs. Tap it: it shows your schedule for today, what is on now and next, and where you are expected to be. Tap a line and an arrow leads you there. Your first shift is this morning: be at the Works bay on Deck 5 by 08:50.';
+const ARR94_TRK_TIP = 'Your Schedule tracker is the target button under your needs. Tap it to see today\'s schedule and where you are expected to be. Your first shift is this morning: the Works bay, Deck 5, by 08:50.';
 if (ARR94_TRK_ON) {
   TEACH.unshift(['t:d1trk', c => c.d === 1 && c.min >= 6 * 60 && c.min < 9 * 60 && !sleeping && typeof introOn === 'function' && introOn() && !!trkBtn && !trkBtn.hidden && !!trkBtn.offsetWidth
     && (c.min >= 7 * 60 + 45 || c.n.hunger > 60 && !SHIP.player.tray && !(ACT && ACT.kind === 'eat')),
