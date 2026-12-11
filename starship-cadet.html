@@ -57802,7 +57802,7 @@ const ARR94_MEAL_ON = true;
 //   over (or 20:30 if you never call): two tip cards that touch on both (the tracker shows what's coming; none of it is expected of you;
 //   Sunrise stretch tomorrow as the example), the tracker button glowing till you open it. The first morning (ARR94_TRK_ON's moment):
 //   five cards in depth instead of the one (open it; tap a line for an arrow; heads-ups and where to change them; what traditions are;
-//   only work is expected, and your first shift). Off: 0.99.94's single morning tip.
+//   only work is expected, and your first shift), one at a time, begun by 08:20 so the last is read before the shift's heads-up. Off: 0.99.94's single morning tip.
 const TRK95_ON = true;
 const ARR94_SIT_NEAR = 9;                                  // m from your table's tile: anywhere in that end of the mess hall
 const INTRO_STEPS = [
@@ -59327,7 +59327,7 @@ function clothesRemark(C, grubby = false) {               // grubby (patch 0.92.
 // glows (the device's own glow) until you open the tracker, or 10:00. Saved: tipsSeen['t:d1trk'], SHIP.intro.done['d1trk:open'].
 const ARR94_TRK_TIP = 'Your Schedule tracker is the target button under your needs. Tap it to see today\'s schedule and where you are expected to be. Your first shift is this morning: the Works bay, Deck 5, by 08:50.';
 if (ARR94_TRK_ON) {
-  TEACH.unshift(['t:d1trk', c => c.d === 1 && c.min >= 6 * 60 && c.min < 9 * 60 && !sleeping && typeof introOn === 'function' && introOn() && !!trkBtn && !trkBtn.hidden && !!trkBtn.offsetWidth
+  TEACH.unshift(['t:d1trk', c => c.d === 1 && c.min >= 6 * 60 && c.min < (TRK95_ON ? 8 * 60 + 20 : 9 * 60) && !sleeping && typeof introOn === 'function' && introOn() && !!trkBtn && !trkBtn.hidden && !!trkBtn.offsetWidth
     && (c.min >= 7 * 60 + 45 || c.n.hunger > 60 && !SHIP.player.tray && !(ACT && ACT.kind === 'eat')),
     () => { SHIP.device.tipsSeen['t:997trk'] = true; return TRK95_ON ? introText('tip.d1.trk.1', TRK95_D1[0]) : introText('tip.d1.tracker', ARR94_TRK_TIP); }, { sure: true }]);
   const st = document.createElement('style'); st.textContent = '.trkbtn.trkglow{animation:devglow 1.6s ease-in-out infinite}'; document.head.appendChild(st);
@@ -59340,16 +59340,25 @@ const TRK95_D1 = ['Your Schedule tracker is the target button under your needs. 
   'A heads-up appears 15 minutes before each thing on your Schedule. You can change how early, or switch heads-ups off, in Settings on your device.',
   'Ship traditions, like Sunrise stretch or Film night, are how the crew makes a long voyage feel like home. They are just for fun: join in if you like, skip them if you don\'t.',
   'The one thing you are expected at is work. Your first shift is this morning: be at the Works bay on Deck 5 by 08:50.'];
-// the cards after a go's first: queued behind it, in order, once each (a tip's own id marks it seen)
-function trk95More(key, arr, from) { for (let i = from; i < arr.length; i++) try { tipShow('t:' + key + (i + 1), introText('tip.' + (key === 'n0trk' ? 'n0' : 'd1') + '.trk.' + (i + 1), arr[i])); } catch (e) { /* the tips aren't ours */ } }
+// a go's cards come one at a time: the next is queued once the one before has been shown and put away (a tip's own id marks it seen
+// as it is queued, and the queue isn't saved: so a reload mid-way loses one card at most, not the rest)
+function trk95Next(key, arr) {
+  const D = SHIP.device, id = i => 't:' + key + (key === 'd1trk' && !i ? '' : i + 1);
+  for (let i = 0; i < arr.length; i++) {
+    if (D.tipsSeen[id(i)]) continue;
+    if (i && TIP_Q.some(x => x.id === id(i - 1))) return;
+    try { tipShow(id(i), introText('tip.' + (key === 'n0trk' ? 'n0' : 'd1') + '.trk.' + (i + 1), arr[i])); } catch (e) { /* the tips aren't ours */ }
+    return;
+  }
+}
 function trk95Tick(I, D) {
-  if (!TRK95_ON || typeof tipShow !== 'function' || !D) return;
-  if (D.tipsSeen['t:d1trk'] && !D.tipsSeen['t:d1trk' + TRK95_D1.length]) { trk95More('d1trk', TRK95_D1, 1); if (D.tipsSeen['t:d1trk4']) D.tipsSeen['t:trad'] = true; }   // (the fourth says what 't:trad' says)
-  // the arrival evening: after your call home (its panel closed), or from 20:30 with no call; up, nothing else on screen
-  if (D.tipsSeen['t:n0trk1'] || SHIP.time.day !== 0 || DIALOGUE || ACT || sleeping || trkBtn.hidden || !trkBtn.offsetWidth) return;
-  if (!(typeof homeCalledToday === 'function' && homeCalledToday()) && SHIP.time.min < 20 * 60 + 30) return;
-  if (I.done.free === undefined) return;   // not before he has let you go
-  trk95More('n0trk', TRK95_N0, 0);
+  if (!TRK95_ON || typeof tipShow !== 'function' || !D || !D.settings.tips || sleeping) return;
+  // the first morning's cards 2 to 5, behind the TEACH row's first; only that morning (not on an older save some days on)
+  if (SHIP.time.day === 1 && SHIP.time.min < 9 * 60 && D.tipsSeen['t:d1trk'] && !D.tipsSeen['t:d1trk' + TRK95_D1.length]) { trk95Next('d1trk', TRK95_D1); if (D.tipsSeen['t:d1trk4']) D.tipsSeen['t:trad'] = true; }   // (the fourth says what 't:trad' says)
+  // the arrival evening: after your call home (its panel closed), or from 20:30 with no call; he has let you go; nothing else on screen
+  if (SHIP.time.day !== 0 || D.tipsSeen['t:n0trk' + TRK95_N0.length] || I.done.free === undefined || DIALOGUE || ACT || trkBtn.hidden || !trkBtn.offsetWidth) return;
+  if (!D.tipsSeen['t:n0trk1'] && (POP.busy || typeof DEV !== 'undefined' && DEV.open || !(typeof homeCalledToday === 'function' && homeCalledToday()) && SHIP.time.min < 20 * 60 + 30)) return;
+  trk95Next('n0trk', TRK95_N0);
 }
 let ARR94_TRK_GLOW = false;
 function arr94TrkTick() {
@@ -59358,7 +59367,7 @@ function arr94TrkTick() {
   trk95Tick(I, D);
   const n0 = TRK95_ON && !!D && !!D.tipsSeen['t:n0trk1'] && SHIP.time.day === 0 && I.done['n0trk:open'] === undefined && !sleeping;
   if (ARR94_TRK_GLOW && !trkEl.hidden && n0) I.done['n0trk:open'] = Math.floor(shipNow());
-  else if (ARR94_TRK_GLOW && !trkEl.hidden && I.done['d1trk:open'] === undefined && SHIP.time.day === 1) I.done['d1trk:open'] = Math.floor(shipNow());
+  else if (ARR94_TRK_GLOW && !trkEl.hidden && I.done['d1trk:open'] === undefined && (!TRK95_ON || SHIP.time.day === 1)) I.done['d1trk:open'] = Math.floor(shipNow());
   const on = introOn() && !!D && (n0 && I.done['n0trk:open'] === undefined || !!D.tipsSeen['t:d1trk'] && SHIP.time.day === 1 && SHIP.time.min < 10 * 60 && I.done['d1trk:open'] === undefined);
   if (on !== ARR94_TRK_GLOW) { trkBtn.classList.toggle('trkglow', on); ARR94_TRK_GLOW = on; }
 }
