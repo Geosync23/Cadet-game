@@ -12,6 +12,23 @@
 == tip.d1.tracker
 - Your Schedule tracker is the target button under your needs. Tap it to see today's schedule and where you are expected to be. Your first shift is this morning: the Works bay, Deck 5, by 08:50.
 
+// (0.99.95, the user 2026-12-11) TRK95_ON: the tracker and the ship's traditions in two goes. The arrival evening, after the call home:
+== tip.n0.trk.1
+- This is your Schedule tracker: the target button under your needs. It shows what is coming up on the ship, today and tomorrow. Have a look whenever you like.
+== tip.n0.trk.2
+- Most of it is not expected of you. The crew keeps ship traditions, so there is always something on, and you are free to join. Tomorrow at 06:30, for one: Sunrise stretch in the garden, Deck 3.
+// the first morning, in depth (tip.d1.tracker above is 0.99.94's single card, parked)
+== tip.d1.trk.1
+- Your Schedule tracker is the target button under your needs. Tap it to see today: what is on now, what is next, and where it is.
+== tip.d1.trk.2
+- Tap any line in the tracker and an arrow leads you there. Tap the line again to put the arrow away.
+== tip.d1.trk.3
+- A heads-up appears 15 minutes before each thing on your Schedule. You can change how early, or switch heads-ups off, in Settings on your device.
+== tip.d1.trk.4
+- Ship traditions, like Sunrise stretch or Film night, are how the crew makes a long voyage feel like home. They are just for fun: join in if you like, skip them if you don't.
+== tip.d1.trk.5
+- The one thing you are expected at is work. Your first shift is this morning: be at the Works bay on Deck 5 by 08:50.
+
 // ---- Playtest 2 (head writer W2): green tips (seat U). Each shows once per save.
 // item 9: once, on the training day; the patch (#13): once, while a long job's bar fills, any day of the first week
 == tip.device
