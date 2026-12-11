@@ -15600,6 +15600,7 @@ function playerSitNear(deck, tile, title = 'Mess table') {
   return true;
 }
 function dinnerTick() {
+  if (dinnerTick.pend && ACT && ACT.kind === 'sit' && ACT.phase !== 'walk' && ACT.phase !== 'wait') { dinnerTick.pend = false; dinnerSat(true); }
   if (ACT || player.path.length || typeof introOn !== 'function' || !introOn() || dinnerSat()) return;
   const m = Math.floor(shipNow()); if (m === DINNER_TRY) return; DINNER_TRY = m;   // once a ship minute: no searching every frame while no seat is free (reviewer 1)
   const I = SHIP.intro, st = typeof introStepById === 'function' ? introStepById('chief') : null, cp = st && st.checkpoint;
@@ -15608,7 +15609,7 @@ function dinnerTick() {
   if (!yours) return;
   const c = cellPos(...cp.tile), p = player.obj.position; if (Math.hypot(p.x - c.x, p.z - c.z) > DINNER_NEAR && !(typeof arr94SitFar === 'function' && arr94SitFar(cp, c, p))) return;
   const mine = typeof introSeat === 'function' ? introSeat('you') : null, sp = mine && PLACE_OF.has(mine) && !heldBy(mine) ? placeSpot(mine) : null;
-  if (sp) { actStart('sit', mine, { pose: sp.pose, title: 'Mess table', after: 'You sit down at the table. Tap anywhere to get up.' }); dinnerSat(true); return; }
+  if (sp) { actStart('sit', mine, { pose: sp.pose, title: 'Mess table', after: 'You sit down at the table. Tap anywhere to get up.' }); if (typeof ARR94_SIT_ON !== 'undefined' && ARR94_SIT_ON) dinnerTick.pend = true; else dinnerSat(true); return; }   // (0.99.94) on: counted as sat once you are in the chair (below), so a walk cut short is tried again
   dinnerSat(playerSitNear(cp.deck, cp.tile));
 }
 const handsFix = what => bagHeld() ? 'Put your bag in your locker first' : giftHeld() ? 'Give the gift away first' : what;
@@ -16929,7 +16930,7 @@ function tp997DevWork(now) {
 // one call home a day (the relay's rule, 20c's homeCalledToday). Day 4's evening tip says the same, so it's marked seen.
 // Note 9: the Schedule tracker (the HUD's target button, 15b), from 06:00 on Day 1, any quiet moment of Days 1-3.
 // Both TEACH rows ('sure': when due, whatever the pacing), put at the front of TEACH so nothing passes them by.
-if (TP997.n9) TEACH.unshift(['t:997trk', c => c.d >= (ARR94_TRK_ON ? 2 : 1) && c.d <= 3 && c.min >= 360 && !sleeping && !!trkBtn && !trkBtn.hidden && !!trkBtn.offsetWidth,
+if (TP997.n9) TEACH.unshift(['t:997trk', c => c.d >= (ARR94_TRK_ON && typeof introOn === 'function' && introOn() ? 2 : 1) && c.d <= 3 && c.min >= 360 && !sleeping && !!trkBtn && !trkBtn.hidden && !!trkBtn.offsetWidth,
   () => careerText('tip.tp997.tracker') || 'The Schedule tracker, the target button under your needs, lists what\'s on now and next, and a few places. Tap one for an arrow; tap it again to stop.', { sure: true }]);
 if (TP998_BOOTH_ON) for (const r of TEACH) if (r[0] === 't:call' || r[0] === 't:eve-call') { const t = r[1]; r[1] = c => t(c) && !(typeof homeCalledToday === 'function' && homeCalledToday()); }   // (after 0.99.7, R4's find) the tips that send you to the booths wait for a day you haven't called yet
 if (TP997.n6) TEACH.unshift(['t:997call', c => c.d === 2 && c.min < 22 * 60 && !sleeping && (c.min >= 19 * 60 || typeof homeCalledToday === 'function' && homeCalledToday() && !(ACT && ACT.kind === 'call')),
@@ -18101,7 +18102,7 @@ function trkDoneCheck() {
     if (deckDef.num === g.deck && !free(g.place)) g.place = TRK_BOOTHS.find(free) || g.place;   // taken: the first free one (all taken: as it was, where the line forms)
     return;
   }
-  if (g.meal) { if (SHIP.player.tray || typeof ACT !== 'undefined' && ACT && ACT.kind === 'eat') trkDone(g); return; }   // (0.99.94, ARR94_MEAL_ON) a meal's arrow at the servery: up till you've a tray (or the meal's over, above)
+  if (g.meal) { if (SHIP.player.tray || typeof ACT !== 'undefined' && ACT && ACT.kind === 'eat') { trkDone(g); return; } if (g.trkTo != null) return; const w = deckDef.num === g.deck && ixGoalWorld(g), p = player.obj.position; if (w && Math.hypot(w.x - p.x, w.z - p.z) < 2.5) trkDone(g); return; }   // (0.99.94, ARR94_MEAL_ON) a meal's arrow at the servery: up till you've a tray (or the meal's over, above)
   if (deckDef.num !== g.deck || g.trkFrom != null && now < g.trkFrom) return;
   const w = ixGoalWorld(g); if (!w) return;
   const p = player.obj.position, mine = roomAt(...player.here()), inRoom = mine != null && mine === roomAt(...cellAt(w.x, w.z));
@@ -58358,7 +58359,7 @@ const INTRO_TOUR = [
   // (DS1, the user on 0.91.0: he stood ~7 s off the lift) the officers' corridor is walk-and-talk: he leads off at once (must: its
   // lines all heard, the wing's wait for them)
   { id: 'officers', deck: 4, at: [21, 5], r: 3, step: 'wing', core: 3, walk: true, must: true, noHold: true }, { id: 'wing', deck: 4, at: [12, 4], r: 3, stub: 'wing', step: 'wing', core: 2 },
-  { id: 'deck3', deck: 3, at: [22, 7], r: 3, stub: 'toMess', step: 'toMess', core: 2 }, ARR94_ROUTE_ON ? { id: 'servery', deck: 3, at: [25, 9], r: 1, stub: 'servery', step: 'servery', core: 3, walk: true, must: true }   // (0.99.94) from the mess door, strolling to the table: no stop at the serving line
+  { id: 'deck3', deck: 3, at: [22, 7], r: 3, stub: 'toMess', step: 'toMess', core: 2 }, ARR94_ROUTE_ON ? { id: 'servery', deck: 3, at: [25, 7], r: 2, stub: 'servery', step: 'servery', core: 3, walk: true, must: true }   // (0.99.94) from the mess door, strolling to the table: no stop at the serving line
     : { id: 'servery', deck: 3, at: [33, 3], r: 2, stub: 'servery', step: 'servery', core: 3 },
 ];
 // a place's lines split into { core, extra }: the writers' entries marked core if any are, else its first `core` lines
@@ -58824,7 +58825,7 @@ function introCalderIn() {
 }
 function introTick() {
   if (INTRO_BOOT) { INTRO_BOOT = false; const mon = typeof SLOT_NEW !== 'undefined' && SLOT_NEW === 'monday'; if (typeof newGameStart === 'function') newGameStart(!mon); if (mon) introSkip(); }   // (Monday: a new game in an empty save slot, skipping the arrival, as New game does)
-  if (!introOn() || typeof player === 'undefined') { if (document.getElementById('devPoint') || INTRO_DEV_GLOW) introDevGlowTick(); return; }   // (the patch, #14: an intro skipped mid-glow)
+  if (!introOn() || typeof player === 'undefined') { if (document.getElementById('devPoint') || INTRO_DEV_GLOW) introDevGlowTick(); if (ARR94_TRK_GLOW) arr94TrkTick(); return; }   // (the patch, #14: an intro skipped mid-glow)
   const I = SHIP.intro;
   if (I.step === 'manifest') { SHIP.time.day = INTRO_START.day; SHIP.time.min = INTRO_START.min; if (typeof ternRamp === 'function') ternRamp(false, 0); introManifest(); return; }
   const now = Math.floor(shipNow());
