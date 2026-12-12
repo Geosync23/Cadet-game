@@ -1,4 +1,0 @@
-#Fri Dec 11 18:14:39 UTC 2026
-base.0=/tmp/claude-0/s/159500384578/scratchpad/r/android/app/build/intermediates/dex/release/mergeDexRelease/classes.dex
-path.0=classes.dex
-renamed.0=classes.dex
