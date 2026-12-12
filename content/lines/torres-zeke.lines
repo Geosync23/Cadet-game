@@ -169,6 +169,14 @@
 - Tomorrow you're on your own. You'll be fine. Read the card twice.
 ? flag:walk.trainend.3
 - Clock out first, then come to the beam. They're waiting for you.   #warm
+// 0.99.97 (the user): Day 1, from 20 minutes before Name on the beam, while you are still on a job or away from the Works
+// bay: he calls you over, each once (section 21's beam97CallTick; a bubble when he is near, else a note from him)
+? flag:walk.beamcall.1
+- Finish that up. Your name goes on the beam soon, in the Works bay.
+? flag:walk.beamcall.2
+- Nearly time. Wrap up and come to the beam.
+? flag:walk.beamcall.3
+- They're at the beam now. Come as soon as you're done.   #warm
 
 // ---- Day 1: his talk-through on the shadow job (said as bubbles while you work; replaces INTRO_JOB_LINES on
 // claude/arrival). Each step is gated by flag:walk.job.<step>, which the onboarding hook sets. 60 characters or fewer.

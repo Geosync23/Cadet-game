@@ -31363,6 +31363,9 @@ const VOICE = JSON.parse([
   '{"text":"Good job today. Proper work, that.","id":"1ar7mfd","tone":"warm","flag":"walk.trainend.1"},',
   '{"text":"Tomorrow you\'re on your own. You\'ll be fine. Read the card twice.","id":"1dma1m0","flag":"walk.trainend.2"},',
   '{"text":"Clock out first, then come to the beam. They\'re waiting for you.","id":"a9poi3","tone":"warm","flag":"walk.trainend.3"},',
+  '{"text":"Finish that up. Your name goes on the beam soon, in the Works bay.","id":"14v3g9n","flag":"walk.beamcall.1"},',
+  '{"text":"Nearly time. Wrap up and come to the beam.","id":"19bp895","flag":"walk.beamcall.2"},',
+  '{"text":"They\'re at the beam now. Come as soon as you\'re done.","id":"u6ffxl","tone":"warm","flag":"walk.beamcall.3"},',
   '{"text":"Every fault on the ship lands on that board. Pick one.","id":"146xcvy","flag":"walk.job.take"},',
   '{"text":"Glass office is the Chief\'s. She sees the whole bay.","id":"1db2796","flag":"walk.job.take"},',
   '{"text":"That one\'s ours. It\'s on your device now, under Jobs.","id":"1x2e7ad","flag":"walk.job.take"},',
@@ -47990,6 +47993,7 @@ function beamGather() {
     if (!inBay || !sp) return;
     const at = DECK_CREW.filter(c => c.p && Math.hypot(c.x - sp.x, c.z - sp.z) <= (TRAD995_ON ? 6.5 : BEAM_NEAR)   /* (0.99.5 note 8) they stand from row 3 back now */ && (o => o && o.now && o.e.id === e.id)(eventOf(c.p, now))).length;
     if (at < BEAM_CROWD && m < e.from + BEAM_WAIT) return;
+    if (BEAM97_WAIT_ON && e.id === INTRO_DAYEND.trad && e.day === 1 && m < e.from + BEAM97_HOLD && introOn() && beam97Step()) return;   // (0.99.97) your first day: a job step of yours still under way, so they wait for you a little (never past BEAM97_HOLD)
     const L = beamLines(e), per = BEAM_GAP / 1000 * SHIP_RATE, k = Math.max(0, Math.floor((e.to - m - BEAM_SPARE) / per));   // ship minutes a line takes; how many fit
     B.q = k ? L.slice(-k) : []; B.next = simNow();
   }
@@ -57897,6 +57901,14 @@ const ARROW97_RED_ON = true;
 // which opens its deck list with the tracked deck marked (you still choose to ride). A tap on the floor cancels, as for any walk.
 // Off: only the arrow of whoever is leading you takes a tap (FRP_LEAD_ON), as before. All the older paths are kept.
 const ARROW97_WALK_ON = true;
+// (0.99.97, the user: "in case you're already on a job, as the time approaches, Zeke should start stating it... the event should wait
+// to start until you're there, in case you're finishing something up. But don't have the event wait too long") BEAM97_WAIT_ON, Day 1's
+// Name on the beam: from BEAM97_FROM minutes before it, while you hold a job or are away from the Works bay, Zeke says so (three short
+// lines, each once: his bubble when he is near, else a note from him); once he has, the clock-out and beam arrows come as soon as your
+// job step ends (the same arrows as after his 16:50 words); and in the bay the scene's own start (his lines, the beam opening) waits
+// while a job step of yours is still under way, for at most BEAM97_HOLD minutes past its start. Nobody's plan changes: the crew stand
+// at the beam to its end as they always did.
+const BEAM97_WAIT_ON = true;
 const ARR94_SIT_NEAR = 9;                                  // m from your table's tile: anywhere in that end of the mess hall
 const INTRO_STEPS = [
   { id: 'manifest', day: 0, at: 17 * 60 + 15, who: null, mode: 'free', where: 'the shuttle manifest',
@@ -59598,7 +59610,34 @@ function beamSlotWorld() {                              // your name's spot on t
   const r = ROOM_BOX[BEAM.room], [sa, sy] = BEAM.slots[0];
   return { x: X0(r.i0) + sa, z: Z0(r.j0) + T / 2 + .14, y: BEAM.y + sy };
 }
+// (0.99.97, the user; BEAM97_WAIT_ON) Zeke calls you to the beam while you are busy. BEAM97_CALLS: [minutes from the beam's start, his
+// words (the writers' walk.beamcall.N first)]. Each is said once, in its own slot (till the next one's time), only while you hold a
+// job (or a step is under way) or are out of the Works bay, never over a dialogue or his own end-of-day words, and not once you are at
+// the beam. Saved: I.done['beam97:N']. beam97Step(): a job step of yours is under way (section 18's beamGather holds for it).
+const BEAM97_FROM = 20, BEAM97_HOLD = 12, BEAM97_NEAR = 6;
+const BEAM97_CALLS = [[-BEAM97_FROM, 'Finish that up. Your name goes on the beam soon, in the Works bay.'], [-7, 'Nearly time. Wrap up and come to the beam.'], [2, 'They\'re at the beam now. Come as soon as you\'re done.']];
+function beam97Step() { const A = typeof ACT !== 'undefined' ? ACT : null; return !!A && !(A.o && A.o.beam) && /^(job|workStep|ixStop|fetch|craft|make|cart[A-Z]\w*|benchHold|shopFinish)$/.test(A.kind); }
+function beam97CallTick() {
+  const I = SHIP.intro, U = INTRO_UI, m = SHIP.time.min;
+  if (SHIP.time.day !== 1 || I.done['d1-end:told'] === null || introNamePainted()) return;
+  let e = null; try { e = eventsOn(1).find(x => x.id === INTRO_DAYEND.trad) || null; } catch (x) { e = null; }
+  if (!e || m < e.from - BEAM97_FROM || m >= e.from + BEAM97_HOLD) return;
+  const now = Math.floor(shipNow()), step = beam97Step();
+  if (m >= INTRO_DAYEND.at && I.done['d1-end:start'] === undefined && !step && BEAM97_CALLS.some((c, k) => I.done['beam97:' + (k + 1)] !== undefined)) I.done['d1-end:start'] = now;   // he has called you and your step is done: the clock's arrow, then the beam's, at once (introDayEndWant)
+  if (DIALOGUE || U.endQ || simNow() < (U.next || 0)) return;
+  let k = -1; for (let i = 0; i < BEAM97_CALLS.length; i++) if (m >= e.from + BEAM97_CALLS[i][0]) k = i;
+  if (k < 0 || I.done['beam97:' + (k + 1)] !== undefined) return;
+  const p = player.obj.position, sp = deckDef.num === 5 && PLACE_OF.has('5-beam-1') ? placeSpot('5-beam-1') : null;
+  if (sp && Math.hypot(p.x - sp.x, p.z - sp.z) <= INTRO_BEAM_AT || typeof ACT !== 'undefined' && ACT && ACT.o && ACT.o.beam) return;   // at the beam already
+  let inBay = false; try { inBay = deckDef.num === 5 && roomAt(...player.here()) === BEAM.room; } catch (x) { inBay = false; }
+  if (inBay && !step && !(typeof myJob === 'function' && myJob())) return;   // in the bay with your hands free: his 16:50 words and the arrows do it
+  I.done['beam97:' + (k + 1)] = now;
+  const l = introWriterLine('walk.beamcall.' + (k + 1)), text = l ? l[0] : BEAM97_CALLS[k][1], a = introWalker();
+  if (a && a.h && typeof bubbleSay === 'function' && Math.hypot(a.x - p.x, a.z - p.z) <= BEAM97_NEAR) { bubbleSay(a.h, text, 4.5); U.next = simNow() + INTRO_TOUR_GAP; }
+  else toast(a && a.p ? a.p.name : 'Zeke Torres', '"' + text + '"');
+}
 function introDayEndTick() {
+  if (BEAM97_WAIT_ON) beam97CallTick();
   const I = SHIP.intro, U = INTRO_UI, d = SHIP.time.day, m = SHIP.time.min;
   if (d !== 1 || m < INTRO_DAYEND.at || I.done['d1-end:told'] !== undefined) return;
   if (m >= INTRO_DAYEND.end || introNamePainted() || !introBeamToday()) { I.done['d1-end:told'] = null; U.endQ = null; return; }
