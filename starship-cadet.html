@@ -59434,7 +59434,7 @@ function introTick() {
     const a = introWalker(), d = st.checkpoint.deck;
     // (0.99.100, ZEKE100_ARROW_ON; the user: "it points to the elevator... it should continually point to Zeke until he gives you your device") while the
     // hand-over is still owed or under way he is holding in the cabin, though the step is already the walk to the mess on Deck 3: the arrow stays on him
-    const held100 = ZEKE100_ARROW_ON && !!a && deckDef.num !== d && (introHandBusy() || introHandDue());
+    const held100 = ZEKE100_ARROW_ON && !!a && deckDef.num !== d && (introHandBusy() || introHandDue()) || !!a && deckDef.num !== d && tourLift101Held();   // (0.99.101, TOURLIFT101_ON) nor to the first lift before he has told you to use it
     const g = a && (deckDef.num === d || held100) ? { deck: deckDef.num, at: cellAt(a.x, a.z), label: 'Zeke Torres' } : { deck: d, at: st.checkpoint.tile, label: 'Zeke Torres' };
     const key = g.deck + ':' + g.at, mine = typeof IX_GOAL !== 'undefined' && IX_GOAL && IX_GOAL.label === g.label;   // only when he moves, or someone else's arrow took over
     if ((key !== INTRO_UI.goalKey || !mine) && typeof setGoal === 'function') { setGoal(g); INTRO_UI.goalKey = key; } INTRO_UI.goal = true;
@@ -59950,6 +59950,24 @@ function trk97Point(show) {
 // device button stays locked and unlit until the scene opens it for you (his Mail); from then on it is yours, and the first-time glow
 // and pointer come once you have closed it.
 const DLG97_HOLD_ON = true, DEV97_LATE_ON = true;
+// (0.99.101, TOURLIFT101_ON; the user: "You shouldn't be able to click the lift until Zeke tells you to do it in the welcome tour, in the
+// very opening moments of the game. The arrow points to the lift before he actually mentions it") On Deck 5 on the arrival evening,
+// while he is leading you and until his lift lines have been said (walk.lift.1 to 3, the last "Four, please. Go on, the panel's all
+// yours": introTourSaid('lift')), the arrow stays on him and enterLift does nothing. Never stuck: it lets go as soon as those lines
+// are said or dropped (a place passed, a save loaded mid-tour: the queue is empty), when he is not on the deck, when the intro is off
+// or skipped, on any other deck, once the tour has gone on (tour:officers), and in any case TOURLIFT101_MAX ms after the step turned
+// to the ride up. Off: as before (the arrow went to the lift as the step turned, some 12 s before he said so).
+const TOURLIFT101_ON = true;
+const TOURLIFT101_MAX = 45000;
+function tourLift101Held() {
+  if (!TOURLIFT101_ON || typeof deckDef === 'undefined' || !deckDef || deckDef.num !== 5 || !introOn()) return false;
+  const I = SHIP.intro, st = introStep(), U = INTRO_UI;
+  if (!introEscorting(st) || I.done['tour:officers'] !== undefined || I.done.wing !== undefined || !introWalker()) return false;
+  if (I.done['tour:lift'] !== undefined && introTourSaid('lift')) return false;   // said (or dropped): the panel's all yours
+  if (st.checkpoint.deck === 5) { U.tl101 = null; return true; }   // still walking you to it
+  const now = simNow(); if (U.tl101 == null) U.tl101 = now;        // the step is the ride up: his lines have this long
+  return now - U.tl101 < TOURLIFT101_MAX;
+}
 const ZEKE100_ARROW_ON = true;                            // (0.99.100) the tour's arrow stays on Zeke through the device hand-over (off: it led to the lift as soon as the step turned)
 const dev97Late = () => DEV97_LATE_ON && typeof introHandBusy === 'function' && introHandBusy() && !(INTRO_UI.hand && INTRO_UI.hand.opened);
 function dlg97Hold() {
@@ -76394,6 +76412,7 @@ function toPanel(done) {
 }
 function enterLift() {
   if (ride) return;
+  if (TOURLIFT101_ON && tourLift101Held()) return;       // (0.99.101) the first lift of the game, before Zeke has told you to use it: not yet (section 21)
   if (typeof roofLiftTap === 'function' && roofLiftTap()) return;   // 24s: the lift roof job (Thursdays 15:30-16:30), or the car held for it
   toPanel(openLiftPanel);
 }
