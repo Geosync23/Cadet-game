@@ -655,7 +655,8 @@ Zeke, Chef Brennan on "the eating half", the Captain) say why she is called that
 
 **0.99.101's tip decisions** (the user, 2026-12-12). The first evening's cards come in the order you live them: the tray tip the
 moment you first take a tray ("find a seat"), then your dinner, the Call home card, the Schedule tracker tip, and only then the
-bedtime tip (at the latest 21:00, or 20:00 once you are in your bunk room). The first ordinary meal eaten in company says once that
+bedtime tip (at the latest 21:00, or 20:00 once you are in your bunk room). The bunk's arrow waits too: it does not point you to bed until you have
+eaten and left the table (or dinner has closed). The first ordinary meal eaten in company says once that
 you can talk while you eat. Day 2's evening, as you walk into your bunk room, one card says washing can be at night or in the
 morning, whenever suits: your schedule is yours to make (Day 1's two washing cards were nudges; this one hands the choice over). The
 "Tap a reply to go on" pointer and the button glow belong to conversations only: never on a list of choices such as the call-home

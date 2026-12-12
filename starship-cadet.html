@@ -12529,6 +12529,7 @@ const BED101_ON = true;                                  // the arrival evening'
 const DLGLIST101_ON = true;                              // no "Tap a reply to go on" pointer and no button glow on a list of choices (the call-home booth's names); the arrival's own conversations keep theirs
 const TRKSEE101_ON = true;                               // the Schedule tracker button's glow and pointer, bigger and brighter (amber on the dark HUD), still with reduced motion
 const NIGHTWASH101_ON = true;                            // Day 2's evening, as you walk into your bunk room: wash at night or in the morning, your schedule is yours
+const BEDARROW101_ON = true;                             // the arrival evening's bunk arrow is not raised until you have eaten and left the table (or dinner has closed, 20:30; or 21:00; or your bunk room from 20:00)
 const JUMP100_ON = true;                                 // TEMPORARY (0.99.100, the user): Settings' "Jump to the Last Light (beta)", section 25's jump100Go; to be removed after the user has played the event
 const TITLESET100_ON = true;                             // (0.99.100, the user: "it's blocking me out completely") the title's Settings opens even with a save whose device is not yet issued (the arrival evening), with the short list
 if (TITLESET100_ON) { const st = document.createElement('style'); st.textContent = 'body.tiDev #devHome{display:none}'; document.head.appendChild(st); }   // the device opened from the title has no Home key
@@ -58789,7 +58790,8 @@ function introBedTick() {
   if ((typeof sleeping !== 'undefined' && sleeping) || (pl && deckDef.num === 4 && Math.hypot(me[0] - pl.at[0], me[1] - pl.at[1]) <= 1.5)) {
     I.done.bed = now; if (INTRO_UI.bed) { INTRO_UI.bed = false; if (mine) clearGoal(); } return;
   }
-  if (on && !INTRO_UI.goal && !INTRO_UI.bed && !(typeof IX_GOAL !== 'undefined' && IX_GOAL)) { setGoal({ deck: 4, place: bed, label: INTRO_BED_GOAL }); INTRO_UI.bed = true; if (!BED101_ON) introBedTip(); else if (I.done['bed101:due'] === undefined) I.done['bed101:due'] = now; }
+  if (BEDARROW101_ON && BED101_ON && on && I.done['bed101:due'] === undefined) I.done['bed101:due'] = now;   // (0.99.101) the tip is owed from when the arrow is wanted, held back or not
+  if (on && !INTRO_UI.goal && !INTRO_UI.bed && !(typeof IX_GOAL !== 'undefined' && IX_GOAL) && !(BEDARROW101_ON && bedArrow101Hold(I))) { setGoal({ deck: 4, place: bed, label: INTRO_BED_GOAL }); INTRO_UI.bed = true; if (!BED101_ON) introBedTip(); else if (I.done['bed101:due'] === undefined) I.done['bed101:due'] = now; }
   else if (!on && INTRO_UI.bed) { INTRO_UI.bed = false; if (mine) clearGoal(); }
 }
 const introWalker = () => typeof DECK_CREW !== 'undefined' ? DECK_CREW.find(a => a.p && a.p.id === SHIP.intro.escort) || null : null;
@@ -60294,6 +60296,16 @@ function bed101Tick(I) {
     ok = ate && call && trk;
   }
   if (ok) introBedTip();
+}
+// BEDARROW101_ON ("Hold the bunk arrow back too until after dinner"): on the arrival evening the bunk's arrow is not raised while
+// you still have your dinner ahead of you or in front of you: it waits until you have eaten and left the table (or the dinner has
+// closed, 20:30) and no question card (Call home) is on screen. It only holds the raising: an arrow already up is never taken down by
+// this, and as before it never goes up over another arrow (the seat for your tray, the call booth, a need's, the tour's). Never held
+// from 21:00, nor from 20:00 once you stand in your own bunk room. Day 1's evening arrow is as it was.
+function bedArrow101Hold(I) {
+  const T = SHIP.time, P = SHIP.player; if (T.day >= 1 || T.min >= 21 * 60 || T.min >= 20 * 60 && bed101InRoom()) return false;
+  if (DEV.choose) return true;
+  return !((I.done['ate:meal'] !== undefined || T.min >= MEALS.dinner[1]) && !P.tray && !(ACT && (ACT.kind === 'eat' || ACT.kind === 'queue')));
 }
 // DLGLIST101_ON ("The new 'tap to go on'... shouldn't appear for the call home booth. It was pointing to a specific person to call"):
 // 0.99.97's pointer stands over the panel's first button, which on a list of choices is one of the choices. dlg101List(): the panel

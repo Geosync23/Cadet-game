@@ -582,14 +582,17 @@ def patch923(g):
     g.ev("skipTo(introAbs(0, 19 * 60 + 50))"); g.step(5)
     bt = g.ev("""(() => { const I = SHIP.intro; I.done.goodnight = Math.floor(shipNow()); delete I.done.bed; INTRO_UI.bed = false; INTRO_UI.goal = false; if (typeof clearGoal === 'function' && IX_GOAL) clearGoal();
       SHIP.device.settings.tips = true; delete SHIP.device.tipsSeen.bedtime; delete I.done['bed101:due']; TIP_Q.length = 0; introBedTick();
-      const r = { goal: IX_GOAL && IX_GOAL.label, gate: typeof BED101_ON !== 'undefined' && BED101_ON };
+      const r = { goal: IX_GOAL && IX_GOAL.label, gate: typeof BED101_ON !== 'undefined' && BED101_ON, agate: typeof BEDARROW101_ON !== 'undefined' && BEDARROW101_ON };
       // (0.99.101, BED101_ON) with the arrow the tip is only owed: at 19:50, with no dinner eaten, no Call home card and no tracker tip yet,
       // it must not show; it comes at 21:00 whatever has happened (the game's own clock is put forward for the one call, then back)
-      if (r.gate) { r.early = !!SHIP.device.tipsSeen.bedtime; r.due = I.done['bed101:due'] !== undefined; const m = SHIP.time.min; if (typeof POP !== 'undefined') { POP.busy = false; POP.card = -1e9; } SHIP.time.min = 21 * 60; introBedTick(); SHIP.time.min = m; }
+      if (r.gate) { r.early = !!SHIP.device.tipsSeen.bedtime; r.due = I.done['bed101:due'] !== undefined; const m = SHIP.time.min; if (typeof POP !== 'undefined') { POP.busy = false; POP.card = -1e9; } SHIP.time.min = 21 * 60; introBedTick(); if (r.agate) introBedTick(); SHIP.time.min = m; r.goalLate = IX_GOAL && IX_GOAL.label; }
       r.seen = !!SHIP.device.tipsSeen.bedtime; r.text = (TIP_Q.find(x => x.id === 'bedtime') || {}).text || ''; return r; })()""")
     print(f"  #1 the bunk's arrow '{bt['goal']}', the bedtime tip: {bt['seen']} {bt['text'][:90]!r}" + (f" (0.99.101: owed with the arrow {bt['due']}, shown at once {bt['early']}, shown by 21:00 {bt['seen']})" if bt['gate'] else ''))
     if bt['gate'] and (bt['early'] or not bt['due']): fail(f'#1 (0.99.101): with the bunk\'s arrow at 19:50 the bedtime tip should be owed, not shown, until dinner, the Call home card and the tracker tip have come: {bt}')
     if not (bt['seen'] and '20:00' in bt['text']): fail(f'#1: no bedtime tip with the bunk\'s arrow (sleep from 20:00): {bt}')
+    if bt['gate'] and bt['agate']:   # (0.99.101, BEDARROW101_ON) no dinner eaten at 19:50: the bunk's arrow is held too, and is up at 21:00
+        print(f"  #1 (0.99.101) the bunk's arrow at 19:50 with no dinner eaten: {bt['goal']!r}; at 21:00: {bt['goalLate']!r}")
+        if bt['goal'] or not bt['goalLate']: fail(f'#1 (0.99.101): the bunk\'s arrow should wait for your dinner (or 21:00): {bt}')
     # 10: Tomas's wake-up lines
     tw = g.ev("introBeatLines(INTRO_WEEK.find(b => b.id === 'd1-wash'))")
     print(f'  #10 Tomas at 06:00: {tw}')
@@ -945,7 +948,8 @@ with sync_playwright() as pw:
         linger = {}
         INTRO_ESC_ID = g.ev('INTRO_ESCORT')
         BED_GOAL = g.ev("typeof INTRO_BED_GOAL !== 'undefined' ? INTRO_BED_GOAL : 'Your bunk'")
-        for k in range(600):   # (playtest patch 1: the evening's last step is 19:30)
+        BEDARROW = g.ev("typeof BEDARROW101_ON !== 'undefined' && BEDARROW101_ON")   # (0.99.101) this walk eats no dinner of its own: the bunk's arrow waits for the dinner to close (20:30)
+        for k in range(900 if BEDARROW else 600):   # (playtest patch 1: the evening's last step is 19:30)
             g.step(20)
             r = g.page.evaluate('([s, m]) => window.__sc(s)(m)', [WALK_TICK, 'follow'])
             peak[r['deck']] = max(peak.get(r['deck'], 0), r['calls'])
@@ -1010,11 +1014,12 @@ with sync_playwright() as pw:
                 if who in linger: continue
                 lg = g.page.evaluate('([s, m]) => window.__sc(s)(m)', [LINGER, [who, key]])
                 if lg: linger[who] = lg; print(f"  {lg['t']}: {who} {lg['after']} ship minutes after {key}: {lg['d']} m from the seat at your table")
-            if r['step'] is None and (bunkAt or g.ev('shipNow() >= introAbs(0, 20 * 60)')): break   # (playtest patch 1: the evening's last step can end before the bunk arrow, which waits for his goodnight and the servery arrow)
+            if r['step'] is None and (bunkAt or g.ev('shipNow() >= introAbs(0, 20 * 60 + 40)' if BEDARROW else 'shipNow() >= introAbs(0, 20 * 60)')): break   # (playtest patch 1: the evening's last step can end before the bunk arrow, which waits for his goodnight and the servery arrow)
         simnow = g.ev("typeof tapCrew === 'function' && /introTap/.test(tapCrew.toString())")   # the sim's dinner seating and evening cooking (0.26.26-0.26.31)
         if not simnow: print('  not yet: the dinner and seat checks (they need the sim engineer\'s current build, 0.26.31+)')
         elif dinner is None or not dinner['portions'] or dinner['portions'] < 2 or dinner['mess'] < 3 or not dinner['you'] or not dinner['him']: fail(f'no proper dinner when you reach the table: {dinner}')
-        if not bunkAt: fail('the first-night arrow never pointed to your bunk before 20:00')
+        if not bunkAt: fail('the first-night arrow never pointed to your bunk by 20:40 (0.99.101: with no dinner eaten it waits for 20:30)' if BEDARROW else 'the first-night arrow never pointed to your bunk before 20:00')
+        elif BEDARROW and g.ev("SHIP.intro.done['ate:meal'] === undefined") and int(bunkAt.split()[-1][:2]) * 60 + int(bunkAt.split()[-1][3:]) < 20 * 60 + 30: fail(f'0.99.101: the bunk arrow came at {bunkAt} with no dinner eaten, before the dinner closed (20:30)')
         gn = g.ev("[SHIP.intro.done.goodnight, (window.__said || []).slice(-3).map(x => x[0] + ' ' + x[2])]") if g.ev("typeof INTRO_GOODNIGHT !== 'undefined'") else None
         ch = g.ev("[SHIP.intro.done['chief:met'], SHIP.intro.done['chief:end'], SHIP.intro.done.goodnight, SHIP.intro.missed.includes('chief')]")
         print(f'  the Chief\'s welcome (introChief): shown {ch[0]}, ended {ch[1]} (None: cut short), goodnight {ch[2]}')
