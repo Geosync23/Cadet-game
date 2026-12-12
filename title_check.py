@@ -198,7 +198,14 @@ with sync_playwright() as pw:
     pg = page(); with_save(pg, ARR); go(pg, ON, '?title'); ready(pg); wake(pg)
     pg.click('#tiSet'); pg.wait_for_timeout(200)
     st = ev(pg, "[DEV.open, document.getElementById('tiLine').textContent, TITLE.on, SHIP.intro && SHIP.intro.step]")
-    check(not st[0] and 'ISSUED' in st[1] and st[2], f'the arrival (device not yet yours): Settings says so, the title stays {st}')
+    rows = ev(pg, "JSON.stringify(deviceView('settings').blocks.filter(b => b.kind === 'text').map(b => b.text))")
+    check(st[0] and st[2] and 'Graphics' in rows and 'Tips' not in rows and 'Sound' in rows, f'the arrival (device not yet yours): Settings opens from the title with the short list (0.99.100), the title stays {st} {rows[:90]}')
+    ev(pg, "deviceShow('home')"); pg.wait_for_timeout(300)
+    st = ev(pg, "[DEV.open, TITLE.on, TITLE.away, !!SHIP.device.booted, !!SHIP.device.tipsSeen.device]")
+    check(st == [False, True, False, False, False], f'Home from there goes back to the title; the device is still not yours, nothing marked seen {st}')
+    pg.click('#tiSaves'); pg.wait_for_timeout(200)
+    st = ev(pg, "[DEV.open, document.getElementById('tiLine').textContent]")
+    check(not st[0] and 'ISSUED' in st[1], f'the arrival: Saves still says the device is not issued {st}')
     pg.context.close()
 
     # ---- a pretend controller ----

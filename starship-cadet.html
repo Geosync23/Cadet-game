@@ -12338,7 +12338,7 @@ function devNow() {                                      // the strip: where you
 let devTickMin = -1, devMorning = SHIP.time.day;
 function deviceTick() {
   if (!DEV.live) return;                                 // not while the script is still loading (section 18 comes later)
-  if (devLocked()) { SHIP.device.booted = false; if (DEV.open) deviceClose(); }
+  if (devLocked()) { SHIP.device.booted = false; if (DEV.open && !(TITLESET100_ON && typeof TITLE !== 'undefined' && TITLE.on && TITLE.away)) deviceClose(); }   // (0.99.100: not the title's own Settings)
   const t = shipNow(); if (t === devTickMin) return; devTickMin = t;
   if (typeof sleeping !== 'undefined' && sleeping) return;
   const R = SHIP.device.calendarRemind;
@@ -12489,13 +12489,15 @@ const devSeason = d => { try { return typeof seasonOf === 'function' ? seasonOf(
 const devSeasonLine = d => { const s = devSeason(d); return s && s.name ? s.name + ', week ' + s.week + ' of 13' : null; };
 const devLocked = () => { try { return typeof deviceLocked === 'function' && !!deviceLocked(); } catch (e) { return false; } };
 function deviceShow(id) {
-  if (!DEV.open && devLocked()) { try { if (typeof deviceLockedTap === 'function') deviceLockedTap(); } catch (e) { /* section 15's */ } return; }
-  if (!DEV.open && !SHIP.device.booted && devTry(() => SHIP.intro && SHIP.intro.on && !SHIP.intro.skipped)) { SHIP.device.booted = true; id = 'boot'; }
+  if (DEV.open && TITLESET100_ON && typeof TITLE !== 'undefined' && TITLE.on && devLocked() && id !== 'settings' && id !== 'padsettings') { deviceClose(); return; }   // (0.99.100) Home or Back from there: back to the title, not into a device that is not yours yet
+  const t100 = TITLESET100_ON && id === 'settings' && typeof TITLE !== 'undefined' && TITLE.on && TITLE.away;   // (0.99.100) Settings from the title screen always opens, device issued or not (its short list)
+  if (!DEV.open && devLocked() && !t100) { try { if (typeof deviceLockedTap === 'function') deviceLockedTap(); } catch (e) { /* section 15's */ } return; }
+  if (!DEV.open && !t100 && !SHIP.device.booted && devTry(() => SHIP.intro && SHIP.intro.on && !SHIP.intro.skipped)) { SHIP.device.booted = true; id = 'boot'; }
   if (!DEVICE_APPS.has(id)) id = 'home';
   if (id !== 'settle') settleSure = false; if (id !== 'settings') devNewSure = false;               // 0.35.24 (reviewer 2): the end-the-welcome confirm never outlives the screen
   DEV.app = id; delete DEV.notes[id];
   if (!DEV.open) { DEV.open = true; DEVICE_SKIN.open(); deviceFrame(!DEVICE_SKIN.wide()); deviceFire('open');
-    tipShow('device', 'Your device: Schedule and Calendar for your day, Maps to find your way, Jobs to track your work, Mail and Memos, Needs for how you feel.'); }
+    if (!t100) tipShow('device', 'Your device: Schedule and Calendar for your day, Maps to find your way, Jobs to track your work, Mail and Memos, Needs for how you feel.'); }
   if (GFX100_ON && id === 'settings') gfxSettingsShown();   // GFX1 (0.99.100): the live line under the Graphics row
   deviceRefresh();
 }
@@ -12520,6 +12522,7 @@ function deviceClose() { if (!DEV.open) return; DEV.open = false; DEVICE_SKIN.cl
 //   HUD's device button reads "One moment", not "No device yet".
 // TIPSET98_ON: the first morning's tracker card no longer states the heads-up's 15 minutes as a fact (it is a setting): tip.d1.trk98.1.
 const WASH98_ON = true, NEEDBTN98_ON = true, TITLESET98_ON = true, DEVHAND98_ON = true, TIPSET98_ON = true;
+const TITLESET100_ON = true;                             // (0.99.100, the user: "it's blocking me out completely") the title's Settings opens even with a save whose device is not yet issued (the arrival evening), with the short list
 const NEED98_TIMES = 3, NEED98_STAND = 20;               // NEED98_STAND: ship minutes a button's arrow stands before the arrival week's own arrows may take over again
 const TIP_Q = [];
 function tipShow(id, text, btn) {
@@ -13579,7 +13582,7 @@ deviceApp({ id: 'settings', title: 'Settings', icon: 'gear', order: 99,
     else if (verb === 'doors') adoorSet(arg); },           // 0.93.2: Auto doors (15b)
   view: () => {
     const st = SHIP.device.settings, R = SHIP.device.calendarRemind, on = (v, verb) => [{ label: 'On', action: { app: 'settings', do: verb, arg: true }, on: !!v }, { label: 'Off', action: { app: 'settings', do: verb, arg: false }, on: !v }];
-    if (TITLESET98_ON && typeof TITLE !== 'undefined' && TITLE.on && !SAVED) return { title: 'Settings', blocks: [   // (0.99.98) the title screen with no saved game: only what matters before you play
+    if (TITLESET98_ON && typeof TITLE !== 'undefined' && TITLE.on && (!SAVED || TITLESET100_ON && devLocked())) return { title: 'Settings', blocks: [   // (0.99.98) the title screen with no saved game: only what matters before you play
       ...(GFX100_ON ? gfxSettingsBlocks() : []),          // GFX1 (0.99.100): Graphics, Frame rate limit, Show frame rate
       ...SND.settingsBlocks(),
       { kind: 'text', text: 'Screen colour' },
