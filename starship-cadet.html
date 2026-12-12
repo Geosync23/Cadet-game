@@ -12541,6 +12541,10 @@ const NIGHTWASH101_ON = true;                            // Day 2's evening, as 
 const BEDARROW101_ON = true;                             // the arrival evening's bunk arrow is not raised until you have eaten and left the table (or dinner has closed, 20:30; or 21:00; or your bunk room from 20:00)
 const BEDGAP101_ON = true;       // (0.99.101) "The schedule tracker tip and the bedtime tip, space them out a little bit more": the bedtime tip waits half a ship hour after the tracker's
 const BEDGAP101_MIN = 30;
+// (0.99.101, the user 2026-12-12: "just keep the tooltips coming that first week") three switches, each off = as before (the code is in section 21b's slot, "0.99.101: the first week's tips"):
+const NEEDSTIP101_ON = true;                             // Day 2, as your shift ends: the needs again (the panel opens and folds away; tap a need for an arrow to the closest place)
+const DEVTIPS101_ON = true;                              // what the device can do, one card a day at a calm moment: Days 3, 4, 5 and 7
+const WAITTIP101_ON = true;                              // Days 1 to 7, on some really long work steps (never two in a row, one a day, four in all): a good moment to check your device
 const JUMP100_ON = true;                                 // TEMPORARY (0.99.100, the user): Settings' "Jump to the Last Light (beta)", section 25's jump100Go; to be removed after the user has played the event
 const TITLESET100_ON = true;                             // (0.99.100, the user: "it's blocking me out completely") the title's Settings opens even with a save whose device is not yet issued (the arrival evening), with the short list
 if (TITLESET100_ON) { const st = document.createElement('style'); st.textContent = 'body.tiDev #devHome{display:none}'; document.head.appendChild(st); }   // the device opened from the title has no Home key
@@ -15455,7 +15459,7 @@ function playerUpdate(dt, t) {
   if (crouch || bent || player.crouch) player.crouch = crouch || bent;
   const go = n.bathroom <= 0;                            // bursting (0.28.41): the '+go' pose while it's at 0 (hands full keep their hold)
   if (go || player.needGo) player.needGo = go;
-  const pn = performance.now(); popupWatch(pn); needWarnTick(pn); teachTick(pn); if (TRAY101_ON || EATTALK101_ON || NIGHTWASH101_ON) tips101Tick(pn);   // a need getting low says so (0.28.41; it replaced the two slow-walk toasts), and the teaching tips (0.28.42)
+  const pn = performance.now(); popupWatch(pn); needWarnTick(pn); teachTick(pn); if (TRAY101_ON || EATTALK101_ON || NIGHTWASH101_ON) tips101Tick(pn); if (NEEDSTIP101_ON || DEVTIPS101_ON) week101Tick(pn);   // a need getting low says so (0.28.41; it replaced the two slow-walk toasts), and the teaching tips (0.28.42)
   if (ACT) actUpdate(dt, t);
   needsSeen(); floatsTick();                             // a need that rose shows it (0.28.20; faded by frames, 0.28.23)
   actBar();                                              // and how long the activity has left (0.28.21)
@@ -17033,15 +17037,16 @@ function talkPlanEnd(C) {
 const TP997_WORK = 5;
 function tp997DevWork(now) {
   const D = SHIP.device, d = SHIP.time.day;
-  const id97 = !D.tipsSeen['t:devwork'] ? 't:devwork' : !DEVJOB97_ON ? null : !D.tipsSeen['t:devwork2'] ? (d >= 2 ? 't:devwork2' : null) : !D.tipsSeen['t:devwork3'] ? (d >= 3 ? 't:devwork3' : null) : null;
+  const long101 = WAITTIP101_ON && wait101Count(), id97 = !D.tipsSeen['t:devwork'] ? 't:devwork' : WAITTIP101_ON ? wait101Id(d, long101, now) : !DEVJOB97_ON ? null : !D.tipsSeen['t:devwork2'] ? (d >= 2 ? 't:devwork2' : null) : !D.tipsSeen['t:devwork3'] ? (d >= 3 ? 't:devwork3' : null) : null;
   if (DEVJOB97_ON && id97 && id97 !== 't:devwork') { if (SHIP.intro && SHIP.intro.done && SHIP.intro.done.devwork97 === d) return false; }   // one a day
   if (!id97 || !D.settings.tips || d < 1 || d > (id97 === 't:devwork' ? 7 : 21) || DEV.open || sleeping || ride || DEV.choose || teachHeld() || devLocked()) return false;
   if (document.body.classList.contains('dlgon') || typeof DIALOGUE !== 'undefined' && DIALOGUE) return false;
   if (!ACT || ACT.phase !== 'do' || !WORK_ACTS.has(ACT.kind) || !(ACT.def.mins >= TP997_WORK) || !(ACT.done < ACT.def.mins - 1)) return false;
   const row = TEACH.find(x => x[0] === 't:devwork'); let tx = row && row[2]; if (typeof tx === 'function') { try { tx = tx(); } catch (e) { tx = null; } }
-  if (id97 !== 't:devwork') tx = introText('tip.devjob97', DEVJOB97_TIP);
+  if (id97 !== 't:devwork') tx = WAITTIP101_ON && wait101Text(id97) || introText('tip.devjob97', DEVJOB97_TIP);
   if (!tx || !tipFront(id97, bedText(tx))) return false;
   if (DEVJOB97_ON && SHIP.intro && SHIP.intro.done) SHIP.intro.done.devwork97 = d;   // (review) saved with the intro's state
+  if (WAITTIP101_ON) wait101Shown(d, long101);
   POP.tip = POP.card = now; return true;
 }
 // Note 6: Day 2, once Leila's evening at the booths is over (19:00) or your own call that day has ended, until 22:00:
@@ -43899,6 +43904,14 @@ const LINES = JSON.parse([
   '{"text":"Open your Schedule tracker (the glowing button) and tap any line: an arrow leads you there. You also get a heads-up before each thing; you can set how early in Settings on your device.","id":"1vu6ysb"}]',
   ',"tip.d2.trk97":[',
   '{"text":"Reminder: your Schedule tracker shows everything happening on the ship. Tap a line and an arrow takes you there.","id":"11zbfdv"}]',
+  ',"tip.dev101.a":[',
+  '{"text":"Your device is good company, too. Open Music to choose what plays as you go about your day, or Hobbies to read a few pages or watch a film in a quiet moment.","id":"1tlqjxx"}]',
+  ',"tip.dev101.b":[',
+  '{"text":"Wondering what everyone is up to? News feed on your device has posts from all around the ship, galley to bridge, and shows how her systems are holding up.","id":"1d1xf5q"}]',
+  ',"tip.dev101.c":[',
+  '{"text":"Relationships on your device remembers everyone you have met and what you have learned about them. Tap a name, then Where are they? to go and find them.","id":"wil5pn"}]',
+  ',"tip.dev101.d":[',
+  '{"text":"Enjoy someone\'s company? In Appointments on your device you can ask them to meet up: pick who, when and where, and they will tell you if they can make it.","id":"v2pin3"}]',
   ',"tip.device":[',
   '{"text":"While a long job\'s bar fills, you can open your device: check your Schedule, Mail or Schedule tracker. The work carries on.","id":"azoslg"}]',
   ',"tip.devjob97":[',
@@ -43933,6 +43946,8 @@ const LINES = JSON.parse([
   '{"text":"Your Schedule tracker (the glowing button) shows what is on around the ship. Most of it is just for fun, like Sunrise stretch tomorrow at 06:30 in the garden on Deck 3. Join in if you like.","id":"1x2gqui"}]',
   ',"tip.need97":[',
   '{"text":"Tap Needs to open the list, then tap a need: an arrow leads you to where you can fix it.","id":"gmeplt"}]',
+  ',"tip.needs101":[',
+  '{"text":"A reminder now you are settling in: your Needs panel opens and folds away with a tap. Open it and tap any need, and an arrow points you to the closest place to take care of it.","id":"1rn4am8"}]',
   ',"tip.offshift":[',
   '{"text":"Off shift. Your evening is yours: call home from the booths on Deck 3, go to a ship tradition (Calendar), talk a while with someone, or try a hobby.","id":"1kzqg2"}]',
   ',"tip.round.done":[',
@@ -44001,6 +44016,14 @@ const LINES = JSON.parse([
   '{"text":"The Schedule tracker, the target button under your needs, lists what\'s on now and next, and a few places. Tap one for an arrow; tap it again to stop.","id":"16jdnvn"}]',
   ',"tip.tray101":[',
   '{"text":"You have your food. Now find a seat: tap any free chair in the mess hall to sit down and eat.","id":"1463t0v"}]',
+  ',"tip.wait101.a":[',
+  '{"text":"This job takes a while. No need to stand and wait: open your device and see what is new in the News feed. The work carries on.","id":"1lagdoi"}]',
+  ',"tip.wait101.b":[',
+  '{"text":"A long one. While the bar fills, open Music on your device and pick something to work to.","id":"1t8kv8s"}]',
+  ',"tip.wait101.c":[',
+  '{"text":"Plenty of time on this job. A good moment to open Relationships on your device and read up on the people you have met.","id":"ryz5a1"}]',
+  ',"tip.wait101.d":[',
+  '{"text":"Another long job. Your device is in your pocket: look through the Calendar for what is on this week, or catch up on your Mail.","id":"1g1vsc6"}]',
   ',"tip.wash101":[',
   '{"text":"Washing up can be at night or in the morning, whichever suits you. Any time is fine: your schedule is yours to make.","id":"1ak25qn"}]',
   ',"tip.wash98":[',
@@ -60395,6 +60418,93 @@ if (TRKSEE101_ON) { const st = document.createElement('style'); st.id = 'trk101C
     + '@keyframes trk101pt{0%,100%{transform:translateX(0)}50%{transform:translateX(10px)}}'
     + '@media (prefers-reduced-motion:reduce){body .trkbtn.trkglow{animation:none;box-shadow:0 0 0 3px #ffd66b,0 0 18px 7px rgba(255,214,107,.85)}#trkPoint.p101{animation:none}}';
   document.head.appendChild(st); }
+// ---- 0.99.101: the first week's tips (the user, 2026-12-12: "keep the tooltips coming that first week... Don't nag them").
+// Three switches, declared above section 19's TIP_Q; each off = as before. All three show through tipShow (the card, the Tips
+// setting, the saved tipsSeen); what else they remember is in SHIP.intro.done (numbers, saved with the intro's state).
+// NEEDSTIP101_ON: 't:needs101', once, on Day 2 as your shift ends: the moment you have clocked out, or from the shift's end if you
+//   never clocked in, or an hour after it if you never clocked out (90 minutes after it whatever you are doing). Missed that
+//   evening (asleep, the device open, Tips off): Day 3, from 06:00. Never later.
+// DEVTIPS101_ON: 't:dev101a'..'d', what the device can do, one card on Days 3, 4, 5 and 7 (DEV101_DAYS), each once, from 11:00 to
+//   21:00. A day missed is caught up the next day, still one a day (I.done['dev101:day']), in order; nothing after Day 10.
+// Both wait for a calm moment (week101Calm): nothing on screen or queued (a card, a conversation, a question, a panel, a heads-up,
+//   the device), not the arrival or a held tutorial step (teachHeld), no tray in your hands, you standing still or settled in
+//   something, WEEK101_GAP (90 real seconds) since the last tip card and WEEK101_QUIET (8) since any message.
+// WAITTIP101_ON: the device-at-work tip's later goes (it replaces DEVJOB97_ON's two repeats of one sentence; the first,
+//   't:devwork', is as it was). Days 1 to 7, as a really long work step gets under way (WAIT101_MINS: a hold of 20 ship minutes or
+//   more, about 33 real seconds: a repair, an overhaul, a part on the lathe; not a service, a look-over, a fetch or a cart stop),
+//   one of four cards ('t:wait101a'..'d'), each once, in order. Not every time: one a day at most (the first tip counts:
+//   I.done.devwork97), never on the long step straight after one that had a card, and slowing down: after a card one long step
+//   is let by before the first of the four, two before the second, three, then four (I.done['wait101:n'] counts your long steps,
+//   ['wait101:at'] is the one last carded, ['wait101:job'] the step being counted, so going back to a paused repair is not a new
+//   one), four in all (a save's 't:devwork2' and '3' count), and not within WEEK101_GAP of another tip card.
+const NEEDS101_TIP = 'A reminder now you are settling in: your Needs panel opens and folds away with a tap. Open it and tap any need, and an arrow points you to the closest place to take care of it.';
+const DEV101_DAYS = [3, 4, 5, 7], DEV101_LAST = 10, DEV101_FROM = 11 * 60, DEV101_TO = 21 * 60;
+const DEV101 = [   // [id, the bank's key, the app it is about, the words]
+  ['t:dev101a', 'tip.dev101.a', 'music', 'Your device is good company, too. Open Music to choose what plays as you go about your day, or Hobbies to read a few pages or watch a film in a quiet moment.'],
+  ['t:dev101b', 'tip.dev101.b', 'ship', 'Wondering what everyone is up to? News feed on your device has posts from all around the ship, galley to bridge, and shows how her systems are holding up.'],
+  ['t:dev101c', 'tip.dev101.c', 'crew', 'Relationships on your device remembers everyone you have met and what you have learned about them. Tap a name, then Where are they? to go and find them.'],
+  ['t:dev101d', 'tip.dev101.d', 'appointments', 'Enjoy someone\'s company? In Appointments on your device you can ask them to meet up: pick who, when and where, and they will tell you if they can make it.'],
+];
+const WAIT101_MINS = 20, WAIT101_LEFT = 10, WAIT101_LAST = 7, WAIT101_MAX = 4;
+const WAIT101 = [
+  ['t:wait101a', 'tip.wait101.a', 'This job takes a while. No need to stand and wait: open your device and see what is new in the News feed. The work carries on.'],
+  ['t:wait101b', 'tip.wait101.b', 'A long one. While the bar fills, open Music on your device and pick something to work to.'],
+  ['t:wait101c', 'tip.wait101.c', 'Plenty of time on this job. A good moment to open Relationships on your device and read up on the people you have met.'],
+  ['t:wait101d', 'tip.wait101.d', 'Another long job. Your device is in your pocket: look through the Calendar for what is on this week, or catch up on your Mail.'],
+];
+const WEEK101_GAP = 90000, WEEK101_QUIET = 8000;
+let WEEK101_CK = -1e9;
+function week101Calm(pn) {
+  const D = SHIP.device;
+  if (!D || !D.settings.tips || typeof tipShow !== 'function' || typeof player === 'undefined' || sleeping || TIP_Q.length) return false;
+  if (typeof DIALOGUE !== 'undefined' && DIALOGUE || DEV.choose || DEV.open || DEV.hu || POP.busy || typeof TITLE !== 'undefined' && TITLE.on) return false;
+  if (teachHeld() || devLocked() || SHIP.player.tray || typeof flcBusy === 'function' && flcBusy(shipNow())) return false;
+  if (pn - POP.tip < WEEK101_GAP || Math.max(POP.toast, POP.card, POP.warn) > pn - WEEK101_QUIET) return false;
+  return ACT ? ACT.phase === 'do' : !player.path.length && !player.steer;   // settled in something, or standing still
+}
+function needs101Due(T) {
+  if (T.day === 3) return T.min >= 6 * 60;
+  if (T.day !== 2) return false;
+  const end = typeof dayShiftEnd === 'function' ? dayShiftEnd(2) : DAY_SHIFT[1];
+  if (typeof careerClockedOut === 'function' && careerClockedOut()) return true;
+  return T.min >= end && !workingNow() || T.min >= end + 90;
+}
+function week101Tick(pn) {
+  if (pn - WEEK101_CK < 250) return; WEEK101_CK = pn;      // four times a second
+  const D = SHIP.device, T = SHIP.time, dn = SHIP.intro && SHIP.intro.done; if (!D || !dn || T.day < 2 || T.day > DEV101_LAST) return;
+  let id = null, text = null, dev = false;
+  if (NEEDSTIP101_ON && !D.tipsSeen['t:needs101'] && needs101Due(T)) { id = 't:needs101'; text = introTapWords(introText('tip.needs101', NEEDS101_TIP)); }
+  else if (DEVTIPS101_ON && T.min >= DEV101_FROM && T.min < DEV101_TO && dn['dev101:day'] !== T.day) {
+    const k = DEV101.findIndex(x => !D.tipsSeen[x[0]]);
+    if (k >= 0 && T.day >= DEV101_DAYS[k]) {
+      if (!DEVICE_APPS.has(DEV101[k][2])) { tipSeen(DEV101[k][0]); return; }   // an app this build does not have: its card is never shown
+      id = DEV101[k][0]; text = introTapWords(introText(DEV101[k][1], DEV101[k][3])); dev = true;
+    }
+  }
+  if (!id || !week101Calm(pn)) return;
+  if (tipShow(id, text)) { POP.tip = POP.card = pn; if (dev) dn['dev101:day'] = T.day; else tipSeen('t:need97'); }   // (the needs card says all 't:need97' does: that one is not said after it)
+}
+// the long work steps, counted (called once a second by section 15's tp997DevWork with the switch on): true while one is under way
+function wait101Count() {
+  const dn = SHIP.intro && SHIP.intro.done, A = ACT;
+  if (!dn || !A || A.phase !== 'do' || !WORK_ACTS.has(A.kind) || !A.def || !(A.def.mins >= WAIT101_MINS) || SHIP.time.day > WAIT101_LAST) return false;
+  const key = A.kind + ':' + (A.kind === 'job' && SHIP.player.work && SHIP.player.work.job || A.placeId || ''); let h = 7;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) % 1000003;
+  if (dn['wait101:job'] !== h + 1) { dn['wait101:job'] = h + 1; dn['wait101:n'] = (dn['wait101:n'] || 0) + 1; }
+  return true;
+}
+function wait101Id(d, long, now) {
+  const D = SHIP.device, dn = SHIP.intro && SHIP.intro.done; if (!long || !dn || d < 1 || d > WAIT101_LAST || dn.devwork97 === d) return null;
+  const had = WAIT101.filter(x => D.tipsSeen[x[0]]).length + (D.tipsSeen['t:devwork2'] ? 1 : 0) + (D.tipsSeen['t:devwork3'] ? 1 : 0); if (had >= WAIT101_MAX) return null;
+  if (dn['wait101:at'] !== undefined && dn['wait101:n'] <= dn['wait101:at'] + 1 + had) return null;   // never the long step straight after one that had a card, and they slow down: one long step let by, then two, three, four
+  if (!(ACT.done < ACT.def.mins - WAIT101_LEFT) || now - POP.tip < WEEK101_GAP || TIP_Q.length) return null;
+  const w = WAIT101.find(x => !D.tipsSeen[x[0]]); return w ? w[0] : null;
+}
+function wait101Text(id) { const w = WAIT101.find(x => x[0] === id); return w ? introText(w[1], w[2]) : null; }
+function wait101Shown(d, long) {
+  const dn = SHIP.intro && SHIP.intro.done; if (!dn) return;
+  dn.devwork97 = d; if (long) dn['wait101:at'] = dn['wait101:n'] || 0;
+}
 // ---- end of slot: Onboarding engineer ----
 
 // =====================================================================

@@ -662,6 +662,13 @@ morning, whenever suits: your schedule is yours to make (Day 1's two washing car
 "Tap a reply to go on" pointer and the button glow belong to conversations only: never on a list of choices such as the call-home
 booth's names. The Schedule tracker button's glow and pointer are amber, large and plain to see, and stand still with reduced motion.
 
+**The first week's tips keep coming, gently** (the user, 2026-12-12: "just keep the tooltips coming that first week... Don't nag
+them"). On Day 2, as your shift ends, one card explains the needs again now that you are settling in: the panel opens and folds
+away, and a tap on any need points you to the closest place to take care of it. From Day 3 the device is introduced a piece at a
+time, one card at a calm moment on Days 3, 4, 5 and 7: Music and Hobbies, the News feed, Relationships, Appointments. And on some
+really long work steps of the first week (a repair or longer, never two in a row, one a day at most, four in all, each worded
+differently) a card says it is a good moment to check your device rather than stand and wait. Nothing of this after the first week.
+
 **0.99.98-review's decisions** (the user, 2026-12-12). Day 1's morning: Sunrise stretch keeps its time; with the
 change-your-clothes tip a second card says to use the washrooms first, with a one-time "Go to the washrooms" button that sets the
 arrow there; that evening, at a calm moment, a shower card with the same kind of button. The first three times each need gets low,
