@@ -59166,7 +59166,10 @@ function introTick() {
   const st = introStep(), lead = !DIALOGUE && introEscorting(st) && !INTRO_UI.arrow && !clk;   // while he's yours, not over a meeting (nor over a first-time arrow: the servery after the Chief's "Eat something")
   if (lead) {
     const a = introWalker(), d = st.checkpoint.deck;
-    const g = a && deckDef.num === d ? { deck: d, at: cellAt(a.x, a.z), label: 'Zeke Torres' } : { deck: d, at: st.checkpoint.tile, label: 'Zeke Torres' };
+    // (0.99.100, ZEKE100_ARROW_ON; the user: "it points to the elevator... it should continually point to Zeke until he gives you your device") while the
+    // hand-over is still owed or under way he is holding in the cabin, though the step is already the walk to the mess on Deck 3: the arrow stays on him
+    const held100 = ZEKE100_ARROW_ON && !!a && deckDef.num !== d && (introHandBusy() || introHandDue());
+    const g = a && (deckDef.num === d || held100) ? { deck: deckDef.num, at: cellAt(a.x, a.z), label: 'Zeke Torres' } : { deck: d, at: st.checkpoint.tile, label: 'Zeke Torres' };
     const key = g.deck + ':' + g.at, mine = typeof IX_GOAL !== 'undefined' && IX_GOAL && IX_GOAL.label === g.label;   // only when he moves, or someone else's arrow took over
     if ((key !== INTRO_UI.goalKey || !mine) && typeof setGoal === 'function') { setGoal(g); INTRO_UI.goalKey = key; } INTRO_UI.goal = true;
     if (a && Math.hypot(a.x - player.obj.position.x, a.z - player.obj.position.z) > 6 && simNow() - INTRO_UI.callAt > 15000 && simNow() >= INTRO_UI.next && typeof bubbleSay === 'function') {
@@ -59680,6 +59683,7 @@ function trk97Point(show) {
 // device button stays locked and unlit until the scene opens it for you (his Mail); from then on it is yours, and the first-time glow
 // and pointer come once you have closed it.
 const DLG97_HOLD_ON = true, DEV97_LATE_ON = true;
+const ZEKE100_ARROW_ON = true;                            // (0.99.100) the tour's arrow stays on Zeke through the device hand-over (off: it led to the lift as soon as the step turned)
 const dev97Late = () => DEV97_LATE_ON && typeof introHandBusy === 'function' && introHandBusy() && !(INTRO_UI.hand && INTRO_UI.hand.opened);
 function dlg97Hold() {
   const U = INTRO_UI, D = typeof DIALOGUE !== 'undefined' ? DIALOGUE : null;
