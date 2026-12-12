@@ -223,7 +223,7 @@ with sync_playwright() as pw:
       for (const E of GALLEY_EV.values()) E.k = 0; out.cakes = galleyReport(d, 1)[0].cakes;
       SHIP.galley = null; goToDeck(3);
       const bp = typeof CAL997_ON !== 'undefined' && CAL997_ON ? eventsOn(d).find(e => e.id === 'birthday') : null, tOut = bp ? Math.max(19 * 60 + 45, bp.to + 20) : 19 * 60 + 45;   // 0.99.7 (CL1, note 23): the party is 19:00-19:55, its cake on the party's table till 15 minutes after (bdayTableOut): the servery's after that
-      for (const [t, k] of [[14 * 60, 'before'], [18 * 60, 'dinner'], [tOut, 'out'], [21 * 60 + 45, 'gone']]) {{
+      for (const [t, k] of [[14 * 60, 'before'], [18 * 60, 'dinner'], [tOut, 'out'], [Math.max(21 * 60 + 45, tOut + 30), 'gone']]) {{   // 0.99.101 (BDAY101_LATE_ON): Day 3's party ends 21:55, so 'out' is 22:15 and 'gone' 22:45 (its cake is put away at 22:30)
         setShipNow(B + t); galleyTick(); out[k] = {{ cake: !!(SHIP.galley.cake && SHIP.galley.cake.out), shown: !!(GV && GV.cake && GV.cake.visible), candles: GV && GV.candles ? GV.candles.count : -1, text: galleyText('servery') }}; }}
       out.board = galleyBoard(d); out.mail = mail.map(x => x.subject + ': ' + x.body); out.name = p.name; out.real = real;
       window.__sc("mailSend = window.__keepMail"); if (had === undefined) delete p.birthday; else p.birthday = had; GALLEY_EV.clear(); SHIP.galley = null; return out; }})()""")

@@ -9896,6 +9896,7 @@ const SLOT_NEW = SAVE_SLOTS_ON && !NOSAVE ? (v => v === 'arrive' || v === 'monda
 var SLOT_HOLD = false;
 const SAVE_KEY = slotKey(SAVE_SLOT), SAVE_V = 2;
 const TRAD995_ON = true || URL_FLAGS.has('trad995');
+const BDAY101_LATE_ON = true, BDAY101_LATE_AT = 1260;     // 0.99.101 (the user, 2026-12-12: "Can we do the birthday party after Brennan's tasting table?"): with BDAY101_ON, Day 3's party starts at 21:00 (to 21:55), after the tasting table (20:00-20:45), not at 19:00 beside it; only that party (section 18's evBdaySlot). false = 19:00 as before
 const BDAY101_ON = true;                                  // 0.99.101 (the user, 2026-12-12: "Is there any way we can pull up the birthday to Wednesday?"): Tamsin Haddad's birthday is ship day 3, not 4 (set just after ROSTER, section 9), so the first week's party is Wednesday Day 3 and Thursday evening is the Last Light's. false = Day 4 as before
 const LIGHT101_ON = true;                                 // 0.99.101 (the user, 2026-12-12): the Last Light's gathering is a small one Dr. Sato holds in the Chart room on Deck 2 after dinner (Thursday Day 4 19:30-20:00, the beacon at 19:38), not the bow lounge at 14:00 (section 18's lastLight block). false = the game as 0.99.100
 const CAL997_ON = true || URL_FLAGS.has('cal997');   // 0.99.7 (CL1; plans/patch-0997.md notes 14 15 16 20 23 26 27 30 31 47): the traditions calendar's rules, the arrows to Pick-your-own, Harvest morning and the Captain's address, the address's pace (section 18's slot 'Calendar builder'); off: 0.99.6. `?cal997` previews   // 0.99.5 (TB3; plans/patch-0995.md notes 8, 10, 19): Spice shelf supper tap to join, Name on the beam's spots, the tea corner's doorway (section 18's Traditions slot); off: 0.99.4. `?trad995` previews
@@ -19183,7 +19184,7 @@ function galleyCake(d) {
   // (a cake for a tradition held off Deck 3, or with its own decor 'cake', isn't on the servery: four weeks aboard's at Works tea)
   const away = e => !!(e.ev && ((e.ev.ties && e.ev.ties.decor === 'cake') || (Array.isArray(e.ev.where) && e.ev.where.length && e.ev.where.every(w => w.deck !== 3))));
   const bev = all.find(e => e.id === 'birthday'), other = all.find(e => e.id !== 'birthday' && (e.cake || (e.ev && e.ev.cake)) && !away(e));
-  if (who.length) return { who, name: '', gather: bev ? bev.from : null, out: bev ? Math.min(CAKE.out, bev.from - 15) : CAKE.out };   // out before the party when it's early (0.92.5: the birthday's time moves, evBdaySlot)
+  if (who.length) return { who, name: '', gather: bev ? bev.from : null, out: bev ? Math.min(CAKE.out, bev.from - 15) : CAKE.out, ...(BDAY101_LATE_ON && BDAY101_ON && d === 3 && bev && bev.from > CAKE.out + 15 ? { out: bev.from - 15, gone: bev.to + 35 } : {}) };   // out before the party when it's early (0.92.5: the birthday's time moves, evBdaySlot); 0.99.101 (BDAY101_LATE_ON): Day 3's late party, out 15 minutes before it (20:45) and put away 35 after (22:30), not at CAKE.gone (21:30, mid-party)
   if (other) {                                           // a gathering in the mess before 19:30 (the welcome tea at 18:40) has it out from its start
     const g = other.ev && other.ev.ties && other.ev.ties.galley, mess = Array.isArray(other.ev && other.ev.where) && other.ev.where.some(w => w.deck === 3 && /Mess/.test(w.room || ''));
     const early = mess && other.from >= FOOD.open.dinner && other.from < CAKE.out;
@@ -19375,9 +19376,10 @@ function galleyStep(S, m, st) {
   }
   if (md === FOOD.open.breakfast) S.batch = null;
   // a cake: a birthday, or one of section 18's events with cake: true (Founding Day)
-  if (md === CAKE.mail || md === CAKE.bake || (md >= FOOD.open.dinner && md <= CAKE.out) || md === CAKE.gone) {
+  const ck101 = BDAY101_LATE_ON && BDAY101_ON && d === 3;   // 0.99.101 (BDAY101_LATE_ON): Day 3's late party has its own out and gone minutes (galleyCake's out, gone)
+  if (md === CAKE.mail || md === CAKE.bake || (md >= FOOD.open.dinner && md <= CAKE.out) || md === CAKE.gone || ck101 && md > CAKE.out && md <= BDAY101_LATE_AT + 90) {
     const c = galleyCake(d);
-    if (md === CAKE.gone) S.cake = null;
+    if (md === (ck101 && c && c.gone || CAKE.gone)) S.cake = null;
     else if (c) {
       if (md === CAKE.mail && !st) galleyMail(m, `${c.pie ? 'Pie' : 'Cake'} tonight`, `It's ${galleyCakeFor(c)}. The ${galleyCakeWord(c)}'s out on the servery from ${hhmm(c.out)}` + (c.gather ? `, and everyone's in the mess at ${hhmm(c.gather)}.` : '. Everyone welcome.'));
       if (md === CAKE.bake) { const n = Math.min(CAKE.meals, S.cold.meals); S.cold.meals -= n; S.cake = n ? { d, who: c.who.map(p => p.id), out: false, pie: !!c.pie } : null; if (st && n) st.cakes++; }
@@ -47552,6 +47554,7 @@ function evBdaySlot(list) {
     const away = b.honorees.filter(p => evBdayBusy(p, b.day, s, s + len)).length;   // their own party: all of them there, first
     const k = away * 1e6 + stay * 1e4 + hit.length * 1000 + Math.abs(s - EB.at); if (!best || k < best.k) best = { s, hit, k };
   }
+  if (BDAY101_LATE_ON && BDAY101_ON && b.day === 3) best = { s: BDAY101_LATE_AT, hit: [], k: 0 };   // 0.99.101 (BDAY101_LATE_ON): the first week's party is after the tasting table, 21:00; nothing gives way (Float hour, 21:30, stays)
   b.from = best.s; b.to = best.s + len;
   return best.hit.filter(o => !fixed(o)).concat(fresh.filter(o => near(o, best.s)));   // (a new weekend one near it gives way: evNewWk)
 }

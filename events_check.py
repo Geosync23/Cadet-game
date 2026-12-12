@@ -1142,7 +1142,12 @@ with sync_playwright() as pw:
     if g.ev("typeof BDAY101_ON !== 'undefined' && BDAY101_ON"):   # 0.99.101: the first party is Day 3 at 19:00, and that Wednesday's traditions are all still on
         W3 = g.ev("[eventsOn(3).filter(e => e.id === 'birthday').map(e => [e.from, e.to])[0], ['rec-paddle-club', 'rec-sim-night', 'tasting-table'].filter(id => eventsOn(3).some(e => e.id === id)).length, eventsOn(4).some(e => e.id === 'birthday')]")
         print('  the first party (Day 3: its hours, Wednesday traditions kept of 3, a party on Day 4):', W3)
-        if BD[0][0] != 3 or W3[0] != [1140, 1195] or W3[1] != 3 or W3[2]: fail(f"the first birthday party isn't Wednesday Day 3 19:00 with Paddle club, Sim night and the tasting table kept: {BD[0]} {W3}")
+        late = g.ev("typeof BDAY101_LATE_ON !== 'undefined' && BDAY101_LATE_ON")   # 0.99.101 (BDAY101_LATE_ON): 21:00-21:55, after the tasting table (20:00-20:45); off: 19:00
+        if BD[0][0] != 3 or W3[0] != ([1260, 1315] if late else [1140, 1195]) or W3[1] != 3 or W3[2]: fail(f"the first birthday party isn't Wednesday Day 3 {'21:00' if late else '19:00'} with Paddle club, Sim night and the tasting table kept: {BD[0]} {W3}")
+        if late:
+            L3 = g.ev("(() => { const b = eventsOn(3).find(e => e.id === 'birthday'), t = eventsOn(3).find(e => e.id === 'tasting-table'), c = galleyCake(3), at = (2 * 1440) + b.from + 15; return [t.to <= b.from, schedPeople().filter(p => planDay(p, 3).some(s => evTagId(s.tag) === 'birthday' && s.from <= at && at < s.to)).length, [5, 22].map(d => { const e = eventsOn(d).find(e => e.id === 'birthday'); return e ? e.from : null; }), c && [c.out, c.gone, c.gather]]; })()")
+            print('  the late party (after the tasting table, planned there at 21:15, parties on Days 5 and 22, the cake out/gone/gather):', L3)
+            if not L3[0] or L3[1] < 20 or L3[2] != [None, 1140] or L3[3] != [1245, 1350, 1260]: fail(f"the late party: not after the tasting table, fewer than 20 there at 21:15, a later party moved, or the cake's times: {L3}")
     d, fr = BD[0][0], BD[0][1]
     P0 = g.ev(f"""(() => {{ const e = eventsOn({d}).find(e => e.id === 'birthday'), at = id => schedPeople().filter(p => planDay(p, {d}).some(s => evTagId(s.tag) === 'birthday' && s.placeId && s.placeId.startsWith(id)));
       return [e.honorees.map(p => p.id), at('3-bday-head').map(p => p.id), at('3-bday-').length]; }})()""")
