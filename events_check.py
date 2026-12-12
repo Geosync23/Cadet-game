@@ -1136,9 +1136,13 @@ with sync_playwright() as pw:
     if not LP or any(b - a == 1 for a, b in zip(days, days[1:])): fail(f"late piano two nights running ({days})")
     if any(x[2] < 4 for x in LP) or sum(1 for x in LP if x[3]) < len(LP) - 1: fail(f"late piano: fewer than 4 going, or the Captain missing more than once ({LP})")
     BD = g.ev("""(() => { const out = []; for (let d = 1; d <= 120; d++) { const l = eventsOn(d), b = l.find(e => e.id === 'birthday'); if (!b) continue;
-      out.push([d, b.from, b.to, l.filter(e => e !== b && evIsTrad(e.ev) && !evRare(e.ev.when) && (e.ev.prio || 0) < 2 && !e.ev.meal && e.from < b.to + 60 && b.from - 60 < e.to && !(typeof CAL997_ON !== 'undefined' && CAL997_ON && d <= 7 && e.id === 'quiz')).map(e => e.id)]); } return out; })()""")   # 0.99.7 (CL1): your first week's quiz (Day 4, Pell's) never gives way   # a weekly one (the rest never give way: their time is taken last)
+      out.push([d, b.from, b.to, l.filter(e => e !== b && evIsTrad(e.ev) && !evRare(e.ev.when) && (e.ev.prio || 0) < 2 && !e.ev.meal && e.from < b.to + 60 && b.from - 60 < e.to && !(typeof CAL997_ON !== 'undefined' && CAL997_ON && d <= 7 && e.id === 'quiz') && !(typeof BDAY101_ON !== 'undefined' && BDAY101_ON && d === 3)).map(e => e.id)]); } return out; })()""")   # 0.99.101 (BDAY101_ON): the first party, pulled up to Wednesday Day 3, takes nothing off that evening (Paddle club, Sim night's first showing, the tasting table): the one day the hour's gap is not kept   # 0.99.7 (CL1): your first week's quiz (Day 4, Pell's) never gives way   # a weekly one (the rest never give way: their time is taken last)
     print('  birthdays (day, from, to, a weekly tradition within the hour):', BD[:6], '...', len(BD))
     if not BD or any(x[3] for x in BD): fail(f"a birthday within an hour of a weekly tradition: {[x for x in BD if x[3]]}")
+    if g.ev("typeof BDAY101_ON !== 'undefined' && BDAY101_ON"):   # 0.99.101: the first party is Day 3 at 19:00, and that Wednesday's traditions are all still on
+        W3 = g.ev("[eventsOn(3).filter(e => e.id === 'birthday').map(e => [e.from, e.to])[0], ['rec-paddle-club', 'rec-sim-night', 'tasting-table'].filter(id => eventsOn(3).some(e => e.id === id)).length, eventsOn(4).some(e => e.id === 'birthday')]")
+        print('  the first party (Day 3: its hours, Wednesday traditions kept of 3, a party on Day 4):', W3)
+        if BD[0][0] != 3 or W3[0] != [1140, 1195] or W3[1] != 3 or W3[2]: fail(f"the first birthday party isn't Wednesday Day 3 19:00 with Paddle club, Sim night and the tasting table kept: {BD[0]} {W3}")
     d, fr = BD[0][0], BD[0][1]
     P0 = g.ev(f"""(() => {{ const e = eventsOn({d}).find(e => e.id === 'birthday'), at = id => schedPeople().filter(p => planDay(p, {d}).some(s => evTagId(s.tag) === 'birthday' && s.placeId && s.placeId.startsWith(id)));
       return [e.honorees.map(p => p.id), at('3-bday-head').map(p => p.id), at('3-bday-').length]; }})()""")

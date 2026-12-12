@@ -94,3 +94,38 @@
 // passes, Thursday 14:08, felt on every deck (a pale pulse through the ship's light). Only with EV999_BLINK_ON
 == event.lastLight.notice.blink
 - A pale light blinks past the windows: the Last Light.
+
+// ---- 0.99.101 (LIGHT101_ON; the user, 2026-12-12: "Let's not have it take place in the lounge because it's too much like
+// the event on Sunday... a very small, little, cozy, intimate event that the doctor holds... It needs to be an after
+// dinner event"; the room, the same day: the Chart room, not the Observatory, whose first night is that Saturday). The
+// gathering moves to the Chart room on Deck 2, Thursday Day 4 19:30-20:00, the beacon passing at 19:38; Dr. Sato and a
+// few guests round the chart table, anyone welcome. She shows the beacon's mark on the chart, then the real thing out of
+// the port windows. Only the lines that gave the old place or time are written again here, under
+// event.lastLight101.<the same key>: the game reads these first while the switch is on and falls back to the lines
+// above (the beacon, the charts past it, the Line on Sunday: unchanged). The lines above stay for the switch off.
+== event.lastLight101.mail.warning
+- The Last Light tomorrow | Tomorrow evening at about half past seven we pass the Last Light, the Concord's last beacon this way. On Sunday we cross the Line. Dr. Sato is having a few people up to the chart room on Deck 2 after dinner to watch it go by. It's a small room and a small gathering, nothing formal. Anyone's welcome.
+
+== event.lastLight101.status.warning
+- The Last Light tomorrow, about 19:30
+
+== event.lastLight101.news.coming.1
+- We pass the Last Light tonight. Half past seven. After that, the charts get thin.
+== event.lastLight101.news.coming.4
+- Sato's having a few of us up to the chart room after dinner. For the Last Light.
+== event.lastLight101.news.prep.4
+- Sato's gathering tonight is a small one. Round the chart table, she says.
+
+== event.lastLight101.gather.glass.ask
+- The Last Light goes by at half seven. Sato's in the chart room. Coming?
+- Sato's got the chart room open after dinner. Just a few of us. Come up?
+== event.lastLight101.gather.glass.here
+- There. That blink. The last Concord light this way.
+- Watch the window, low on the left. Any second now.
+== event.lastLight101.gather.glass.thanks
+- You find a space at the chart table beside Dr. Sato. She taps a small mark on the chart. Out of the window a small light blinks, slides past, and is gone.   #warm
+
+== event.lastLight101.sato.1
+- Gather round the table. This mark here, at the edge, is the Last Light.
+== event.lastLight101.sato.2
+- Now the window. Low on the left. One blink every eleven seconds.

@@ -9896,6 +9896,8 @@ const SLOT_NEW = SAVE_SLOTS_ON && !NOSAVE ? (v => v === 'arrive' || v === 'monda
 var SLOT_HOLD = false;
 const SAVE_KEY = slotKey(SAVE_SLOT), SAVE_V = 2;
 const TRAD995_ON = true || URL_FLAGS.has('trad995');
+const BDAY101_ON = true;                                  // 0.99.101 (the user, 2026-12-12: "Is there any way we can pull up the birthday to Wednesday?"): Tamsin Haddad's birthday is ship day 3, not 4 (set just after ROSTER, section 9), so the first week's party is Wednesday Day 3 and Thursday evening is the Last Light's. false = Day 4 as before
+const LIGHT101_ON = true;                                 // 0.99.101 (the user, 2026-12-12): the Last Light's gathering is a small one Dr. Sato holds in the Chart room on Deck 2 after dinner (Thursday Day 4 19:30-20:00, the beacon at 19:38), not the bow lounge at 14:00 (section 18's lastLight block). false = the game as 0.99.100
 const CAL997_ON = true || URL_FLAGS.has('cal997');   // 0.99.7 (CL1; plans/patch-0997.md notes 14 15 16 20 23 26 27 30 31 47): the traditions calendar's rules, the arrows to Pick-your-own, Harvest morning and the Captain's address, the address's pace (section 18's slot 'Calendar builder'); off: 0.99.6. `?cal997` previews   // 0.99.5 (TB3; plans/patch-0995.md notes 8, 10, 19): Spice shelf supper tap to join, Name on the beam's spots, the tea corner's doorway (section 18's Traditions slot); off: 0.99.4. `?trad995` previews
 var TP997_ON = true || URL_FLAGS.has('tp997');   // 0.99.7 (TP1 for lead 49; plans/patch-0997.md notes 6, 7, 9, 11, 28, 33, 53, 54): tips, the device, HUD words; off: 0.99.6. `?tp997` previews
 var TP998_ARROW_ON = true || URL_FLAGS.has('tp998arrow'), TP998_BOOTH_ON = true || URL_FLAGS.has('tp998booth');   // after 0.99.7 (TP1 for lead 50, the round's O; backlog TP1-2, TP1-3): Day 2's booths arrow from 18:00 at Leila, not a booth (Onboarding engineer slot); a booth used again the same day ends with its screen (section 15's actBegin). off: as 0.99.7
@@ -10720,7 +10722,7 @@ function gatherings(p, d, F) {
   if (typeof eventPlan === 'function') for (const e of eventPlan(p, d) || []) {   // a host (host: true) is there 5 minutes early
     const early = e.host ? (CAL997_ON && e.id === 'late-piano' ? 20 : 5) : 0;   // CL1 (AV1's find): the Captain sets off for her piano 20 minutes early (from the rec deck she was 15 minutes late)
     const q = e.meal ? TRAD_LINE[0] + Math.round((TRAD_LINE[1] - TRAD_LINE[0]) * U(530)) : 0;   // a meal tradition: through the line first, set off q minutes early (0.26.41)
-    out.push({ at: e.from - early - q, dur: e.to - e.from + early + q, where: e.opts, tag: e.tag, anim: e.anim, min: e.min || 20, host: !!e.host, meal: e.meal || null, act: e.meal || undefined, q: e.meal ? q : 0, ...(e.meet ? { meet: true, act: 'work' } : {}), ...(e.seated ? { seated: true } : {}) });   // a meal tradition (meal: 'dinner' | 'breakfast') is that meal; meet (the storm update's S2: a break in a double shift; Crossing the Line's standing easy: a break in the shift)
+    out.push({ at: e.from - early - q, dur: e.to - e.from + early + q, where: e.opts, tag: e.tag, anim: e.anim, min: e.min || 20, host: !!e.host || BDAY101_ON && e.id === 'birthday' && !!e.own, meal: e.meal || null, act: e.meal || undefined, q: e.meal ? q : 0, ...(e.meet ? { meet: true, act: 'work' } : {}), ...(e.seated ? { seated: true } : {}) });   // a meal tradition (meal: 'dinner' | 'breakfast') is that meal; meet (the storm update's S2: a break in a double shift; Crossing the Line's standing easy: a break in the shift)
   }
   if (typeof rotTernGreet === 'function') { const g = rotTernGreet(p, d); if (g) { for (let i = out.length - 1; i >= 0; i--) if (out[i].tag && out[i].tag.startsWith('ev-off-the-tern')) out.splice(i, 1); out.push(g); } }   // the Tern's greeter (PT1): at the ramp's foot, not in its crowd
   if (typeof eventMeetPlan === 'function') out.push(...eventMeetPlan(p, d, F));   // a ship-wide event's meeting that names p (section 18, F0b; [] while the events are off): meet: true is a break in the shift
@@ -11010,7 +11012,7 @@ function schedBuild(p, d, occ, S) {
           const ahead = (w, hops) => {                   // set off w minutes earlier, out of the end of what they were doing (at most half of it; never an event meeting, F0b)
             let k = segs.length - 1; if (hops) while (k > 0 && segs[k].act === 'commute' && segs[k - 1].to === segs[k].from) k--;   // FX24-2: through the lift rides just taken (from the rec deck by way of another), which move earlier with it
             const l = segs[k], at = k < segs.length - 1 ? segs[k + 1].from : t;
-            const cut = l && l.to === at && (k < segs.length - 1 || l.deck === deck) && l.act !== 'commute' && !(hops && l.act === 'work') && !(typeof eventMeetTag === 'function' && eventMeetTag(l.tag)) && !l.kept ? Math.min(w, Math.floor((l.to - l.from) / 2)) : 0;
+            const cut = l && l.to === at && (k < segs.length - 1 || l.deck === deck) && l.act !== 'commute' && !(hops && l.act === 'work') && !(typeof eventMeetTag === 'function' && eventMeetTag(l.tag)) && !l.kept && !(LIGHT101_ON && l.tag === 'ev-lastLightGlass-talk') ? Math.min(w, Math.floor((l.to - l.from) / 2)) : 0;   // 0.99.101: nor the Last Light in the Chart room (Deck 2's science rooms are a long walk from anywhere: the next thing's walk took up to half of its half hour, Sato's too, off to the quiz)
             if (cut > 0) { l.to -= cut; for (let i = k + 1; i < segs.length; i++) { segs[i].from -= cut; segs[i].to -= cut; } t -= cut; }
             return cut;
           };
@@ -11270,6 +11272,12 @@ function schedBuild(p, d, occ, S) {
       if (REC_ON) for (const e of meet) if (!e.done && /^ev-(rec-|captains-address)/.test(e.tag || '') && t >= e.at && t < e.at + (e.host ? Math.max(10, e.dur / 2) : 10) && end - t >= Math.min(25, e.dur)) {   // a rec tradition due right now goes first (0.83.1, RA: one starting the minute a block ended was missed)
         e.done = true; take(e.act || 'leisure', e.where, e.tag === 'ev-captains-address' ? e.at + e.dur - t : e.dur, { wait: 5, by: end, min: e.min || (e.dur < 20 ? 5 : 15), tag: e.tag, anim: e.anim, event: true });   // the Captain's address (18f's friLead): still over at 16:50, however late they joined
       }
+      if (BDAY101_ON) for (const e of meet) if (!e.done && e.host && /^ev-birthday/.test(e.tag || '') && t >= e.at && t < e.at + Math.max(10, e.dur / 2) && end - t >= Math.min(25, e.dur)) {   // 0.99.101: your own birthday party, already begun when you're free (Tamsin lingers at dinner: she missed hers on a Wednesday), goes first, to its end
+        e.done = true; take('leisure', e.where, e.at + e.dur - t, { wait: 5, by: end, min: e.min || 15, tag: e.tag, anim: e.anim, event: true });
+      }
+      if (LIGHT101_ON) for (const e of meet) if (!e.done && e.tag === 'ev-lastLightGlass-talk' && t >= e.at && t < e.at + (e.host ? Math.max(10, e.dur / 2) : 10) && end - t >= Math.min(25, e.dur)) {   // 0.99.101: the same for a guest of Sato's just up from dinner as it's time to set off (Grieve missed the Last Light)
+        e.done = true; take('leisure', e.where, e.at + e.dur - t, { wait: 5, by: end, min: e.min || 15, tag: e.tag, anim: e.anim, event: true, longLead: tradWalkMin() });
+      }
       if (end - t < 20) break;
       let to = Math.min(end, t + 30 + Math.round(70 * U(k + n * 3)));
       if (end - to < 20) to = end;
@@ -11334,6 +11342,7 @@ function schedBuild(p, d, occ, S) {
       if (e.at + e.dur + 25 <= MEALS.dinner[1]) dinnerAt = Math.max(dinnerAt, e.at + e.dur);
       else { dinnerAt = Math.max(t, Math.min(dinnerAt, e.at - 45)); dinnerBy = Math.min(dinnerBy, e.at); }
     }
+    if (BDAY101_ON) for (const e of meet) if (!e.done && e.host && /^ev-birthday/.test(e.tag || '') && e.at > dinnerAt) dinnerBy = Math.min(dinnerBy, e.at);   // 0.99.101: dinner's over by your own birthday party
     const mt = !ateDinner && meet.find(e => e.meal === 'dinner' && !e.done && e.at + 10 > t && e.at < until - 30);   // a meal tradition: going is their dinner
     if (mt) { dinnerAt = Math.max(t, tradLeave(mt)); dinnerBy = 1440; }   // to when they get up from it (tradLeave: each in their own time, so the table thins a few at a time)
     if (sp.length && t + 45 < dinnerAt && clear(70)) sp.shift()();
@@ -13615,7 +13624,7 @@ deviceApp({ id: 'settings', title: 'Settings', icon: 'gear', order: 99,
       { kind: 'text', text: 'How early' }, { kind: 'buttons', items: [15, 30, 60].map(m => ({ label: m + ' min', action: { app: 'settings', do: 'ahead', arg: m }, on: R.ahead === m })) },
       { kind: 'text', text: 'Meals and your shift too' }, { kind: 'buttons', items: on(R.everyday, 'everyday') },
       ...(teachShown() ? [{ kind: 'text', text: 'Teaching arrows (pointers that show you something new)' },
-        { kind: 'buttons', items: Object.entries(TEACH_MODES).map(([k, label]) => ({ label, action: { app: 'settings', do: 'teach', arg: k }, on: teachMode() === k })) }] : [])].concat(JUMP100_ON && !(typeof TITLE !== 'undefined' && TITLE.on) ? [{ kind: 'text', text: 'For testing only (temporary): skip ahead to the ship-wide event on Thursday, Day 4. You arrive outside the Bow lounge at 13:52; the days in between are skipped.' }, { kind: 'buttons', items: [{ label: 'Jump to the Last Light (beta)', action: { app: 'settings', do: 'jump100' } }] }] : [])
+        { kind: 'buttons', items: Object.entries(TEACH_MODES).map(([k, label]) => ({ label, action: { app: 'settings', do: 'teach', arg: k }, on: teachMode() === k })) }] : [])].concat(JUMP100_ON && !(typeof TITLE !== 'undefined' && TITLE.on) ? [{ kind: 'text', text: LIGHT101_ON ? 'For testing only (temporary): skip ahead to the Last Light on Thursday, Day 4. You arrive outside the Chart room on Deck 2 at 19:22, after dinner; the days in between are skipped.' : 'For testing only (temporary): skip ahead to the ship-wide event on Thursday, Day 4. You arrive outside the Bow lounge at 13:52; the days in between are skipped.' }, { kind: 'buttons', items: [{ label: 'Jump to the Last Light (beta)', action: { app: 'settings', do: 'jump100' } }] }] : [])
       .concat(typeof padSetBlocks === 'function' ? padSetBlocks() : []) };   // the Controller page's button, once a pad is seen (section 26, P4)
   } });
 
@@ -35922,6 +35931,28 @@ const LINES = JSON.parse([
   '{"text":"The Last Light tomorrow, about 14:00","id":"i17ej3"}]',
   ',"event.lastLight.title":[',
   '{"text":"The Last Light","id":"u1tgki"}]',
+  ',"event.lastLight101.gather.glass.ask":[',
+  '{"text":"The Last Light goes by at half seven. Sato\'s in the chart room. Coming?","id":"gwuqjq"},',
+  '{"text":"Sato\'s got the chart room open after dinner. Just a few of us. Come up?","id":"11kgqnk"}]',
+  ',"event.lastLight101.gather.glass.here":[',
+  '{"text":"There. That blink. The last Concord light this way.","id":"1wwek09"},',
+  '{"text":"Watch the window, low on the left. Any second now.","id":"10ltouv"}]',
+  ',"event.lastLight101.gather.glass.thanks":[',
+  '{"text":"You find a space at the chart table beside Dr. Sato. She taps a small mark on the chart. Out of the window a small light blinks, slides past, and is gone.","id":"99kt2p","tone":"warm"}]',
+  ',"event.lastLight101.mail.warning":[',
+  '{"text":"The Last Light tomorrow | Tomorrow evening at about half past seven we pass the Last Light, the Concord\'s last beacon this way. On Sunday we cross the Line. Dr. Sato is having a few people up to the chart room on Deck 2 after dinner to watch it go by. It\'s a small room and a small gathering, nothing formal. Anyone\'s welcome.","id":"o8m9j3"}]',
+  ',"event.lastLight101.news.coming.1":[',
+  '{"text":"We pass the Last Light tonight. Half past seven. After that, the charts get thin.","id":"1813xjb"}]',
+  ',"event.lastLight101.news.coming.4":[',
+  '{"text":"Sato\'s having a few of us up to the chart room after dinner. For the Last Light.","id":"14p9nx1"}]',
+  ',"event.lastLight101.news.prep.4":[',
+  '{"text":"Sato\'s gathering tonight is a small one. Round the chart table, she says.","id":"1n3q2c9"}]',
+  ',"event.lastLight101.sato.1":[',
+  '{"text":"Gather round the table. This mark here, at the edge, is the Last Light.","id":"7p298"}]',
+  ',"event.lastLight101.sato.2":[',
+  '{"text":"Now the window. Low on the left. One blink every eleven seconds.","id":"121ij2n"}]',
+  ',"event.lastLight101.status.warning":[',
+  '{"text":"The Last Light tomorrow, about 19:30","id":"1tvmb5v"}]',
   ',"event.veyliVessel.address.sat":[',
   '{"text":"marrow: This is the Captain. It\'s my day off, so I\'ll be quick. My tea\'s going cold.","id":"14yxbhk"},',
   '{"text":"marrow: A small Veyli ship has lost its coolant pump. It\'s drifting, a day off our course.","id":"nztllr"},',
@@ -39342,6 +39373,8 @@ const LINES = JSON.parse([
   '{"text":"The Last Light: stand at the bow glass with Dr. Sato and watch the Concord\'s last beacon go by. Leisure and social up.","id":"snt712"}]',
   ',"join.lastLightGlass.tip":[',
   '{"text":"Tap {name} to watch the Last Light with her","id":"1efh0rp"}]',
+  ',"join.lastLightGlass101.notice":[',
+  '{"text":"The Last Light: stand at the chart table with Dr. Sato and watch the Concord\'s last beacon go by. Leisure and social up.","id":"jjbjsq"}]',
   ',"join.market.notice":[',
   '{"text":"Sunday swap meet: browse the stalls on the promenade and swap one thing for another. Social and leisure up.","id":"1wpxaf1"}]',
   ',"join.market.tip":[',
@@ -47510,7 +47543,7 @@ function evBdaySlot(list) {
   const EB = CAL997_ON ? EV_BDAY_997 : EV_BDAY;            // CL1 (note 23): the after-dinner window
   const b = list.find(e => e.ev.when && e.ev.when.birthday); if (!b) return [];
   const len = b.to - b.from, kept = list.filter(e => e !== b && (evIsTrad(e.ev) || EV_COMET_ON && e.ev.when.ship === 'comet' || EV_VESSEL_ON && e.ev.when.ship === 'veyliVessel') && !evNewWk(e)), fresh = list.filter(e => e !== b && evIsTrad(e.ev) && evNewWk(e));   // evBudget's left out are out of the list already
-  const near = (o, s) => o.from < s + len + EB.gap && s - EB.gap < o.to, fixed = o => (o.ev.prio || 0) >= 2 || !!o.ev.meal || evRare(o.ev.when) >= 1 || !!o.ev.when.ship || CAL997_ON && b.day <= 7 && o.id === 'quiz';   // CL1: your first week's quiz night (Day 4: Pell takes you, section 21's d4-quiz) never gives way   // the comet counts as a tradition for the birthday's hour, one that never gives way (FX25, EP1's A5)   // only a weekly one gives way (it's on again next week)
+  const near = (o, s) => o.from < s + len + EB.gap && s - EB.gap < o.to, fixed = o => (o.ev.prio || 0) >= 2 || !!o.ev.meal || evRare(o.ev.when) >= 1 || !!o.ev.when.ship || CAL997_ON && b.day <= 7 && o.id === 'quiz' || BDAY101_ON && b.day === 3;   /* 0.99.101 (BDAY101_ON): the first week's party, pulled up to Wednesday Day 3, takes nothing off that evening (Paddle club, Sim night's first showing, the tasting table whose vote the Line supper reads): they all stay, and it keeps 19:00 */   // CL1: your first week's quiz night (Day 4: Pell takes you, section 21's d4-quiz) never gives way   // the comet counts as a tradition for the birthday's hour, one that never gives way (FX25, EP1's A5)   // only a weekly one gives way (it's on again next week)
   let best = null;
   for (let s = EB.from; s <= EB.to; s += EB.step) {
     const hit = kept.filter(o => near(o, s)), stay = hit.filter(fixed).length;   // one that never gives way: kept, and a time near it last
@@ -47954,7 +47987,7 @@ function tjActs() { for (const [id, s] of Object.entries(TRAD_JOIN)) if (!s.act 
 } }
 tjActs();
 const tradJoinable = e => !!(e && TRAD_JOIN[e.id] && (evIsTrad(e.ev) || P926_APPT && e.ev.appt || EV_COMET_ON && !!e.ev.when && e.ev.when.ship === 'comet' || EV_VESSEL_ON && !!e.ev.when && e.ev.when.ship === 'veyliVessel' || !!e.ev.when && e.ev.when.ship === 'diplomatic' || EV997_LIGHT_ON && !!e.ev.when && e.ev.when.ship === 'lastLight'));   /* 0.99.7 (EV1): the Last Light's gathering, Sato hosts */   /* the visit's farewell (EV1, visit-pointer) */   // the comet's four gatherings too (FX25); the Veyli vessel's engine lights (VB1)   // an appointment's one-off too (0.92.6 item 9, FX22)
-const tradWords = (e, k, ctx) => { const t = quizText('join.' + e.id + '.' + k, e.day, ctx); return t || (TP997.n53 && (k === 'tip' || k === 'notice') ? quizText('join997.' + e.id + '.' + k, e.day, ctx) : t); };   // 0.99.7 note 53 (TP1): the words written for the traditions that had none (content/banks/tp997.lines)
+const tradWords = (e, k, ctx) => { const t = LIGHT101_ON && e.id === 'lastLightGlass' && quizText('join.lastLightGlass101.' + k, e.day, ctx) || quizText('join.' + e.id + '.' + k, e.day, ctx); return t || (TP997.n53 && (k === 'tip' || k === 'notice') ? quizText('join997.' + e.id + '.' + k, e.day, ctx) : t); };   // 0.99.7 note 53 (TP1): the words written for the traditions that had none (content/banks/tp997.lines)
 // the people going (their plan has them there today), and the leader: the tradition's host, else the spec's, when going;
 // else the spec's pick or the first of the goers by a hash of the day. Cached per day
 const TJ_LEAD = new Map();
@@ -49299,32 +49332,57 @@ if (EV_ENDING_ON && EVENTS_ON) {
 const EV997_LIGHT_ON = true;                            // notes 8 and 34: the Last Light, Thursday Day 4
 const EV999_BLINK_ON = true;                             // 0.99.9 (EV1 for lead 51; the user: "Keep the name, add a pale blink as the beacon passes"): the Last Light's pale blink, Day 4 14:08 (8b's feel 'beacon')
 if (EV997_LIGHT_ON && EV_LINE_ON && SHIP_EVENTS.crossingLine) {
-  const w = k => evWord('event.lastLight.' + k), say = (k, alt) => (c, p) => evWordAt('event.lastLight.gather.glass.' + k, p ? p.seed + c.day : 0, c) || alt;
+  // 0.99.101 (LIGHT101_ON; the user: "a very small, little, cozy, intimate event that the doctor holds... It needs to be an
+  // after dinner event"; first the Observatory, then, the same day, the Chart room: Saturday's first Observatory night is
+  // too close and too alike): on, the passing phase is Thursday 19:30 (T0), the gathering 19:30-20:00 in the Chart room
+  // on Deck 2, the blink at 19:38, the afterglow 20:10. They stand round the glowing chart table: Sato at its west end
+  // ('@light-sato', a pool of one), her guests and you at seven spots round it ('@light-chart': the four corners, the east
+  // end, the south side, one beside Sato), all added to Deck 2's places here, on tiles no other place uses. The beacon is a
+  // mark on the chart and then the real thing out of the port windows (the words). `spare: 0` caps it at seven of the crew
+  // (Sato and six guests: evGoers, the keenest by hash, stargazers and her own Survey people likelier), so one spot at
+  // least is left for you (in a new game one of the six is still at dinner and five come). No standing easy (everyone's off shift): no routine, no `easy`, no meeting tags. prio 3 (set after the
+  // EV_SHIPWIDE loop): a guest picked goes to it rather than to that evening's birthday party (19:00-19:55, the mess);
+  // whoever's birthday it is isn't picked. The words that gave the old place or time: event.lastLight101.<key>, read first
+  const w = k => LIGHT101_ON && evWord('event.lastLight101.' + k) || evWord('event.lastLight.' + k), say = (k, alt) => (c, p) => LIGHT101_ON && evWordAt('event.lastLight101.gather.glass.' + k, p ? p.seed + c.day : 0, c) || evWordAt('event.lastLight.gather.glass.' + k, p ? p.seed + c.day : 0, c) || alt;
+  const T0 = LIGHT101_ON ? 1170 : 840;                   // the passing phase and the gathering's start: 19:30, or 14:00 as before
+  if (LIGHT101_ON) {                                     // the Chart room's spots round the table (the table's middle is 30.0, 4.3)
+    const d2 = DECKS[2], P = d2.places || (d2.places = []), spot = (id, ev, c, r, x, z, face) => P.push({ id: '2-' + id, type: 'event', event: ev, at: [c, r], xy: [x, z], face, pose: 'stand', room: d2.map[r][c] });
+    spot('light-sato', 'light-sato', 28, 4, 28.2, 4.3, 90);
+    [[28, 2, 28.6, 2.75, 42], [31, 2, 31.4, 2.75, -42], [31, 3, 31.8, 3.85, -90], [31, 5, 31.4, 5.85, -138], [28, 5, 28.6, 5.85, 138], [30, 6, 30.0, 6.15, 180], [28, 3, 28.25, 3.35, 75]].forEach(([c, r, x, z, f], i) => spot('light-chart-' + (i + 1), 'light-chart', c, r, x, z, f));
+    PLACE_IDX = null;
+  }
   const ln = (k, n, alt) => { const o = []; for (let i = 1; i <= n; i++) { const x = w(k + '.' + i); if (x) o.push(x); } return o.length ? o : alt; };
   EV_CALENDAR.splice(EV_CALENDAR.findIndex(r => r.id === 'crossingLine'), 0, { id: 'lastLight', day: 3, kind: 'short' });   // before the Line (Day 6): one event at a time, over by Day 5
   // the bow lounge stays open (the 0.99.7 round, R4/TB6: closing it 13:40-14:40 sent people's breaks far off, Brennan's to
   // the garden, late for her 14:30 appointment): the gathering has its own held places at the glass, and nobody else is moved
   SHIP_EVENTS.lastLight = {
     title: w('title') || 'The Last Light', days: 2, commend: false, threads: [], pause: [], keep: [],
-    phases: [{ id: 'warning', at: [0, 1080] }, { id: 'passing', at: [1, 840] }, { id: 'afterglow', at: [1, 880], clears: true }],
+    phases: [{ id: 'warning', at: [0, 1080] }, { id: 'passing', at: [1, T0] }, { id: 'afterglow', at: [1, T0 + 40], clears: true }],
     address: { passing: ln('address.passing', 3, ['This is the Captain. In a few minutes we pass the Last Light, the Concord\'s last beacon.',
       'On Sunday afternoon we cross the Line into the Veyli reach. If there\'s a window near you, take a look.', 'First-timers: the old hands will tell you everything about the Line. Believe about half of it.']) },
-    mail: { warning: { ...evBankMail('event.lastLight.mail.warning', { subject: 'The Last Light tomorrow', body: 'Tomorrow at about two we pass the Last Light, the Concord\'s last beacon this way. Sunday we cross the Line. Dr. Sato will be at the bow glass; the day shift may stand easy for half an hour to see it.' }), at: [0, 1080], from: 'Commander Teo Vance' } },
-    status: { warning: w('status.warning') || 'The Last Light tomorrow, about 14:00', passing: w('status.passing') || 'Passing the Last Light', afterglow: w('status.afterglow') || 'Past the Last Light. The Line on Sunday' },
-    routines: { passing: [{ who: 'all', rule: 'standEasy', at: [840, 870], not: ['dept:command', 'dept:helm', 'dept:watch', 'dept:galley'] }] },
+    mail: { warning: { ...(LIGHT101_ON ? evBankMail('event.lastLight101.mail.warning', { subject: 'The Last Light tomorrow', body: 'Tomorrow evening at about half past seven we pass the Last Light, the Concord\'s last beacon this way. Sunday we cross the Line. Dr. Sato is having a few people up to the chart room on Deck 2 after dinner to watch it go by. Anyone\'s welcome.' })
+      : evBankMail('event.lastLight.mail.warning', { subject: 'The Last Light tomorrow', body: 'Tomorrow at about two we pass the Last Light, the Concord\'s last beacon this way. Sunday we cross the Line. Dr. Sato will be at the bow glass; the day shift may stand easy for half an hour to see it.' })), at: [0, 1080], from: 'Commander Teo Vance' } },
+    status: { warning: w('status.warning') || (LIGHT101_ON ? 'The Last Light tomorrow, about 19:30' : 'The Last Light tomorrow, about 14:00'), passing: w('status.passing') || 'Passing the Last Light', afterglow: w('status.afterglow') || 'Past the Last Light. The Line on Sunday' },
+    routines: { passing: LIGHT101_ON ? [] : [{ who: 'all', rule: 'standEasy', at: [840, 870], not: ['dept:command', 'dept:helm', 'dept:watch', 'dept:galley'] }] },   // 0.99.101: after dinner nobody needs to stand easy
     galley: {},
     // crew preparing: the chatter (section 20's news) from breakfast, Brennan's punch trial and the ribbons by lunch, the
     // retelling after
     news: [
       { id: 'light-coming', from: 'sato', phase: 'warning', at: [1, 420], seed: ['dept:survey', 'dept:helm', 'sato', 'raman', 'pell'], weight: 2,
-        lines: ln('news.coming', 3, ['We pass the Last Light today. Two o\'clock. After that the charts get thin.', 'Last Concord beacon this way. Then the Line on Sunday.', 'Sato says the Last Light blinks once every eleven seconds. She\'s counted.']) },
+        lines: ln('news.coming', LIGHT101_ON ? 4 : 3, ['We pass the Last Light today. Two o\'clock. After that the charts get thin.', 'Last Concord beacon this way. Then the Line on Sunday.', 'Sato says the Last Light blinks once every eleven seconds. She\'s counted.']) },
       { id: 'light-prep', from: 'brennan', phase: 'warning', at: [1, 690], seed: ['all'], weight: 1,
-        lines: ln('news.prep', 3, ['Brennan\'s testing the Line punch. She won\'t say what\'s in it.', 'Somebody counted the gold ribbons in Main storage. Forty. Enough, apparently.', 'The old hands are telling Line stories at lunch. Half of them are true.']) },
-      { id: 'light-after', phase: 'afterglow', at: [1, 900], seed: ['all'], weight: 1,
+        lines: ln('news.prep', LIGHT101_ON ? 4 : 3, ['Brennan\'s testing the Line punch. She won\'t say what\'s in it.', 'Somebody counted the gold ribbons in Main storage. Forty. Enough, apparently.', 'The old hands are telling Line stories at lunch. Half of them are true.']) },
+      { id: 'light-after', phase: 'afterglow', at: [1, T0 + 60], seed: ['all'], weight: 1,
         lines: ln('news.after', 2, ['Did you see the Last Light go by? One blink and then nothing behind us.', 'Past the last beacon. Sunday, the Line. First-timers are nervous. Good.']) },
     ],
-    moments: [
-      { id: 'lastLightGlass', name: w('gather.glass.name') || 'The Last Light', phase: 'passing', at: [1, 840], len: 30, k: 369, where: { venue: 'bow-lounge-line', deck: 3, room: /^Bow lounge$/ }, gathering: true, easy: true,
+    moments: [LIGHT101_ON
+      ? { id: 'lastLightGlass', name: w('gather.glass.name') || 'The Last Light', phase: 'passing', at: [1, T0], len: 30, k: 369, where: { deck: 2, room: /^Chart room$/ }, gathering: true, spare: 0,
+        who: (p, d) => p.id === 'sato' ? 1 : birthdayOf(p) === shipYearDay(d) || typeof aboard === 'function' && !aboard(p, d) ? 0 : evHas(p, d, 'stargazer') ? .9 : p.dept === 'survey' ? .7 : .35, anim: 'talk', host: 'sato', lead: cometLead, from: 'Dr. Imra Sato',
+        places: [{ deck: 2, pool: '@light-chart' }],
+        whereFor: cometWhereFor({ sato: [2, '@light-sato'] }),
+        ask: say('ask', 'The Last Light goes by at half seven. Sato\'s in the chart room. Coming?'), here: say('here', 'There. That blink. The last Concord light this way.'),
+        thanks: c => evWordAt('event.lastLight101.gather.glass.thanks', 0, c) || 'You find a space at the chart table beside Dr. Sato. Out of the window a small light blinks, slides past, and is gone.' }
+      : { id: 'lastLightGlass', name: w('gather.glass.name') || 'The Last Light', phase: 'passing', at: [1, 840], len: 30, k: 369, where: { venue: 'bow-lounge-line', deck: 3, room: /^Bow lounge$/ }, gathering: true, easy: true,
         who: (p, d) => p.id === 'sato' ? 1 : .55, anim: 'talk', host: 'sato', lead: lineLead, from: 'Dr. Imra Sato',
         places: [{ deck: 3, pool: '@gather-bow-lounge-line' }, { deck: 3, room: /^Bow lounge$/, types: ['lounge-seat'] }, { deck: 3, pool: '@gather-plaza' }],
         whereFor: cometWhereFor({ sato: [3, '@bow-lounge-line-lead-1'] }),
@@ -49332,11 +49390,11 @@ if (EV997_LIGHT_ON && EV_LINE_ON && SHIP_EVENTS.crossingLine) {
         thanks: c => evWordAt('event.lastLight.gather.glass.thanks', 0, c) || 'You find a space at the bow glass beside Dr. Sato. Far ahead a small light blinks, slides past, and is gone.' }],
     meetings: [],
   };
-  if (EV999_BLINK_ON) SHIP_EVENTS.lastLight.moments.push({ id: 'lastLightBlink', phase: 'passing', at: [1, 848], where: 'shipwide', feel: ['beacon'], len: 3,
+  if (EV999_BLINK_ON) SHIP_EVENTS.lastLight.moments.push({ id: 'lastLightBlink', phase: 'passing', at: [1, T0 + 8], where: 'shipwide', feel: ['beacon'], len: 3,
     notice: w('notice.blink') || 'A pale light blinks past the windows: the Last Light.' });   // 0.99.9: the beacon passes (14:08), felt on every deck; 8b's 'beacon'
   // tap to join (the user's rule: a host you tap, a simple pose, her own words): Sato at the bow glass; read by
   // tradJoinMinute (the marker over her, the arrow once you're in the lounge, the tip) and tradJoin
-  TRAD_JOIN.lastLightGlass = { host: 'sato', pose: 'talk', need: 'leisure', gain: 12, also: { social: 6 }, verb: w('join.verb') || 'stand with her at the bow glass', what: w('join.what') || 'stand at the bow glass beside Sato and watch the Last Light go by' };
+  TRAD_JOIN.lastLightGlass = { host: 'sato', pose: 'talk', need: 'leisure', gain: 12, also: { social: 6 }, verb: w('join.verb') || (LIGHT101_ON ? 'stand with her at the chart table' : 'stand with her at the bow glass'), what: w('join.what') || (LIGHT101_ON ? 'stand at the chart table beside Sato and watch the Last Light go by' : 'stand at the bow glass beside Sato and watch the Last Light go by') };
   tjActs();
 }
 // the ship-wide events' gathering moments, shaped like traditions (EV_SHIPWIDE, read by eventsOn); each its own
@@ -49348,6 +49406,7 @@ for (const [id, def] of Object.entries(SHIP_EVENTS)) for (const m of def.moments
   who: typeof m.who === 'function' ? m.who : () => m.who, ...(m.meal ? { meal: m.meal } : {}), ...(m.ties ? { ties: m.ties } : {}), ...(m.stay ? { stay: m.stay } : {}), ...(m.seated ? { seated: true } : {}), ...(m.easy ? { easy: true } : {}), ...(m.whereFor ? { whereFor: m.whereFor } : {}), ...(m.lead ? { lead: m.lead } : {}), ...(m.ownFor ? { ownFor: m.ownFor } : {}), ...(m.joinAt != null ? { joinAt: m.joinAt } : {}), ...(m.host ? { host: m.host } : {}), ...(m.toBed ? { toBed: m.toBed } : {}), ...(m.spare != null ? { spare: m.spare } : {}),   // a pull by person, a meal, ties, seats only (the storm update's lantern supper); standing easy and a place by person (Crossing the Line)
   anim: () => m.anim || null, ask: m.ask || 'Party in the bow lounge at seven. We earned it.', here: m.here || 'To the Dugnad, and to clear skies!',
   thanks: m.thanks || 'You squeeze into the bow lounge for the all-clear party. Someone hands you a cup.', from: m.from || 'Commander Teo Vance' });
+if (LIGHT101_ON) { const x = EV_SHIPWIDE.find(e => e.id === 'lastLightGlass'); if (x) x.prio = 3; }   // 0.99.101: Sato's few guests in the Chart room keep to it over the birthday party the same evening (eventPlan's clash: the birthday's prio is 2; whoever's birthday it is sorts first and isn't picked anyway)
 // the saved state (section 13's SAVE_EXTRA): ship.event, ship.eventLog, ship.traces
 SHIP.event = null; SHIP.eventLog = []; SHIP.traces = [];
 (() => {
@@ -50525,7 +50584,7 @@ const trLine = (kind, k, ctx, fb) => quizText(kind, k, ctx) || (fb ? fb[k % fb.l
 function p926Frame() {
   if (typeof deckDef === 'undefined' || !deckDef || typeof DECK_CREW === 'undefined') return;
   if (deckDef.num === 3) { tradTalk('market', swapSay); spiceFrame(); tradTalk('reading-corner', readSay); }
-  if (deckDef.num === 3 && EV997_LIGHT_ON) tradTalk('lastLightGlass', lightSay);   // 0.99.7 notes 8 and 34 (EV1): the Last Light at the bow glass (slot 'Events 0.99.7')
+  if (deckDef.num === (LIGHT101_ON ? 2 : 3) && EV997_LIGHT_ON) tradTalk('lastLightGlass', lightSay);   // 0.99.7 notes 8 and 34 (EV1): the Last Light at the bow glass (slot 'Events 0.99.7')
 }
 // ---- 0.92.6 item 2 (FX17, behind P926_TRADS; the user: "Sunday swap meet doesn't work, no host"): two stallholders at the
 // promenade's stalls (EV_KIT.stalls: Orla Ishikawa, the storekeeper off on Sunday mornings, hosts; Dara Shah keeps the other),
@@ -53752,7 +53811,7 @@ function cl997Fixed(d) {
 // Light (the first Thursday, 14:00-14:30, the bow lounge; EV997_LIGHT_ON on claude/p997-events): 13:50-14:40; the comet
 // (Day 22, 21:30-22:40): from 21:10, as its people set off 18-28 minutes early (the department cup, 20:15-21:15, took two
 // of the telescope's once the birthday moved off it: on 0.99.6 a 19:30 party happened to block the cup)
-function cl997FixedIds() { return { lastLightGlass: [10, 10], cometLounge: [20, 0], cometScope: [20, 0], cometStern: [20, 0], cometCaptain: [20, 0] }; }
+function cl997FixedIds() { return { lastLightGlass: LIGHT101_ON ? [10, 0] : [10, 10],   /* 0.99.101: 19:20-20:00, so the quiz at 20:00 stays */ cometLounge: [20, 0], cometScope: [20, 0], cometStern: [20, 0], cometCaptain: [20, 0] }; }
 function cl997Clash(list, d) {
   const fx = cl997Fixed(d), ids = cl997FixedIds();
   for (const e of list) if (ids[e.id] && e.ev.when && e.ev.when.ship) fx.push([e.from - ids[e.id][0], e.to + ids[e.id][1]]);
@@ -53807,7 +53866,7 @@ function cl997Text(kind, o) {
 // arrow (a job's, one you chose), not joined and not in its rooms yet. In its rooms Tap to join's star and arrow take
 // over (tradJoinMinute); the address has none, so the arrow just goes once you're in the auditorium. On a short Friday
 // the address's notice comes with the arrow at 15:30, once. Once a ship minute (eventsTick). Live only
-var CL997_LEADS = { 'pick-your-own': [10, 20], harvest: [15, 30], 'captains-address': [30, 20], lastLightGlass: [15, 15, 'shift'] };   // [before, after, 'shift': on shift too] (The Last Light, EV1's: the day shift stands easy for it)
+var CL997_LEADS = { 'pick-your-own': [10, 20], harvest: [15, 30], 'captains-address': [30, 20], lastLightGlass: LIGHT101_ON ? [15, 15] : [15, 15, 'shift'] };   // [before, after, 'shift': on shift too] (The Last Light, EV1's: the day shift stands easy for it)
 function cl997LeadMinute(now) {
   const d = Math.floor(now / 1440) + 1, m = now - (d - 1) * 1440, g = IX_GOAL;
   let e = null;
@@ -54097,14 +54156,15 @@ if (EV997_READ_ON) {
   if (rc) { const who = rc.who; rc.who = (p, d, c) => READ_STORY_DAYS.includes(d) && READ_REGULARS.includes(p.id) ? 1 : who(p, d, c); }   // the four regulars come for the book
   if (SCHED_DATA) { SCHED_DATA = null; SHIP_DAYS.clear(); EV_DAYS.clear(); EV_GOERS.clear(); }
 }
-if (EV997_LIGHT_ON && SHIP_EVENTS.lastLight) for (const t of ['ev-lastLightGlass', 'ev-lastLightGlass-talk']) EV_MEET_TAGS.add(t);   // standing easy at the glass is part of the shift (dayReport), as the Line's ceremony
+if (EV997_LIGHT_ON && !LIGHT101_ON && SHIP_EVENTS.lastLight) for (const t of ['ev-lastLightGlass', 'ev-lastLightGlass-talk']) EV_MEET_TAGS.add(t);   // standing easy at the glass is part of the shift (dayReport), as the Line's ceremony
 // ---- notes 8 and 34, the Last Light at the bow glass (its data: the block before EV_SHIPWIDE, `EV997_LIGHT_ON`): while
 // it's on and you're in the bow lounge, Dr. Sato says her lines in order (event.lastLight.sato.1-8: the beacon, what
 // the charts are like past it, the Line on Sunday), one bubble in two, the crowd's lines between (event.lastLight.crowd:
 // old hands' Line stories, first-timers' nerves). Sato hosts from her spot, or from near it. Looks only
+// (0.99.101, LIGHT101_ON: the same in the Chart room on Deck 2; p926Frame asks on that deck)
 function lightSay(at, n, e, m) {
   const s = tjAgent('sato'), host = at.find(a => a.p.id === 'sato') || (s && s.h && at.some(a => Math.hypot(a.x - s.x, a.z - s.z) < 6) ? s : null), d = e.day;
-  if (n % 2 === 0 && host) { const x = evWord('event.lastLight.sato.' + (n / 2 + 1)); if (x) return [host, x]; }
+  if (n % 2 === 0 && host) { const x = LIGHT101_ON && evWord('event.lastLight101.sato.' + (n / 2 + 1)) || evWord('event.lastLight.sato.' + (n / 2 + 1)); if (x) return [host, x]; }   // 0.99.101: a line written again for the Observatory first
   const others = at.filter(a => a !== host && a.p.rank !== 'guest'); if (!others.length || n % 2 === 0 && host && n / 2 >= 8 && n % 4 === 0) return null;   // her talk done: the crowd now and then (crew only: a guest has no Line stories)
   const a = others[(n * 7 + d) % others.length];
   return [a, trLine('event.lastLight.crowd', Math.floor(n / 2) + d, {}, ['My first Line, they made me sing. Badly.', 'Is it true you get dunked? Tell me it isn\'t true.', 'One blink, then nothing behind us. Strange.', 'Every star past here has a Veyli name. Imagine.'])];
@@ -54113,12 +54173,13 @@ function lightSay(at, n, e, m) {
 // Thursday (the walk there, the gathering, the walk back). Pure: the calendar's plan only. False while off
 function lightBusy(d, a, b) {
   if (!EV997_LIGHT_ON || typeof SHIP_EVENTS === 'undefined' || !SHIP_EVENTS.lastLight) return false;
-  const r = evCalPlan().find(x => x.id === 'lastLight'); return !!r && d === r.day + 1 && a < 880 && 820 < b;
+  const r = evCalPlan().find(x => x.id === 'lastLight'); return !!r && d === r.day + 1 && (LIGHT101_ON ? a < 1210 && 1150 < b : a < 880 && 820 < b);   // 0.99.101: 19:10-20:10
 }
 // ---- RV33's should (lead 49): while the day shift stands easy for the Last Light (its gathering on, Thursday Day 4
 // 14:00-14:30) and you've joined it or are in the bow lounge, your shift's "Take a job at the board" arrow, its board
 // pointer and ixWorkStep's arrow wait (read by 15b's ixWorkStep and the guide's shift:job goal). False while off
 function lightEasyNow() {
+  if (LIGHT101_ON) return false;                           // 0.99.101: after dinner, nobody's shift waits for it
   if (!EV997_LIGHT_ON || typeof SHIP_EVENTS === 'undefined' || !SHIP_EVENTS.lastLight) return false;
   const now = shipNow(), d = Math.floor(now / 1440) + 1, m = now - (d - 1) * 1440;
   const e = eventsOn(d).find(x => x.id === 'lastLightGlass' && m >= x.from && m < x.to); if (!e) return false;
@@ -74262,7 +74323,7 @@ var FRP_BLINK_ON = true;                                // var: shipFeelFrame (a
 const FRP_BLINK = { every: 11, soft: .5, t0: -1, last: -1e9 };
 function frpBlinkTick(now) {
   const e = SHIP.event; if (!e || e.id !== 'lastLight') return;
-  const t = shipNow(), t0 = e.startDay * 1440 + 848; if (t < t0 + 3 || t >= t0 + 22) return;   // after the first blink's own minutes, to 14:30
+  const t = shipNow(), t0 = e.startDay * 1440 + (LIGHT101_ON ? 1178 : 848); if (t < t0 + 3 || t >= t0 + 22) return;   // after the first blink's own minutes, to 14:30
   const s = FEEL_S; if (now < s.until || now - s.t0 < FRP_BLINK.every || now - FRP_BLINK.last < FRP_BLINK.every) return;
   FRP_BLINK.last = now; shipFeel(['beacon'], 3); FRP_BLINK.t0 = s.t0;
 }
@@ -74400,6 +74461,9 @@ const ROSTER = [
   {"id": "haddad-tamsin", "name": "Tamsin Haddad", "rank": "junior", "dept": "galley", "uniform": "works", "role": "Galley hand, relief bartender", "shift": "day", "rota": {"offDays": [2, 3], "team": "early", "relief": "bar"}, "bed": "4-B6-2", "work": {"deck": 3, "place": "work:galley"}, "habits": ["evening-shower", "lingers-at-meals"], "traits": ["optimistic", "nervous"], "looks": {"skin": 1, "hair": "short", "hairColor": "auburn", "height": 0.94, "build": "average", "acc": ["glasses"]}, "bio": "Chops, stirs and washes up under Brennan's eye.", "life": ["Knows the lyrics to every song in the record cabinet.", "Is learning the guitar, badly."], "seed": 416759, "birthday": 4, "habitShifts": [{"add": "quiet-corner", "why": "Tamsin has been looking for quiet corners lately."}], "tpl": "shy", "openness": "guarded", "needs": "listen", "loves": ["music"], "likes": ["sweet", "made"], "joy": "learning the guitar, badly", "thread": "exams", "keepsake": "a guitar pick, worn smooth", "home": "the Ostrander colonies", "family": "younger brother", "about": [{"tier": 0, "topic": "work", "text": "Keeps a mug at the galley that nobody else is allowed to use."}, {"tier": 1, "topic": "hobby", "text": "Lights up when anyone mentions learning the guitar, badly."}, {"tier": 1, "topic": "home", "text": "Still calls the Ostrander colonies home."}, {"tier": 2, "topic": "home", "text": "Has a younger brother, and misses them more than they let on."}, {"tier": 2, "topic": "work", "text": "Has a running bet with someone in another department that nobody else knows about."}, {"tier": 3, "topic": "work", "text": "Is studying for a certification and is quietly terrified of the practical."}, {"tier": 4, "topic": "secret", "text": "Failed it once already, before the Dugnad."}], "mentors": false, "transferTo": "the Meridian", "aboard": [null, 203], "hobby": "learning the guitar, badly", "since": "four years", "kin": "my younger brother", "lost": "", "hobbyNoun": "guitar"},
   {"id": "dlamini-lukas", "name": "Lukas Dlamini", "rank": "junior", "dept": "galley", "uniform": "works", "role": "Galley hand", "shift": "day", "rota": {"offDays": [1, 2], "team": "early", "cover": {"for": "brennan", "days": [4, 5]}}, "bed": "4-B1-5", "work": {"deck": 3, "place": "work:galley"}, "habits": ["garden-lover", "skips-breakfast", "night-owl", "bar-regular"], "traits": ["dry humour", "blunt"], "looks": {"skin": 4, "hair": "short", "hairColor": "black", "height": 1.1, "build": "average", "acc": ["moustache"]}, "bio": "Chops, stirs and washes up under Brennan's eye.", "life": ["Grew up on Port Halloran, and misses the rain.", "Got married just before the tour and counts the days."], "seed": 542406, "birthday": 123, "habitShifts": [{"add": "quiet-corner", "why": "Lukas has been looking for quiet corners lately."}], "tpl": "dry", "openness": "normal", "needs": "cheer", "loves": ["plant", "garden"], "likes": ["game", "tea"], "joy": "the garden benches", "thread": "notgood", "keepsake": "a cutting in a jar", "home": "Port Halloran", "family": "aunt, who was a pilot", "about": [{"tier": 0, "topic": "work", "text": "Keeps a mug at the galley that nobody else is allowed to use."}, {"tier": 1, "topic": "hobby", "text": "Spends free evenings the garden benches."}, {"tier": 1, "topic": "home", "text": "Still calls Port Halloran home."}, {"tier": 2, "topic": "home", "text": "Has an aunt who was a pilot, and misses them more than they let on."}, {"tier": 2, "topic": "work", "text": "Thinks the Dugnad is the best-run ship they've served on, and would never say so to Calder."}, {"tier": 3, "topic": "past", "text": "Still thinks about a mistake on an old ship, though nobody else remembers it."}, {"tier": 4, "topic": "secret", "text": "Checks their own work twice because once, years ago, they didn't."}], "mentors": false, "transferTo": "the Calypso", "aboard": null, "hobby": "sketching in the garden", "since": "eight months", "kin": "my aunt", "lost": "", "hobbyNoun": "sketching"},
 ];
+// 0.99.101 (BDAY101_ON; the user: "pull up the birthday to Wednesday"): Tamsin Haddad's birthday a day earlier (ship day 3, a
+// Wednesday), before anything reads the roster: her lines, the cake, the Mail and the party all follow the one number
+if (BDAY101_ON) { const t = ROSTER.find(p => p.id === 'haddad-tamsin'); if (t && t.birthday === 4) t.birthday = 3; }
 const ROSTER_GUESTS = [
   {"id": "saruth", "name": "Envoy Saruth", "story": true, "rank": "guest", "dept": "guest", "uniform": null, "role": "Veyli Envoy (guest)", "shift": "day", "rota": {"offDays": []}, "bed": "2-E", "work": null, "habits": ["quiet-corner", "garden-lover"], "traits": ["formal", "observant", "patient"], "looks": {"skin": 2, "hair": "long", "hairColor": "white", "height": 1.09, "build": "slim", "acc": ["headband"]}, "bio": "The Veyli Envoy, guest of the Concord. Courteous, ritual-minded, and hard to read.", "life": ["Keeps a knot of Veyli cord on the door handle: visitors by invitation only.", "Takes tea at a low table, kneeling, at the same hour every day."], "seed": 623695, "birthday": 287, "plate": {"rank": "Veyli Envoy", "name": "Saruth"}, "habitShifts": [{"add": "gardener", "why": "Envoy Saruth has asked for a corner of the garden, and tends Veyli seedlings there."}], "about": [{"tier": 0, "topic": "home", "text": "Takes tea at the same hour every day, and will sometimes invite you."}, {"tier": 1, "topic": "home", "text": "Ties a new knot in the cord on the cabin door for every month aboard."}, {"tier": 3, "topic": "work", "text": "Finds humans exhausting and very kind, often at once."}, {"tier": 4, "topic": "secret", "text": "Was sent to the Dugnad because no one at home expected the posting to work."}, {"tier": 2, "topic": "past", "text": "Studied the cord for twenty years before the posting."}, {"tier": 3, "topic": "work", "text": "Finds Chief Holt's suspicion almost restful: at least it is honest."}], "tpl": "steady", "openness": "guarded", "needs": "listen", "loves": ["tea"], "likes": ["plant", "made"], "joy": "the daily tea", "thread": "lonely", "keepsake": "a knot of Veyli cord", "home": "the Veyli homeworld", "family": "teacher of the cord, far away", "mentors": true, "hobby": "tying cord knots", "since": "five months", "kin": "", "lost": "", "hobbyNoun": "knotwork"},
 ];
@@ -76651,13 +76715,15 @@ function devmodeMove(n, aim, ok) {
 // lounge on Deck 3. Workdays the jump passes are excused (SHIP.flags['jump100.ex'], read by careerOff), as Dev mode's are; first-week
 // meetings it passes count as missed, with their notes in Mail. Returns why not, or null when done. To remove: this block, the Settings
 // row and verb in section 19, and careerOff's jump100Excused.
-const JUMP100_AT = 3 * 1440 + 13 * 60 + 52;
+// 0.99.101 (LIGHT101_ON): the gathering is now in the Chart room on Deck 2 at 19:30, so the jump goes to Thursday 19:22 and
+// puts you in the Science corridor at the Chart room's door (the address 19:30, the beacon 19:38); off, as above.
+const JUMP100_AT = 3 * 1440 + (LIGHT101_ON ? 19 * 60 + 22 : 13 * 60 + 52);   // 0.99.101: eight minutes before the gathering in the Chart room (19:30)
 function jump100Excused(d) { const x = JUMP100_ON && SHIP.flags && SHIP.flags['jump100.ex']; return Array.isArray(x) && x.includes(d); }
 function jump100Go() {
   if (typeof introOn === 'function' && introOn() && SHIP.time.day < 1) return 'Not during the arrival evening. Sleep your first night, then try again.';
   if (ride) return 'Not during a lift ride. Try again when the doors open.';
   const from = shipNow(), to = JUMP100_AT;
-  if (from > to + 20) return 'This game is already past the Last Light (Thursday, Day 4, 14:00). Start a new game to see it.';
+  if (from > to + 20) return 'This game is already past the Last Light (Thursday, Day 4, ' + (LIGHT101_ON ? '19:30' : '14:00') + '). Start a new game to see it.';
   if (sleeping) return 'Not while you are asleep.';
   devmodeSettle();
   if (to > from) {
@@ -76672,11 +76738,13 @@ function jump100Go() {
     nightT = nightAt(); if (typeof deckCrewFill === 'function') deckCrewFill();
   }
   let bow = null;
-  const c = devmodeMove(3, () => { bow = Object.keys(ROOM_BOX).find(k => ROOMS[k] && /^Bow lounge$/i.test(ROOMS[k].name)); if (!bow) return null; const b = ROOM_BOX[bow]; return cellPos(Math.floor((b.i0 + b.i1) / 2), Math.floor((b.j0 + b.j1) / 2)); }, r => r !== bow && !devmodeSpine(3, r));
+  const c = LIGHT101_ON ? devmodeMove(2, () => { bow = Object.keys(ROOM_BOX).find(k => ROOMS[k] && /^Chart room$/i.test(ROOMS[k].name)); if (!bow) return null; const b = ROOM_BOX[bow]; return cellPos(b.i0 + 2, b.j1 + 1); }, r => !!ROOMS[r] && /^Science corridor$/i.test(ROOMS[r].name || ''))   // 0.99.101: the Science corridor on Deck 2, at the Chart room's door
+    : devmodeMove(3, () => { bow = Object.keys(ROOM_BOX).find(k => ROOMS[k] && /^Bow lounge$/i.test(ROOMS[k].name)); if (!bow) return null; const b = ROOM_BOX[bow]; return cellPos(Math.floor((b.i0 + b.i1) / 2), Math.floor((b.j0 + b.j1) / 2)); }, r => r !== bow && !devmodeSpine(3, r));
   for (const k of NEED_KEYS) SHIP.player.needs[k] = Math.max(SHIP.player.needs[k], 70);   // a fair afternoon's needs, so the event is what you notice
   if (typeof deckCrewFill === 'function') deckCrewFill();
   updateClock(); saveGame();
-  toast('The Last Light', 'Thursday, Day 4, ' + hhmm(SHIP.time.min) + '. The Captain speaks at 14:00 and the crew gather at the bow glass.' + (c ? ' The Bow lounge is just ahead.' : ''));
+  toast('The Last Light', LIGHT101_ON ? 'Thursday, Day 4, ' + hhmm(SHIP.time.min) + '. The Captain speaks at 19:30, and Dr. Sato has a few people in the chart room to watch the beacon go by.' + (c ? ' The Chart room is the door beside you.' : '')
+    : 'Thursday, Day 4, ' + hhmm(SHIP.time.min) + '. The Captain speaks at 14:00 and the crew gather at the bow glass.' + (c ? ' The Bow lounge is just ahead.' : ''));
   return null;
 }
 function devmodeTake(label, n, aim, ok) {
