@@ -207,6 +207,13 @@ with sync_playwright() as pw:
     st = ev(pg, "[DEV.open, document.getElementById('tiLine').textContent]")
     check(not st[0] and 'ISSUED' in st[1], f'the arrival: Saves still says the device is not issued {st}')
     pg.context.close()
+    pg = page(); go(pg, ON, '?title'); js(pg, "localStorage.clear()"); pg.reload(); pg.wait_for_function('window.__sc !== undefined', timeout=90000); ready(pg); wake(pg)   # (0.99.100) no save: the title's Settings has no Home key, and Back is the title
+    pg.click('#tiSet'); pg.wait_for_timeout(300)
+    hk = js(pg, "[getComputedStyle(document.getElementById('devHome')).display, getComputedStyle(document.getElementById('devBack')).display]")
+    pg.click('#devBack'); pg.wait_for_timeout(300)
+    st = ev(pg, "[DEV.open, DEV.app, TITLE.on, TITLE.away]")
+    check(hk[0] == 'none' and hk[1] != 'none' and st[0] is False and st[2] and not st[3], f'no save: no Home key on the title\'s Settings, Back goes back to the title, never to the app grid {hk} {st}')
+    pg.context.close()
 
     # ---- a pretend controller ----
     pg = page(pad=True); with_save(pg, MON); go(pg, ON, '?title'); ready(pg)

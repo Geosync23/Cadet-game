@@ -12489,7 +12489,7 @@ const devSeason = d => { try { return typeof seasonOf === 'function' ? seasonOf(
 const devSeasonLine = d => { const s = devSeason(d); return s && s.name ? s.name + ', week ' + s.week + ' of 13' : null; };
 const devLocked = () => { try { return typeof deviceLocked === 'function' && !!deviceLocked(); } catch (e) { return false; } };
 function deviceShow(id) {
-  if (DEV.open && TITLESET100_ON && typeof TITLE !== 'undefined' && TITLE.on && devLocked() && id !== 'settings' && id !== 'padsettings') { deviceClose(); return; }   // (0.99.100) Home or Back from there: back to the title, not into a device that is not yours yet
+  if (DEV.open && TITLESET100_ON && typeof TITLE !== 'undefined' && TITLE.on && id !== 'settings' && id !== 'padsettings' && id !== 'saves') { deviceClose(); return; }   // (0.99.100, the user: "you can click home and open your full device... for the menu screen only") from the title's Settings or Saves, Back goes back to the title: never into the rest of the device
   const t100 = TITLESET100_ON && id === 'settings' && typeof TITLE !== 'undefined' && TITLE.on && TITLE.away;   // (0.99.100) Settings from the title screen always opens, device issued or not (its short list)
   if (!DEV.open && devLocked() && !t100) { try { if (typeof deviceLockedTap === 'function') deviceLockedTap(); } catch (e) { /* section 15's */ } return; }
   if (!DEV.open && !t100 && !SHIP.device.booted && devTry(() => SHIP.intro && SHIP.intro.on && !SHIP.intro.skipped)) { SHIP.device.booted = true; id = 'boot'; }
@@ -12522,7 +12522,9 @@ function deviceClose() { if (!DEV.open) return; DEV.open = false; DEVICE_SKIN.cl
 //   HUD's device button reads "One moment", not "No device yet".
 // TIPSET98_ON: the first morning's tracker card no longer states the heads-up's 15 minutes as a fact (it is a setting): tip.d1.trk98.1.
 const WASH98_ON = true, NEEDBTN98_ON = true, TITLESET98_ON = true, DEVHAND98_ON = true, TIPSET98_ON = true;
+const JUMP100_ON = true;                                 // TEMPORARY (0.99.100, the user): Settings' "Jump to the Last Light (beta)", section 25's jump100Go; to be removed after the user has played the event
 const TITLESET100_ON = true;                             // (0.99.100, the user: "it's blocking me out completely") the title's Settings opens even with a save whose device is not yet issued (the arrival evening), with the short list
+if (TITLESET100_ON) { const st = document.createElement('style'); st.textContent = 'body.tiDev #devHome{display:none}'; document.head.appendChild(st); }   // the device opened from the title has no Home key
 const NEED98_TIMES = 3, NEED98_STAND = 20;               // NEED98_STAND: ship minutes a button's arrow stands before the arrival week's own arrows may take over again
 const TIP_Q = [];
 function tipShow(id, text, btn) {
@@ -13575,7 +13577,8 @@ function devNewAct(verb) {
 }
 deviceOn('close', () => { devNewSure = false; });
 deviceApp({ id: 'settings', title: 'Settings', icon: 'gear', order: 99,
-  act(verb, arg) { if (devNewAct(verb)) return; if (GFX100_ON && gfxSettingsAct(verb, arg)) return; if (SND.settingsAct(verb, arg)) return; const st = SHIP.device.settings; if (verb === 'phosphor' && PHOSPHORS[arg]) { st.phosphor = arg; devPhosphorPage(); deviceFire('phosphor'); } else if (verb === 'fx') st.fx = !!arg; else if (verb === 'tips') st.tips = !!arg; else if (verb === 'quiet') st.quiet = !!arg;
+  act(verb, arg) { if (JUMP100_ON && verb === 'jump100') { let why = null; try { why = jump100Go(); } catch (e) { why = 'The jump failed: ' + String(e && e.message || e); } if (why) toast('Jump to the Last Light', why); return; }
+    if (devNewAct(verb)) return; if (GFX100_ON && gfxSettingsAct(verb, arg)) return; if (SND.settingsAct(verb, arg)) return; const st = SHIP.device.settings; if (verb === 'phosphor' && PHOSPHORS[arg]) { st.phosphor = arg; devPhosphorPage(); deviceFire('phosphor'); } else if (verb === 'fx') st.fx = !!arg; else if (verb === 'tips') st.tips = !!arg; else if (verb === 'quiet') st.quiet = !!arg;
     else if (verb === 'heads') SHIP.device.calendarRemind.on = !!arg; else if (verb === 'everyday') SHIP.device.calendarRemind.everyday = !!arg;
     else if (verb === 'ahead' && [15, 30, 60].includes(arg)) SHIP.device.calendarRemind.ahead = arg;
     else if (verb === 'teach' && TEACH_MODES[arg]) st.teach = arg;
@@ -13604,7 +13607,8 @@ deviceApp({ id: 'settings', title: 'Settings', icon: 'gear', order: 99,
       { kind: 'text', text: 'How early' }, { kind: 'buttons', items: [15, 30, 60].map(m => ({ label: m + ' min', action: { app: 'settings', do: 'ahead', arg: m }, on: R.ahead === m })) },
       { kind: 'text', text: 'Meals and your shift too' }, { kind: 'buttons', items: on(R.everyday, 'everyday') },
       ...(teachShown() ? [{ kind: 'text', text: 'Teaching arrows (pointers that show you something new)' },
-        { kind: 'buttons', items: Object.entries(TEACH_MODES).map(([k, label]) => ({ label, action: { app: 'settings', do: 'teach', arg: k }, on: teachMode() === k })) }] : [])].concat(typeof padSetBlocks === 'function' ? padSetBlocks() : []) };   // the Controller page's button, once a pad is seen (section 26, P4)
+        { kind: 'buttons', items: Object.entries(TEACH_MODES).map(([k, label]) => ({ label, action: { app: 'settings', do: 'teach', arg: k }, on: teachMode() === k })) }] : [])].concat(typeof padSetBlocks === 'function' ? padSetBlocks() : [])
+      .concat(JUMP100_ON && !(typeof TITLE !== 'undefined' && TITLE.on) ? [{ kind: 'text', text: 'For testing only (temporary): skip ahead to the ship-wide event on Thursday, Day 4. You arrive outside the Bow lounge at 13:52; the days in between are skipped.' }, { kind: 'buttons', items: [{ label: 'Jump to the Last Light (beta)', action: { app: 'settings', do: 'jump100' } }] }] : []) };   // the Controller page's button, once a pad is seen (section 26, P4)
   } });
 
 // Wallet: credits and your locker (0.28.10)
@@ -55313,7 +55317,7 @@ function careerSick(d, on = true) {                      // a sick day: excused 
   if (c.md > 0 && c.md === d) { c.md = 0; c.ms = Math.max(0, c.ms - 1); repAdd('works', CAREER.hitDept, null, 'sickNote'); if (SHIP.rep && SHIP.rep.ship) SHIP.rep.ship.work = Math.min(100, careerWork() + (c.mx || 0)); }   // reviewer 1d: the work it took, not more
 }
 function careerOff(d) {                                  // no shift that day: leave, sick, or let go (section 14's playerShiftOn asks)
-  const c = SHIP.career; return !!c && (c.b.includes(d) || c.s.includes(d) || (c.go != null && d >= c.go) || typeof devmodeExcused === 'function' && devmodeExcused(d) || typeof endOffDay === 'function' && endOffDay(d) || P5_NIGHT && p5nNoDay(d));   // p5nNoDay: the morning after your night shift (28a, S6-1; false with it off)   // endOffDay: your last day, leaving on the Tern (section 29b, the ending; false with it off)   // devmodeExcused: a workday Dev mode skipped (section 25; false with Dev mode off)
+  const c = SHIP.career; return !!c && (c.b.includes(d) || c.s.includes(d) || (c.go != null && d >= c.go) || typeof devmodeExcused === 'function' && devmodeExcused(d) || typeof jump100Excused === 'function' && jump100Excused(d) || typeof endOffDay === 'function' && endOffDay(d) || P5_NIGHT && p5nNoDay(d));   // p5nNoDay: the morning after your night shift (28a, S6-1; false with it off)   // endOffDay: your last day, leaving on the Tern (section 29b, the ending; false with it off)   // devmodeExcused: a workday Dev mode skipped (section 25; false with Dev mode off)
 }
 const careerDeadline = d => (d - 1) * 1440 + CAREER.bookBy;
 function careerCanBook(d, now = shipNow()) {             // 'book', 'cancel' or null
@@ -76534,6 +76538,41 @@ function devmodeMove(n, aim, ok) {
   if (!c) return null;
   player.obj.position.copy(cellPos(...c)); target.copy(player.obj.position).setY(.7); lastRoom = null;
   return c;
+}
+// TEMPORARY (0.99.100, JUMP100_ON; the user 2026-12-12: "a button to be able to jump straight to that [ship-wide event] in the settings... This
+// will be temporary. This button will be removed immediately after"): the device's Settings has "Jump to the Last Light (beta)". It
+// moves the clock to Thursday Day 4, 13:52 (the Captain's address is at 14:00, the gathering at the bow glass 14:00-14:30, the beacon
+// passes at 14:08), in Dev mode's half-hour steps so everyone lives the days in between, and puts you in the corridor outside the Bow
+// lounge on Deck 3. Workdays the jump passes are excused (SHIP.flags['jump100.ex'], read by careerOff), as Dev mode's are; first-week
+// meetings it passes count as missed, with their notes in Mail. Returns why not, or null when done. To remove: this block, the Settings
+// row and verb in section 19, and careerOff's jump100Excused.
+const JUMP100_AT = 3 * 1440 + 13 * 60 + 52;
+function jump100Excused(d) { const x = JUMP100_ON && SHIP.flags && SHIP.flags['jump100.ex']; return Array.isArray(x) && x.includes(d); }
+function jump100Go() {
+  if (typeof introOn === 'function' && introOn() && SHIP.time.day < 1) return 'Not during the arrival evening. Sleep your first night, then try again.';
+  if (ride) return 'Not during a lift ride. Try again when the doors open.';
+  const from = shipNow(), to = JUMP100_AT;
+  if (from > to + 20) return 'This game is already past the Last Light (Thursday, Day 4, 14:00). Start a new game to see it.';
+  if (sleeping) return 'Not while you are asleep.';
+  devmodeSettle();
+  if (to > from) {
+    const ex = Array.isArray(SHIP.flags['jump100.ex']) ? SHIP.flags['jump100.ex'].slice() : [];
+    if (typeof CAREER !== 'undefined' && typeof careerRota === 'function') for (let d = Math.floor(from / 1440) + 1; d <= Math.floor(to / 1440) + 1; d++) {
+      const b = (d - 1) * 1440 + CAREER.missBy;
+      if (d <= CAREER.grace || to < b || from >= b || !careerRota(d) || careerOff(d) || careerClockedIn(d)) continue;
+      ex.push(d);
+    }
+    SHIP.flags['jump100.ex'] = [...new Set(ex)];
+    for (let t = from; t < to;) { t = Math.min(to, t + DM_STEP); skipTo(t); }
+    nightT = nightAt(); if (typeof deckCrewFill === 'function') deckCrewFill();
+  }
+  let bow = null;
+  const c = devmodeMove(3, () => { bow = Object.keys(ROOM_BOX).find(k => ROOMS[k] && /^Bow lounge$/i.test(ROOMS[k].name)); if (!bow) return null; const b = ROOM_BOX[bow]; return cellPos(Math.floor((b.i0 + b.i1) / 2), Math.floor((b.j0 + b.j1) / 2)); }, r => r !== bow && !devmodeSpine(3, r));
+  for (const k of NEED_KEYS) SHIP.player.needs[k] = Math.max(SHIP.player.needs[k], 70);   // a fair afternoon's needs, so the event is what you notice
+  if (typeof deckCrewFill === 'function') deckCrewFill();
+  updateClock(); saveGame();
+  toast('The Last Light', 'Thursday, Day 4, ' + hhmm(SHIP.time.min) + '. The Captain speaks at 14:00 and the crew gather at the bow glass.' + (c ? ' The Bow lounge is just ahead.' : ''));
+  return null;
 }
 function devmodeTake(label, n, aim, ok) {
   devmodeDo('Take me to: ' + label, () => {
