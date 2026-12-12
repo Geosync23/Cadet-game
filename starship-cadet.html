@@ -16706,6 +16706,7 @@ function flcShow(d, now) {
 function flcJoin(e, d, now) {                            // section 18's eventJoin: you're in
   if (!FLC_ON) return false;
   if (MUG_ON && !SHIP.player.drink && !SHIP.player.carry.length && !SHIP.player.tray) SHIP.player.drink = 'cocoa';   // a free cocoa (the mug, #30)
+  else if (MUG_ON && TRAD97_LEAD_ON && SHIP.player.drink !== 'cocoa') flagSet('firstlight.mug97', d);   // (0.99.97) hands full: the mug is owed, given once they are free (flcTick)
   flcShow(d, now); return true;
 }
 function flcBusy(now) {                                 // it's on, or its meeting is; or (PR2) you've been asked and haven't said no, until it's over
@@ -16728,6 +16729,10 @@ function flcTick() {                                     // each frame (section 
     }
   }
   const on = typeof tradOn === 'function' && !!tradOn(FLC.id, now);
+  if (TRAD97_LEAD_ON && MUG_ON && on && flag('firstlight.mug97') === d) {   // (0.99.97) the mug you could not take when you joined, now your hands are free (not mid-activity: mugTick would drink it unseen)
+    const P = SHIP.player, busy = P.drink || P.cart || P.carry.length > 0 || P.tray || (typeof hamperHeld === 'function' && hamperHeld()) || typeof ACT !== 'undefined' && ACT && ACT.phase !== 'walk';
+    if (!busy) { P.drink = 'cocoa'; flagSet('firstlight.mug97', null); toast('First Light Cocoa', 'A mug of cocoa is put in your hands. It is still warm.'); }
+  }
   if (on && SHIP.events && SHIP.events.joined.includes(FLC.id + '@' + d) && flag(FLC.shown) !== d && deckDef.num === 3 && roomAt(...player.here()) === FLC.room) flcShow(d, now);   // joined while another card was open
   const want = flcBusy(now) && deckDef.num === 3 && roomAt(...player.here()) === FLC.room ? FLC.dim : 0, was = FLC_DIM;   // down till the meeting's over too
   FLC_DIM = Math.abs(want - FLC_DIM) < .01 ? want : FLC_DIM + (want - FLC_DIM) * .05;
@@ -47873,6 +47878,30 @@ function tradJoin(e, a) {
   actStart(kind, pl.id, { ...o, pose: tradPose(s, pl, spot), company });
   return true;
 }
+// (0.99.97, the user; TRAD97_LEAD_ON) section 10's tapCrew asks after tradJoinTap said no: this is the leader of a tradition you can
+// join on this deck, from TRAD97_EARLY minutes before it until it ends. Then no chat and no card: before the start, when it starts;
+// on and not joined, you join (the leader found by plan even if this minute's TJ_NOW missed them); joined, nothing. Appointments keep
+// their own taps (apptTapKeep, apptRejoin).
+const TRAD97_EARLY = 15;
+function trad97LeadTap(a) {
+  if (!a || !a.p || typeof deckDef === 'undefined') return false;
+  const now = shipNow(), d = Math.floor(now / 1440) + 1, m = now - (d - 1) * 1440;
+  for (const e of eventsOn(d)) {
+    if (m < e.from - TRAD97_EARLY || m >= e.to || !tradJoinable(e) || e.ev.appt) continue;
+    if (EV_COMET_ON && e.id === 'cometCaptain' && playerRank() === 'junior') continue;
+    if (!e.rooms) e.rooms = eventRooms(e.ev);
+    if (![...e.rooms].some(r => +r.split('|')[0] === deckDef.num)) continue;
+    const key = e.id + '@' + d, tl = TJ_ALL.find(c => c.key === key) || (TJ_NOW && TJ_NOW.key === key ? TJ_NOW : null);
+    if ((tl ? tl.lead : tradLeader(e)) !== a.p.id) continue;
+    if (m < e.from) {
+      toast(e.name, 'Starts at ' + hhmm(e.from) + '. ' + (TRAD_JOIN[e.id].act === 'beam' ? 'The Works crew gather at the beam then.' : 'Tap ' + tjFirst(a.p.id) + ' then to join in.'));
+      return true;
+    }
+    if (!SHIP.events.joined.includes(key)) tradJoin(e, a);
+    return true;
+  }
+  return false;
+}
 // the marker over the leader's head (once a frame): a small badge, DOM only
 let TJ_MARK = null; const tjV = new THREE.Vector3();
 function tradJoinFrame() {
@@ -57823,6 +57852,11 @@ function soc96Locked() {
   return true;
 }
 const TRK95_ON = true;
+// (0.99.97, the user) TRAD97_LEAD_ON: a tradition's leader never opens the chat. From 15 ship minutes before a tradition you can join
+// starts until it ends, a tap on its leader (on its deck) only ever starts it: before the start a short note of when it begins, while it
+// is on you join in, once you have joined nothing. Also First Light Cocoa: if your hands were full when you joined, the free mug is
+// yours as soon as they are free while it is still on (saved: the flag firstlight.mug97 holds the day it is owed). Off: as before.
+const TRAD97_LEAD_ON = true;
 const ARR94_SIT_NEAR = 9;                                  // m from your table's tile: anywhere in that end of the mess hall
 const INTRO_STEPS = [
   { id: 'manifest', day: 0, at: 17 * 60 + 15, who: null, mode: 'free', where: 'the shuttle manifest',
@@ -75145,6 +75179,7 @@ function tapCrew(cx, cy, who) {                          // who (FR2, F4/F5): th
   sndFx('hello');                                        // a friendly bloop (section 27, 0.93.0)
   if (typeof introTap === 'function' && introTap(a.p)) return true;   // section 21: the arrival evening's tap-to-ask (0.26.31)
   if (typeof tradJoinTap === 'function' && tradJoinTap(a)) return true;   // section 18: tap someone at a tradition to join in (0.70.0)
+  if (TRAD97_LEAD_ON && typeof trad97LeadTap === 'function' && trad97LeadTap(a)) return true;   // (0.99.97) its leader: never the chat card
   const far = typeof TALK_NEAR !== 'undefined' && Math.hypot(a.x - player.obj.position.x, a.z - player.obj.position.z) > TALK_NEAR;   // (section 20) too far to talk: their card offers Walk over
   if (!far) { a.talking = 6; player.stop(); player.face = Math.atan2(a.x - player.obj.position.x, a.z - player.obj.position.z); }
   const ap = typeof apptTapKeep === 'function' ? apptTapKeep(a.p, a.x, a.z) : null;   // section 14: due to meet them now (Rina's health check): kept
