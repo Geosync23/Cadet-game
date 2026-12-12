@@ -3844,7 +3844,7 @@ def part_nights(pw, src, tag):
         sv = r.ev(f"({WHERE_IS})('servery')")
         if not sv or not walk_to(r, sv[0], sv[1]): fails.append(f'the plate: could not walk to the servery by the stick ({sv})')
         else:
-            h = ring_and_A(r, ['servery', 'eat', 'breakfast', 'food', 'tray']); r.step(10)
+            h = ring_and_A(r, ['servery', 'eat', 'breakfast', 'food']); r.step(10)
             tray = r.ev("SHIP.player.tray || null"); print(f'  the kept plate by pad: ring "{h}", tray {tray}')
             if tray != 'the plate kept for you': fails.append(f'the plate: not given by the ring and A at 06:16 ({h}, {tray})')
     # Calder's night.off, Day 25 06:01 in the engine room (night 3 worked)
