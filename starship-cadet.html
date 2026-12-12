@@ -47896,9 +47896,14 @@ function trad97LeadTap(a) {
     if (!e.rooms) e.rooms = eventRooms(e.ev);
     if (![...e.rooms].some(r => +r.split('|')[0] === deckDef.num)) continue;
     const key = e.id + '@' + d, tl = TJ_ALL.find(c => c.key === key) || (TJ_NOW && TJ_NOW.key === key ? TJ_NOW : null);
-    if ((tl ? tl.lead : tradLeader(e)) !== a.p.id) continue;
+    let lead = tl ? tl.lead : tradLeader(e);
+    if (!tl) {                                           // not on yet (or this minute's look missed it): the host on duty by its places leads, as tradJoinMinute has it
+      const host = e.ev.host || TRAD_JOIN[e.id].host, ha = host && host !== lead && tjAgent(host);
+      if (ha && [...tradSpotIds(e)].some(id => { const sp = PLACE_OF.has(id) && placeSpot(id); return sp && Math.hypot(sp.x - ha.x, sp.z - ha.z) < 6; })) { if (a.p.id !== lead && a.p.id !== host) continue; lead = host; }
+      else if (lead !== a.p.id) continue;
+    } else if (lead !== a.p.id) continue;
     if (m < e.from) {
-      toast(e.name, 'Starts at ' + hhmm(e.from) + '. ' + (TRAD_JOIN[e.id].act === 'beam' ? 'The Works crew gather at the beam then.' : 'Tap ' + tjFirst(a.p.id) + ' then to join in.'));
+      toast(e.name, 'Starts at ' + hhmm(e.from) + '. ' + (TRAD_JOIN[e.id].act === 'beam' ? 'The Works crew gather at the beam then.' : 'Tap ' + tjFirst(lead) + ' then to join in.'));
       return true;
     }
     if (!SHIP.events.joined.includes(key)) tradJoin(e, a);

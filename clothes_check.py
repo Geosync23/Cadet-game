@@ -42,20 +42,29 @@ with sync_playwright() as pw:
     E("SHIP.time.min = 6*60+5; FX_MIN = -1")
 
     E("CLOTHES_ON = true; simNote('newGame', { arrival: true })")
-    check(E("SHIP.clothes.clean === 1 && SHIP.clothes.kit === false && SHIP.clothes.changed === 0"), 'by shuttle: one spare outfit, no full kit')
+    two = E("typeof CLOTHES97_ON !== 'undefined' && CLOTHES97_ON")   # 0.99.97 (the user: "we ran out of clothes on day 1"): two spare outfits, the first laundry due on Day 2
+    check(E("SHIP.clothes.clean === CLOTHES_SPARE && SHIP.clothes.kit === false && SHIP.clothes.changed === 0") and E("CLOTHES_SPARE") == (2 if two else 1), 'by shuttle: the spare outfit(s), no full kit')
     heard = E("(() => { window.__acts = []; onSim('act', n => window.__acts.push(n.act)); return true; })()")
     E("SHIP.player.needs.hygiene = 50"); fresh = E("typeof CLOTHES_FRESH !== 'undefined' ? CLOTHES_FRESH : 0")
     tap_wardrobe()
     check(until("!!ACT && ACT.kind === 'clothes'"), 'Day 1: a tap on the wardrobe starts changing')
     h1 = E("SHIP.player.needs.hygiene")   # playtest patch 1, #8: clean clothes give hygiene at once
     check(fresh > 0 and 50 + fresh - 1 <= h1 <= 50 + fresh, f'changing ticks hygiene up: 50 -> {h1:.1f} (CLOTHES_FRESH {fresh})')
+    if two:
+        check(E("SHIP.clothes.clean === 1 && SHIP.clothes.changed === SHIP.time.day"), 'Day 1: changed into the first spare, one left')
+        check('One spare outfit left' in toast() and 'laundry' not in toast(), f'the toast: one spare left, no laundry yet: {toast()}')
+        g.step(200); tap_wardrobe(); g.step(60)
+        check(E("!SHIP.clothes.hamper && !ACT") and 'clean clothes today' in toast(), f'Day 1: a second tap gives no hamper: {toast()}')
+        d0 = E("SHIP.time.day"); E("SHIP.time.day++; updateClock()"); tap_wardrobe()
+        check(until("!!ACT && ACT.kind === 'clothes'"), 'Day 2: a tap on the wardrobe starts changing')
     check(E("SHIP.clothes.clean === 0 && SHIP.clothes.changed === SHIP.time.day"), 'changed into the spare: none left')
-    check('spare outfit' in toast() and 'laundry before tomorrow' in toast(), 'the toast: your one spare, laundry before tomorrow')
+    check('spare outfit' in toast() and 'laundry before tomorrow' in toast(), 'the toast: your last spare, laundry before tomorrow')
     check(E("window.__acts.includes('clothes')"), "the 'clothes' note for Settling-in")
     g.step(200); check(E("!ACT"), 'changing ends by itself')
     tap_wardrobe(); until('!!SHIP.clothes.hamper', 30)
     check(E("!!SHIP.clothes.hamper && SHIP.clothes.changed === SHIP.time.day"), 'none left: a second tap gives the hamper early (laundry before tomorrow)')
     E("SHIP.clothes.hamper = null; clothesGoal(null)")
+    if two: E(f"SHIP.time.day = {d0}; SHIP.clothes.changed = {d0}; updateClock()")   # back to the day the rest of the check expects
 
     # yesterday's clothes
     E("SHIP.time.day = 2; SHIP.time.min = 9*60+50; FX_MIN = -1; updateClock()")
