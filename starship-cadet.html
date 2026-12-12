@@ -389,7 +389,7 @@ body.tiDev .device,body.tiDev .devdlg,body.tiDev .devtip{z-index:71}
 // [one-byte script] (tools/one_byte.py; FR1's review, A10): no character outside Latin-1 below. In a string write \uXXXX; in a comment, plain words. names_check fails on one.
 (() => {
 /* =====================================================================
-   STARSHIP CADET: CSV Wren                           build 0.99.95-review
+   STARSHIP CADET: CSV Wren                           build 0.99.96-review
    Cozy starship life sim. Single file, three.js r128, no image assets.
 
    FILE MAP
@@ -3734,8 +3734,8 @@ function buildDeck(def) {
   def.dress(def);
   buildCurves(def);
   if (ROOM_BOX['@']) {                                   // every deck's lift car: panel and handrail on the far wall, a light strip opposite
-    placeWall('@', 'carPanel', 'n', 1.5, { hitW: .5, it: { t: 'Lift panel', x: '', lift: true } });
-    placeWall('@', 'carPanel', 's', .5, { hitW: .5, it: { t: 'Lift panel', x: '', lift: true } });   // 0.38.26: a second panel opposite, in front of the west column (panelTiles)
+    placeWall('@', 'carPanel', 'n', 1.5, { hitW: typeof LIFT96_HIT_ON !== 'undefined' && LIFT96_HIT_ON ? .8 : .5, it: { t: 'Lift panel', x: '', lift: true } });
+    placeWall('@', 'carPanel', 's', .5, { hitW: typeof LIFT96_HIT_ON !== 'undefined' && LIFT96_HIT_ON ? .8 : .5, it: { t: 'Lift panel', x: '', lift: true } });   // 0.38.26: a second panel opposite, in front of the west column (panelTiles)
     placeWall('@', 'handrail', 'n', .55);
     placeWall('@', 'workLight', 's', 1.0);
   }
@@ -9715,7 +9715,7 @@ function applyLight(k) {
 // use it); ?debug shows the Night/Day button (skip to 21:40, sleep to 07:40).
 // Nothing here calls R().
 // =====================================================================
-const GAME_BUILD = '0.99.95-review';                            // keep in step with the header's build line
+const GAME_BUILD = '0.99.96-review';                            // keep in step with the header's build line
 // ---- the ship notes bus and the flag store (Pillar 4): how every section tells the others what happened ----
 // simNote(kind, data) -> the note { kind, t (ship minute), ...data }: handed to every onSim(kind, fn) listener (and
 //   onSim('*', fn) ones), each in try/catch, so one bad listener never stops the rest. Each note is also kept for two
@@ -57803,6 +57803,20 @@ const ARR94_MEAL_ON = true;
 //   Sunrise stretch tomorrow as the example), the tracker button glowing till you open it. The first morning (ARR94_TRK_ON's moment):
 //   five cards in depth instead of the one (open it; tap a line for an arrow; heads-ups and where to change them; what traditions are;
 //   only work is expected, and your first shift), one at a time, begun by 08:20 so the last is read before the shift's heads-up. Off: 0.99.94's single morning tip.
+// (0.99.96, the user) SOC96_ON: no ordinary social taps on the arrival evening until you are sent for your own meal. A tap on anyone
+// (Zeke included, a conversation panel up or not) opens no card, no chat and no toast, so the cabin scenes, the device hand-over and
+// the dinner cannot be cut into; a tap on Zeke from across the room still walks you over to him. It lifts when the Chief's welcome
+// ends (you are told to eat), or you have a tray or are in the line, or the evening went another way (the Chief missed, his
+// goodnight done, the intro over, a later day).
+// LIFT96_HIT_ON: the lift car's control panels take a tap a little wider than before (.8 m across, was .5) (the tap box only: nothing drawn changes).
+const SOC96_ON = true, LIFT96_HIT_ON = true;
+function soc96Locked() {
+  if (!SOC96_ON || typeof introOn !== 'function' || !introOn()) return false;
+  const I = SHIP.intro; if (!I || !I.step || SHIP.time.day !== 0) return false;
+  if (I.done['chief:end'] !== undefined || I.done.free !== undefined || I.missed.includes('chief')) return false;
+  const P = SHIP.player; if (P && P.tray || typeof ACT !== 'undefined' && ACT && (ACT.kind === 'queue' || ACT.kind === 'eat')) return false;
+  return true;
+}
 const TRK95_ON = true;
 const ARR94_SIT_NEAR = 9;                                  // m from your table's tile: anywhere in that end of the mess hall
 const INTRO_STEPS = [
@@ -75119,6 +75133,10 @@ function crewAtScreen(cx, cy) {
 }
 function tapCrew(cx, cy, who) {                          // who (FR2, F4/F5): this one of DECK_CREW, whoever is nearest the tap
   const a = who || crewAtScreen(cx, cy); if (!a) return false;
+  if (typeof soc96Locked === 'function' && soc96Locked()) {   // (0.99.96) the arrival evening, before your own meal: nobody's card; across the room, Zeke's tap still walks you over
+    if (a.p && a.p.id === SHIP.intro.escort && !(typeof DIALOGUE !== 'undefined' && DIALOGUE) && typeof FRP_LEAD_ON !== 'undefined' && FRP_LEAD_ON && frpLeadWalk(a.p)) return true;
+    return true;
+  }
   sndFx('hello');                                        // a friendly bloop (section 27, 0.93.0)
   if (typeof introTap === 'function' && introTap(a.p)) return true;   // section 21: the arrival evening's tap-to-ask (0.26.31)
   if (typeof tradJoinTap === 'function' && tradJoinTap(a)) return true;   // section 18: tap someone at a tradition to join in (0.70.0)
