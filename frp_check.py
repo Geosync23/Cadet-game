@@ -161,7 +161,8 @@ def part_lead(ctx, src):                                # F5: the arrival: a tap
             z = pg.ev(P)
             if z[2] <= 3 and 20 < z[0] < 370 and 215 < z[1] < 700:
                 q0 = z[3:5]; pg.page.mouse.click(z[0], z[1]); pg.step(10, 40); z2 = pg.ev(P)
-                ok(pg.ev("window.__t.includes('Zeke Torres')"), 'on: beside him, a tap is his usual card')
+                if pg.ev("typeof soc96Locked === 'function' && soc96Locked()"): ok(not pg.ev("window.__t.includes('Zeke Torres')") and not pg.ev("!!CHAT"), 'on: beside him on the arrival evening, a tap opens nothing (0.99.96, SOC96_ON)')
+                else: ok(pg.ev("window.__t.includes('Zeke Torres')"), 'on: beside him, a tap is his usual card')
             # his arrow itself: from far away again
             pg.ev("(() => { const gl = nearestOpen(5, 7, player); player.obj.position.copy(cellPos(5, 7)); player.stop(); })()"); pg.ev('window.__draw = true'); pg.step(6, 30); pg.ev('window.__draw = false')
             r = pg.ev("(() => { const el = document.getElementById('ixGoal'), k = [...el.children].find(c => getComputedStyle(c).display !== 'none' && c.getBoundingClientRect().width > 1), b = k.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, k.className]; })()")
