@@ -13988,7 +13988,7 @@ function tipClear() {
   requestAnimationFrame(tipClear);
   const c = document.getElementById('devTip'), g = document.getElementById('ixGoal');
   let top = '', through = '';
-  if (c && !c.hidden && g && !g.hidden) {
+  if (c && !c.hidden && g && !g.hidden && !(DOORNAV101_ON && g.classList.contains('via101'))) {   // (0.99.101) not for the arrow over a doorway on the way: nothing to tap under it, and the card keeps its place
     const m = g.style.transform.match(/translate\(([-\d.]+)px, ?([-\d.]+)px\)/), r = c.getBoundingClientRect(), h = r.height;
     if (m && r.width) {
       const low = document.body.classList.contains('tiplow'), x = +m[1], y = +m[2], T = low ? r.top : 128;
@@ -17533,7 +17533,7 @@ function putFrame() {
   for (const e of [g.children[0], g.children[1], g.children[2]]) e.addEventListener('pointerdown', ev => { if (!g.classList.contains('tap') && !g.classList.contains('lead') && !g.classList.contains('walk97')) return; ev.stopPropagation();   // children[0] and 'lead': FR2 (F5), the arrow of whoever is leading you (never set with FRP_LEAD_ON off)
     pinDown = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: performance.now() }; });
   addEventListener('pointerup', ev => { const d = pinDown; if (!d || ev.pointerId !== d.id) return; pinDown = null;
-    if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < HOLD_PX && performance.now() - d.t <= HOLD_MS) { tapUpAt = ev.timeStamp; ixGoalTap(); } }, true);   // tapUpAt: the browser's own click after it is swallowed, as after a deck tap
+    if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < HOLD_PX && performance.now() - d.t <= (LIFTTAP101_ON && lift101Next() ? LIFT101_HOLD_MS : HOLD_MS)) { tapUpAt = ev.timeStamp; ixGoalTap(); } }, true);   // tapUpAt: the browser's own click after it is swallowed, as after a deck tap
   addEventListener('pointercancel', ev => { if (pinDown && ev.pointerId === pinDown.id) pinDown = null; }, true);
   document.body.appendChild(g);
   const b = document.createElement('div'); b.className = 'lift ixboard ixpanel';   // not .device: that's the device's own sheet (section 19)
@@ -17784,6 +17784,7 @@ function ixPinTap(point) {
 const ixGoalItem = g => ITEMS.find(i => g.item instanceof RegExp ? g.item.test(i.t) : i.t === g.item) || null;
 // fresh-eyes 38 (2026-10-22): the pin over an item takes a tap, which does what tapping the item does (the job board: walk up and open it)
 function ixGoalTap() {
+  if (LIFTTAP101_ON && lift101Lead()) return true;       // (0.99.101) the lead arrow says "Tap the lift": the lift, not a walk to stand beside its panel
   if (FRP_LEAD_ON && frpLeadArrowTap()) return true;     // FR2 (F5): the arrow of whoever is leading you: toward them
   if (ARROW97_WALK_ON && arrow97Walk()) return true;     // (0.99.97) the arrow at the screen's edge, any goal: walk there
   const g = goalNow(), it = g && g.item && typeof deckDef !== 'undefined' && deckDef && deckDef.num === g.deck ? ixGoalItem(g) : null; if (!it) return false;
@@ -17867,6 +17868,12 @@ function ixLiftPanel() {
   for (const q of IX_LIFT.its) { const d = Math.hypot(q.x - p.x, q.z - p.z) + (typeof isShown === 'function' && !isShown(q.hit) ? 100 : 0); if (d < bd) { bd = d; best = q; } }   // a hidden one only if none shows
   return best;
 }
+// (0.99.101) LIFTTAP101_ON: the lift panel under the "Tap the lift" arrow takes the tap when its wall is cut away, on the whole of
+// the arrow's label, on the lead arrow of the tour, and under a slow finger (lift101At, in this seat's slot). DOORNAV101_ON: the goal
+// arrow points at the next doorway on your walk to the goal, then at the goal (dn101Aim, in this seat's slot). Off: as 0.99.100.
+const LIFTTAP101_ON = true;
+const DOORNAV101_ON = true;
+const LIFT101_PIN = { x: 0, y: 0, t: -1e9, on: false, panel: false };   // the "Tap the lift" arrow on screen this frame: over a panel, over a doorway on the way, or at the screen's edge
 const IX_LPIN = { x: 0, y: 0, t: -1e9, hit: null };
 // (0.99.100, LIFTPIN100_ON; the user: "the hitbox on the elevator panel... it seems to only work where the text is") while the arrow
 // says "Tap the lift" (the goal is on another deck), a tap whose line passes through a lift panel's tap box, or that lands on the
@@ -17906,8 +17913,9 @@ function ixFrame() {
   adoorWay(g); adoorHint();                              // the doors on the arrow's way open by themselves; stopped at a shut one, how it opens (15b, FX29)
   if (!g) { if (!el.hidden) el.hidden = true; return; }
   if (typeof actProgress === 'function' && actProgress(ACT)) { if (!el.hidden) el.hidden = true; return; }   // section 15's progress bar is up over you: it says it all
-  const here = deckDef.num === g.deck, w = here ? ixGoalWorld(g) : ixLiftPanel() || { x: LIFT_AT[0], z: LIFT_AT[1] };
-  if (!w) { el.hidden = true; return; }
+  const here = deckDef.num === g.deck, w0 = here ? ixGoalWorld(g) : ixLiftPanel() || { x: LIFT_AT[0], z: LIFT_AT[1] };
+  if (!w0) { el.hidden = true; return; }
+  const w = DOORNAV101_ON ? dn101Aim(g, w0, here) : w0;   // (0.99.101) the next doorway on your way there, then the goal itself; the label keeps the goal's own words
   const gw = g.label ? g.label.replace(new RegExp(',? (on )?Deck ' + g.deck + '$'), '') : '';   // "Food, Deck 3": the deck said once
   const label = here ? g.label : 'Tap the lift: ' + (g.deck === 7 ? 'the rec deck' : 'Deck ' + g.deck) + (gw ? ' · ' + gw : '');   // the panel you tap to choose a deck (FX3, the user's: "an arrow pointing to the control panel")
   ixV.set(w.x, w.y != null ? w.y : 1.2, w.z).project(camera);   // a goal with a height (the beam's name spot, the patch #19)
@@ -17917,10 +17925,12 @@ function ixFrame() {
   const on = sx >= L0 && sx <= R0 && sy >= T0 && sy <= B0, arr = el.children[0], pin = el.children[1], lab = el.children[2];
   const x = on ? sx : W2 + dx * k, y = on ? sy : H2 + dy * k;
   el.hidden = false; el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
-  if (on && here) { IX_PIN.x = x; IX_PIN.y = y; IX_PIN.t = performance.now(); }   // where the pin is drawn, for section 11's tap (FX3)
+  if (on && here && w === w0) { IX_PIN.x = x; IX_PIN.y = y; IX_PIN.t = performance.now(); }   // where the pin is drawn, for section 11's tap (FX3); not while it stands over a doorway on the way (0.99.101)
   if (on && !here && w.hit) { IX_LPIN.x = x; IX_LPIN.y = y; IX_LPIN.t = performance.now(); IX_LPIN.hit = w.hit; }   // (0.99.100, LIFTPIN100_ON) the "Tap the lift" pin over a lift panel
+  if (LIFTTAP101_ON && !here) { LIFT101_PIN.x = x; LIFT101_PIN.y = y; LIFT101_PIN.t = performance.now(); LIFT101_PIN.on = on; LIFT101_PIN.panel = on && !!w.hit; }   // (0.99.101) wherever that arrow is drawn, for lift101At
   arr.style.display = on ? 'none' : ''; pin.style.display = on ? '' : 'none';
-  if (FRP_LEAD_ON) { const ld = frpLeadGoalIs(g) && (!here || Math.hypot(w.x - player.obj.position.x, w.z - player.obj.position.z) > FRP_LEAD_NEAR); if (el.classList.contains('lead') !== ld) el.classList.toggle('lead', ld); }   // FR2 (F5): beside them the pin lets the tap through to them
+  if (DOORNAV101_ON && el.classList.contains('via101') !== (w !== w0)) el.classList.toggle('via101', w !== w0);   // (0.99.101) over a doorway on the way (tipClear reads it)
+  if (FRP_LEAD_ON) { const ld = frpLeadGoalIs(g) && (!here || Math.hypot(w0.x - player.obj.position.x, w0.z - player.obj.position.z) > FRP_LEAD_NEAR); if (el.classList.contains('lead') !== ld) el.classList.toggle('lead', ld); }   // FR2 (F5): beside them the pin lets the tap through to them
   const tp = on && here && !!w.it; if (el.classList.contains('tap') !== tp) el.classList.toggle('tap', tp);   // the pin over an item takes a tap (fresh-eyes 38)
   if (ARROW97_WALK_ON && el.classList.contains('walk97') === on) el.classList.toggle('walk97', !on);   // (0.99.97) at the screen's edge the arrow takes a tap: walk there (arrow97Walk)
   if (!on) arr.style.transform = 'rotate(' + Math.atan2(dy, dx).toFixed(3) + 'rad)';
@@ -18574,6 +18584,126 @@ function tp997Loo() {
   return { sub: (careerText('tp997.loo.sub') || '{room}, {deck}').replace('{room}', room).replace('{deck}', deck), goal: { deck: g.deck, place: g.place, room: g.room, label: t } };
 }
 if (TP997.n7) TRK_PLACES.push({ key: 'place:loo', get title() { return careerText('tp997.loo.title') || 'Nearest bathroom'; }, get sub() { return tp997Loo().sub; }, goal: () => tp997Loo().goal });
+// ---- 0.99.101 (u101-nav): the lift's tap under its arrow (LIFTTAP101_ON) ----
+// The user, on a phone, three times: the lift panel is hard to tap "through the navigation arrow". Real touches at 390 x 844 found:
+// (1) from half the camera's sides the car's wall is cut away and its panel with it: the arrow still points there, but lift100Tap
+// and the deck's pick only knew panels that are drawn, so a tap at the arrow's point, pin or label walked you to the floor behind
+// or read out what stood there; (2) the label is 260 px wide and slides sideways near the screen's edge, and only 110 px either side
+// of the pin counted; (3) on the tour the lead arrow's pin and label are page elements that take the touch themselves (FRP_LEAD_ON),
+// and their tap only walked you beside the panel; (4) a press longer than HOLD_MS is a steer, never a tap. Now, while the lift is the
+// goal's next step (the goal is on another deck): a tap through a panel's box (drawn or not), on the pin, anywhere on the label (also
+// when the arrow is at the screen's edge or over a doorway on the way), or
+// within 34 px of the panel's middle on screen calls the lift; with no such goal, within 22 px of a drawn panel's middle. The box on
+// screen is only a helping hand: someone under the finger, a thing with a use of its own, a door, or the floor outside the car when
+// you stand in it keeps its tap. Nothing drawn changes.
+const LIFT101_HOLD_MS = 800, LIFT101_NEXT_PX = 34, LIFT101_PX = 22, _l1 = new THREE.Vector3();
+function lift101Next() { const g = typeof goalNow === 'function' ? goalNow() : null; return !!g && typeof deckDef !== 'undefined' && !!deckDef && g.deck !== deckDef.num; }
+function lift101Go() {
+  if (typeof jobHere === 'function') { const jh = jobHere({ x: Infinity, z: Infinity }, true); if (jh && jh.go()) return true; }   // your job's stop in front of the lift first, as a tap on the panel itself does
+  enterLift(); return true;
+}
+function lift101At(cx, cy) {                             // true: this tap is the lift panel's
+  if (!LIFTTAP101_ON || typeof deckDef === 'undefined' || !deckDef || typeof enterLift !== 'function' || typeof ITEMS === 'undefined') return false;
+  const next = lift101Next(), all = ITEMS.filter(i => i.lift && i.hit), shown = all.filter(i => isShown(i.hit)), its = next ? all : shown;
+  if (!its.length) return false;
+  let soft = false;                                      // in a helping-hand zone: the checks below can still give the tap to something else
+  if (next) {
+    ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+    if (shown.length && ray.intersectObjects(shown.map(i => i.hit), false).length) return true;   // a drawn panel under the finger (0.99.100's rule)
+    const P = LIFT101_PIN;
+    if (performance.now() - P.t < 500) {                 // the arrow is up: the whole of its label wherever it is drawn, and its pin (over a panel, 0.99.100's wide zone; over a doorway on the way, the pin alone)
+      const el = document.getElementById('ixGoal'), r = el && !el.hidden ? el.children[2].getBoundingClientRect() : null;
+      if (r && r.width > 0 && cx > r.left - 6 && cx < r.right + 6 && cy > r.top - 6 && cy < r.bottom + 6) return true;
+      const dx = cx - P.x, dy = cy - P.y;
+      if (P.on && (P.panel ? Math.abs(dx) < 110 && dy > -52 && dy < 42 : Math.abs(dx) < 28 && dy > -52 && dy < 28)) return true;
+    }
+    soft = ray.intersectObjects(all.map(i => i.hit), false).length > 0;   // a panel on a cut-away wall: where it would be
+  }
+  if (!soft) { const half = next ? LIFT101_NEXT_PX : LIFT101_PX;
+    for (const i of its) { i.hit.getWorldPosition(_l1).project(camera); if (Math.abs((_l1.x + 1) / 2 * innerWidth - cx) <= half && Math.abs((1 - _l1.y) / 2 * innerHeight - cy) <= half) { soft = true; break; } } }
+  if (!soft) return false;
+  const a = crewAtScreen(cx, cy);                        // someone there: theirs with no lift arrow; under the arrow, only a tap on their own body
+  if (a && (!next || [.5, 1, 1.4].some(hy => { _l1.set(a.x, a.y + hy, a.z).project(camera); return Math.hypot((_l1.x + 1) / 2 * innerWidth - cx, (1 - _l1.y) / 2 * innerHeight - cy) < CREW_ON_PX; }))) return false;
+  const h = pick(cx, cy), ud = h ? h.object.userData : null;
+  if (ud && (ud.walker || ud.door || ud.closedDoor || ud.youLock || ud.item && !ud.item.lift && !ud.item.see)) return false;   // a door, or a thing with a use of its own
+  if (h && h.object === floor && typeof inLift === 'function' && inLift() && roomAt(...cellAt(h.point.x, h.point.z)) !== '@') return false;   // in the car, the floor outside is your way out
+  return true;
+}
+function lift101Tap(cx, cy) { return lift101At(cx, cy) && lift101Go(); }
+function lift101Lead() {                                 // the lead arrow (its edge arrow, pin and label take the touch themselves) while it says "Tap the lift"
+  const el = document.getElementById('ixGoal'); if (!el || el.hidden || !el.classList.contains('lead') || !lift101Next() || typeof enterLift !== 'function') return false;
+  if (ride || FREEZE.frozen || typeof queueHeld === 'function' && queueHeld()) return true;   // as a tap on the deck: nothing mid-ride or frozen
+  if (!liftEl.hidden) closeLiftPanel();
+  return lift101Go();
+}
+// ---- 0.99.101 (u101-nav): the arrow leads through doorways (DOORNAV101_ON) ----
+// The user: "points to the doorway of the room (or doorways needed to get there) you need first, then it points directly to where
+// you're going. It still lives at the edge of the screen when far away". ixFrame hands in the goal's own point (w, on another deck
+// the lift panel) and gets back the point to draw the arrow at: the next doorway on your walk there (findPath, the same search a
+// tap's walk uses), or w itself once no doorway is left, when there is no way there, or when the goal is within DN101_SHORT steps
+// and on screen. A doorway is a door, a door open to you, or a hatch the walk crosses (the lift's own doors and the open edges of
+// halls are not). The walk is planned again only when the goal's tile changes, you step off the planned tiles, or (looked at once a
+// second) a door starts or stops letting you through; otherwise a frame costs a Map lookup. Hysteresis: a doorway counts as passed
+// once you stand beyond it and leads again only once you are back out and a tile clear of it; a new plan keeps the doorway it was pointing at unless the
+// other way is more than DN101_KEEP steps shorter. The label keeps the goal's words. Nothing drawn is added; nothing saved; no R().
+const DN101 = { key: '', me: '', full: null, idx: new Map(), doors: [], next: 0, stamp: '', stampAt: -1e9, plans: 0, w0: null, w: null, at: -1e9 };
+const DN101_SHORT = 4, DN101_KEEP = 1, DN101_Y = 1.2, _d1 = new THREE.Vector3();
+const dn101Door = e => !!e && (e.type === 'door' || e.type === 'closed' || e.type === 'hatch' || !!e.service);
+function dn101Stamp() { let s = ''; for (const e of EDGES.values()) if (dn101Door(e)) s += edgeBlocks(e, player) ? '0' : '1'; return s; }
+function dn101To(g, w, here) {                           // the tile the walk to the goal ends on
+  if (!here) { let best = null, bd = 1e9; for (const t of panelTiles()) { const d = Math.hypot(t[2] - w.x, t[3] - w.z); if (d < bd) { bd = d; best = [t[0], t[1]]; } } if (best && free(...best)) return best; }
+  if (w.it) { const it = w.it, n = nearestOpen(w.x + Math.sin(it.front || 0) * ((it.depth || 0) / 2 + .55), w.z + Math.cos(it.front || 0) * ((it.depth || 0) / 2 + .55), player); if (n) return n; }   // in front of the thing, as approach() stands you
+  const sp = here && g.place && !g.crew && !g.xz && PLACE_OF.has(g.place) ? placeSpot(g.place) : null;
+  if (sp && sp.walk && sp.x === w.x && sp.z === w.z && free(...sp.walk)) return sp.walk;   // a place: the tile you use it from
+  const raw = cellAt(w.x, w.z); if (onGrid(raw) && free(...raw)) return raw;
+  const rm = onGrid(raw) ? roomAt(...raw) : null; let best = null, bd = 1e9;   // a blocked tile: the open one nearest it, in its own room first
+  for (let a = 0; a < W; a++) for (let b = 0; b < D; b++) if (free(a, b)) { const p = cellPos(a, b), d = (p.x - w.x) ** 2 + (p.z - w.z) ** 2 + (roomAt(a, b) === rm ? 0 : 9); if (d < bd) { bd = d; best = [a, b]; } }
+  return best;
+}
+function dn101Doors(full) {                              // the doorways a walk crosses, in order: { i: the walk's first tile beyond it, key, x, z, y }
+  const out = [];
+  for (let k = 1; k < full.length; k++) {
+    const a = full[k - 1], b = full[k], keys = [];
+    if (b[0] !== a[0]) for (const j of new Set([a[1], b[1]])) keys.push(`v,${Math.max(a[0], b[0])},${j}`);
+    if (b[1] !== a[1]) for (const i of new Set([a[0], b[0]])) keys.push(`h,${i},${Math.max(a[1], b[1])}`);
+    for (const key of keys) { const e = EDGES.get(key); if (!dn101Door(e)) continue;
+      const o = typeof DOOR_OBJS !== 'undefined' ? DOOR_OBJS.find(q => q.e === e) : null; out.push({ i: k, key, x: o ? o.cx : e.cx, z: o ? o.cz : e.cz, y: DN101_Y }); break; }
+  }
+  return out;
+}
+function dn101Plan(g, w, here, me, gk) {
+  const S = DN101, old = S.key === gk && S.full && S.doors[S.next] ? S.doors[S.next] : null, oldFull = S.full;
+  S.key = gk; S.plans++; S.full = null; S.doors = []; S.next = 0; S.idx = new Map();
+  const to = onGrid(me) ? dn101To(g, w, here) : null; if (!to) return;
+  const p = K(to) === K(me) ? [] : findPath(me, to, null, player); if (!p) return;   // no way there (a locked room): the arrow as it was
+  let full = [me, ...p], doors = dn101Doors(full);
+  if (old && (!doors.length || doors[0].key !== old.key)) {   // the doorway it was pointing at stays unless the other way is clearly shorter
+    const before = oldFull[old.i - 1], pb = K(before) === K(me) ? [] : findPath(me, before, null, player);
+    if (pb && pb.length + oldFull.length - old.i <= p.length + DN101_KEEP) { full = [me, ...pb, ...oldFull.slice(old.i)]; doors = dn101Doors(full); }
+  }
+  S.full = full; S.doors = doors; for (let k = 0; k < full.length; k++) { const c = K(full[k]); if (!S.idx.has(c)) S.idx.set(c, k); }
+}
+function dn101Aim(g, w, here) { const r = dn101Aim0(g, w, here); DN101.w0 = w; DN101.w = r; DN101.at = performance.now(); return r; }   // ixFrame's only (one plan is kept: a second caller would plan every frame)
+function dn101Like(w) { const S = DN101; return w && S.w0 && S.w && Math.abs(performance.now() - S.at) < 250 && Math.abs(S.w0.x - w.x) < .01 && Math.abs(S.w0.z - w.z) < .01 ? S.w : w; }   // for another arrow at the same point (section 25's Dev arrow): where the game's arrow is drawn this frame
+function dn101Aim0(g, w, here) {
+  const S = DN101; if (!DOORNAV101_ON || !w || typeof player === 'undefined' || typeof findPath !== 'function' || typeof EDGES === 'undefined') return w;
+  const me = player.here(), mk = K(me), now = performance.now();
+  if (now - S.stampAt > 1000 || now < S.stampAt) { S.stampAt = now; const st = dn101Stamp(); if (st !== S.stamp) { S.stamp = st; S.key = ''; } }   // a door began or stopped letting you through
+  const gk = deckDef.num + '|' + g.deck + '|' + K(cellAt(w.x, w.z));
+  if (S.key !== gk || mk !== S.me && !S.idx.has(mk)) dn101Plan(g, w, here, me, gk);
+  S.me = mk;
+  if (!S.doors.length) return w;
+  const i = S.idx.get(mk); if (i === undefined) return w;
+  while (S.next < S.doors.length && i >= S.doors[S.next].i) S.next++;          // through it
+  while (S.next > 0 && i <= S.doors[S.next - 1].i - 2) S.next--;               // back out of it and a tile clear: it leads again
+  const d = S.doors[S.next]; if (!d) return w;
+  if (S.full.length - 1 - i <= DN101_SHORT) {            // a few steps from the goal, and it is on screen: straight at it
+    _d1.set(w.x, w.y != null ? w.y : 1.2, w.z).project(camera);
+    const sx = (_d1.x + 1) * innerWidth / 2, sy = (1 - _d1.y) * innerHeight / 2;
+    if (sx >= 30 && sx <= innerWidth - 30 && sy >= 130 && sy <= innerHeight - 110) return w;
+  }
+  return d;
+}
 // ---- end of slot: Interactions engineer ----
 
 // =====================================================================
@@ -75831,7 +75961,7 @@ function tap(cx, cy) {
   // FX3 (arrows_check's week, Day 8: Calder beside the second puddle, or someone crossing it, took every tap there as a chat):
   // someone near the tap on screen, and the tap is on the arrow's pin or beside them, not on them, with your job's stop
   // under it: the job. A tap on the person themselves, away from the pin, still talks to them
-  if (typeof lift100Tap === 'function' && lift100Tap(cx, cy)) return;   // (0.99.100) the arrow says "Tap the lift": the panel under the finger, or under the pin and its label, first
+  if (LIFTTAP101_ON ? lift101Tap(cx, cy) : typeof lift100Tap === 'function' && lift100Tap(cx, cy)) return;   // (0.99.100) the arrow says "Tap the lift": the panel under the finger, or under the pin and its label, first; (0.99.101) lift101Tap: cut-away walls, the whole label, a fair target on a phone
   const near = typeof jobSpotTap === 'function' && crewAtScreen(cx, cy);
   const atPin = typeof IX_PIN !== 'undefined' && performance.now() - IX_PIN.t < 500 && Math.hypot(IX_PIN.x - cx, IX_PIN.y - cy) < CREW_PIN_PX;
   const onThem = near && [.5, 1, 1.4].some(hy => { _cp.set(near.x, near.y + hy, near.z).project(camera); return Math.hypot((_cp.x + 1) / 2 * innerWidth - cx, (1 - _cp.y) / 2 * innerHeight - cy) < CREW_ON_PX; });
@@ -75919,6 +76049,8 @@ cv.addEventListener('pointermove', e => {
   }
 });
 const up = e => {
+  const slow101 = LIFTTAP101_ON && !!downAt && pts.size === 1 && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < HOLD_PX && performance.now() - downAt[2] > HOLD_MS && performance.now() - downAt[2] <= LIFT101_HOLD_MS && lift101At(e.clientX, e.clientY);   // (0.99.101) a slow press on the lift under its arrow is still a tap on it
+  if (slow101) { endSteer(); tapUpAt = e.timeStamp; tap(e.clientX, e.clientY); pts.delete(e.pointerId); if (!pts.size) downAt = null; return; }
   if (steering) endSteer();
   else if (downAt && pts.size === 1 && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < HOLD_PX && performance.now() - downAt[2] <= HOLD_MS) { tapUpAt = e.timeStamp; tap(e.clientX, e.clientY); }
   pts.delete(e.pointerId); if (!pts.size) downAt = null;
@@ -77416,8 +77548,9 @@ function dvFrame() {
   const key = m + '|' + deckDef.num + '|' + (j ? j.id + (j.workDone ? '+' : '') : '') + '|' + (ixJobGoal ? ixJobGoal.label : '') + '|' + (c ? c.id + c.st : '') + '|' + (W ? W.log.length + '/' + Object.keys(W.tr).length + '/' + (W.test ? W.test.day + W.test.passed : '') : '') + '|' + (typeof careerClockedIn === 'function' && careerClockedIn(SHIP.time.day) ? 1 : 0);   // what changes the next step
   if (key !== DV.key) { DV.key = key; try { DV.g = dvCareerNext(); } catch (e) { DV.g = null; if (!DV.warned) { DV.warned = true; console.warn('dvCareerNext:', e); } } }
   const g = DV.g; if (!g) { if (!el.hidden) el.hidden = true; return; }
-  const here = deckDef.num === g.deck, w = here ? ixGoalWorld(g) : ixLiftPanel() || { x: LIFT_AT[0], z: LIFT_AT[1] };
-  if (!w) { if (!el.hidden) el.hidden = true; return; }
+  const here = deckDef.num === g.deck, w0 = here ? ixGoalWorld(g) : ixLiftPanel() || { x: LIFT_AT[0], z: LIFT_AT[1] };
+  if (!w0) { if (!el.hidden) el.hidden = true; return; }
+  const w = DOORNAV101_ON ? dn101Like(w0) : w0;          // (0.99.101) the same thing as the game's arrow: by the same doorway (15b's dn101Like); anything else, straight at it as before
   const label = here ? g.label : deckWord(g.deck) + ' · ' + g.label;
   dvV.set(w.x, w.y != null ? w.y : 1.2, w.z).project(camera);
   // the game's arrow keeps to a frame 30 px in from the sides, 130 from the top, 110 from the bottom (ixFrame, drawn just
