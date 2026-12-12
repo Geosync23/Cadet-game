@@ -1,342 +1,555 @@
-# Starship Cadet Lite: the plan and the pitch
+# A lighter Starship Cadet: analysis and plan (second version)
 
-Written 2026-12-12 by the performance engineer brought on for this question. Read from the game as it stands on
-branch `claude/u97` (build 0.99.97-review) and from the project's earlier speed studies. Nothing was run for this plan:
-the machine was busy with a long test round, so every number below comes from records the team already has, and I say
-which. No game code was changed.
+Written 2026-12-12 by the performance engineer brought on for this question, revised the same day after the owner's
+decisions. Read from the game on branch `claude/u97` (build 0.99.97-review; every line number below is from that
+copy of `starship-cadet.html`) and from the project's earlier speed studies. **Nothing was run for this plan**: the
+machine was busy with a long test round. Every number comes from a record the team already has, and each one says
+which record. No game code was changed.
 
-Two rules from the owner run through every page of this plan:
+This document is in the order the owner asked for: **analyse first, then plan, then build**, with a reviewer
+checking the analysis before any planning is trusted. Part 2 is the analysis, written so a reviewer can check each
+claim. Parts 3 and 4 are what could be done. Part 5 is the order of work. Part 6 is what to measure.
 
-- **The gameplay stays exactly the same.** Same days, same jobs, same crew behaviour, same saves.
+## 0. The owner's decisions (2026-12-12) and what changed in this version
+
+| # | Decision | What it changed here |
+|---|---|---|
+| 1 | One game, no second file. The lighter drawing is a switch in Settings ("Light mode" as a working name) | The separate "Lite link" is gone. Part 4 proposes a final name |
+| 2 | Light mode aims for **60 pictures a second**. 60 is the floor to aim at, not 30 | Part 4 is rebuilt around holding 60 by lowering the cost of each picture. 30 survives only as an optional extra, argued in 4.4 |
+| 3 | The normal game must look **exactly** as it does now. Only behind-the-scenes work is allowed there | New Part 3: every idea for the normal mode that changes no pixel, with how that would be proved |
+| 4 | No phone heat test for now | The old "Stage 0" is replaced by measurements the team can take itself (Part 6). The phone test is kept as an optional later confirmation |
+| 5 | Analyse, then plan, then build; a reviewer checks the analysis | Part 2 is a list of numbered claims, each with its line numbers or its record, and a checklist for the reviewer |
+| 6 | (For context) On a first run with no save, the title screen's Settings will be cut down to what is needed before playing | 4.5 says where the Light mode switch should live so it works there |
+
+Two rules run through everything, in both modes:
+
+- **The gameplay stays exactly the same.** Same days, jobs, crew behaviour and saves.
 - **The crew and the crowds stay the same size.** Sixty-seven people at Sunday dinner means sixty-seven people.
 
-Everything else (how sharp the picture is, how many pictures a second, shadows, effects, sound quality, memory) is
-open for trade.
+---
+
+## 1. The pitch, in brief
+
+**The normal game stays as it is.** Not one dot of the picture changes unless the player flips the new switch.
+Behind the scenes there is a short list of honest savings (Part 3), but I have to say plainly: earlier passes
+already took most of what can be had without touching the picture. In ordinary play the normal game will run about
+as warm as it does today, unless the owner decides that holding a 120 Hz screen to 60 pictures a second counts as
+"the same picture" (question 1 in Part 7). That one choice is worth more than everything else in Part 3 together.
+
+**The new switch makes each picture cheaper, and aims to hold 60.** With it on, the 3D ship is drawn a little less
+sharp, shadows are simpler, distant crew are simpler (never fewer), the frosted-glass buttons become plain, and on
+fast screens the game stops at 60 pictures a second instead of 120. The game plays identically, because the part
+that decides what happens is untouched and is the same code.
+
+**The honest expected gain.** On a 120 Hz phone, 60 instead of 120 halves the pictures drawn. Drawing at 1.5
+instead of 2 removes about 44% of the dots in each. Together that is a little over a quarter of today's drawing
+work per second on such a phone, before shadows, crowd detail and glass are counted. On a 60 Hz phone the saving is
+the 44% and whatever the other items add. These are sums on the work the game asks for, not temperatures. No heat
+has been measured on a real phone, so no degrees are promised.
 
 ---
 
-## 1. The pitch
+## 2. The analysis: what the game does today
 
-**What it is.** Starship Cadet Lite is the same game, drawn more gently. The ship, the crew, the days and the
-stories are untouched. What changes is how hard the game makes the phone work to show them.
+How to read this part. Each claim has a number (C1, C2, ...), what it says, the evidence, and how sure it is:
 
-**Who it is for.** Two groups. First, people with a good phone who play for a long time and feel it get hot, the
-picture get choppy and the sound start to crackle. That is the owner's own case. Second, people with a weaker phone,
-where the full game is choppy from the first minute.
+- **Measured**: in an existing record. The record is named.
+- **Read from code**: the game can be seen doing it at the lines given, but its cost on a phone is not measured.
+- **Guess**: likely, but needs a measurement before anyone builds on it.
 
-**What stays exactly the same.** Every rule, every schedule, every job, every event, every conversation. The same
-number of crew in every room. Saves work the same way. The part of the game that decides what happens does not know
-whether it is being drawn in full or in Lite.
+All measured drawing figures come from a test browser with no real graphics chip ("software graphics"). They are
+good for ranking one option against another. They are not a phone's times.
 
-**What it gives up.** Smoothness of motion (30 pictures a second instead of up to 120), some sharpness of the 3D
-ship (text, buttons, Mail and the device stay fully sharp), softer or simpler shadows, plainer surfaces in the
-deeper Lite levels, a slightly plainer sound, and the frosted-glass look of the buttons.
+### 2.1 How often a picture is drawn
 
-**The honest expected gain.** The game today asks the phone for a full, sharp, shadowed picture at every screen
-refresh and never rests. On a 120 Hz phone, a 30-a-second cap alone asks for a quarter of the pictures. Drawing each
-one a little less sharp removes about 44% of the dots in it. Together that is roughly one seventh of today's drawing
-work per second on a 120 Hz phone, and a bit over a quarter on a 60 Hz phone. That figure is arithmetic on the work
-the game asks for. It is not a temperature. I expect a phone that stays clearly cooler and keeps its sound clean for
-much longer, but **nobody has yet measured heat on a real phone**, so I will not promise "no heat" or a number of
-degrees. Section 5 says how we find out, and it takes about an hour of the owner's time.
+**C1. The game draws a full picture at every screen refresh, without exception.** 60 a second on a 60 Hz phone,
+120 on a 120 Hz phone. *Read from code:* `loop()` always draws (`renderer.render`, line 81231) and always asks for
+the next frame (line 81233).
 
-**My recommendation in one line.** Do not make a second copy of the game. Build a "Battery saver" mode inside the one
-game, and publish "Starship Cadet Lite" as the same file with that mode switched on from the start. One game to fix,
-one set of saves, and the gameplay is identical because it is the same code.
+**C2. It also draws at full rate while paused.** *Read from code:* line 81118 ("nothing moves and ship time stands
+still; the view still draws"). The pause card is a see-through dark layer over the live picture (`pauseSet`, line
+14474, `background:rgba(6,14,18,.55)`).
 
----
+**C3. While paused the picture is not actually still.** The stars keep drifting and fans keep turning. *Read from
+code:* the star drift at lines 81199-81205 uses the frame's time step and is not inside the `if (run)` test; the
+spinning parts at line 81212 likewise. (Dust, at 81207, does stop.)
 
-## 2. What is making phones hot today
+**C4. It draws at full rate under the title screen, where none of it can be seen.** *Read from code:* the title is
+an opaque layer over the whole page (`#title{position:fixed;inset:0;z-index:70;background:var(--bezel)}`, CSS line
+246; `--bezel:#1b1f24`, line 83). `titleHold()` freezes the ship (`freezeSync`, line 9814) but the loop still draws.
 
-A phone gets hot when its processor and its graphics chip work hard without a break. When it gets too hot it slows
-both down on purpose to protect itself. Then the same game takes longer per picture, the pictures come further
-apart, and the sound, which needs a steady share of the processor, starts to break up. Closing and reopening the game
-does not help, because the phone is still hot. Only a rest does. This matches what the owner describes.
+**C5. It draws the whole screen while the device covers two thirds of it.** On a phone held upright the device is
+an opaque sheet over the bottom 66% of the screen. *Read from code:* `.device{... background:var(--bezel) ...
+left:0;right:0;bottom:0;height:66vh;border-radius:24px 24px 0 0}` (CSS lines 86-87). Ship time keeps running while
+it is open (the device is not in `freezeSync`'s list, line 9814), so the visible third must stay live. On wide
+screens the device is a side panel with a gap round it (`.device.wide`, line 89), so this does not apply there.
 
-How sure each finding is: **Measured** means it is in the team's existing records. **Read from code** means I can
-see the game doing it, but its cost on a phone has not been measured. **Guess** means it is likely but needs a
-measurement before anyone builds on it.
+**C6. A cap on pictures per second is already built, and off.** *Read from code:* `PF_CAP_ON` / `PF_CAP`, lines
+73816-73823, switched on only by the preview word `#pfcap` (60) or `#pfcap-30`. *Measured:* with the cap at 60 on a
+120 Hz test clock, 600 of 1,200 frames were drawn in ten seconds and ship time was unchanged (plans/perf-0996.md,
+"Visual trade-offs" table; script `plans/perf-0996-probes/captest2.py`).
 
-### Finding 1. The game draws a full picture at every screen refresh, and never rests
+**C7. The cap covers only the main loop. Nine smaller loops each ask for their own frame at full rate.** *Read from
+code:* `deviceFrameStep` (12521), `pointWatchStep` (13920), `tipClear` (13937), `putFrame` (17406), `ixFrame`
+(17822), `guideTick` (18262, only while it has work), `recFrame` (18670), `trkFrame` (18701, which does its work
+only every 400 ms), `clothesFrame` (59449), `roofFrame` (64094). Several of these carry small pieces of game logic
+(a chore's stop finishing in `ixFrame`, needs gains in `recFrame`), so they must keep running in step with the main
+loop whatever is done.
 
-On a 60 Hz phone that is 60 pictures a second. On a 120 Hz phone (most high-end phones now, including the owner's)
-it is 120. It does this when you stand still, when the game is paused, when the device covers most of the screen,
-and under the title screen. This is the biggest single cause of heat, and it is why a higher-end phone can suffer
-more: its faster screen asks for twice the work.
+**C8. A scene with nobody walking is still never the same picture twice.** So "do not redraw when nothing changed"
+has almost nothing to catch during play. *Read from code:* stars drift every frame (81199-81205); dust floats
+(81207-81211); glows breathe (`PULSES`, 81214); steam rises (81215); every standing person sways slightly
+(`animateRig`, lines 72176-72179, `Math.sin(t * 1.7)` and `Math.sin(t * .45)` on the hips, for the player too);
+wall screens are repainted ten times a second (81217, `drawScreen` 649-669); the night light eases all day
+(81192).
 
-- How sure: **read from code** for the behaviour. **Measured** for the fix: the earlier study checked that a cap of
-  60 draws exactly half the frames on a 120 Hz screen (600 of 1,200 in ten seconds) with ship time unchanged.
-- For engineers: `loop()` ends with `requestAnimationFrame(...)` unconditionally (starship-cadet.html line 81233);
-  `renderer.render` runs every frame (81231), including when `run` is false (pause, line 81118: "the view still
-  draws"). A cap exists but is off: `PF_CAP_ON` / `PF_CAP`, lines 73816-73823, preview word `#pfcap` or
-  `#pfcap-30`. It wraps only the main loop; eight small side loops keep their own `requestAnimationFrame` at full
-  rate (lines 12521, 13920, 13937, 17822, 18670, 18701, 59449, 64094).
+**C9. Below 20 pictures a second the game itself slows down.** *Read from code:* the frame's time step is capped
+at one twentieth of a second (`Math.min(clock.getDelta(), .05)`, line 81117) and the ship's clock advances by that
+step (`tickShip`, line 9833). At 60 or 30 this never happens. On a badly throttled phone it would feel like slow
+motion.
 
-### Finding 2. Every picture has a lot of dots, and each dot is expensive
+### 2.2 What each picture costs
 
-The 3D ship is drawn at up to 2 screen dots for every layout dot, with edge smoothing on. On a normal phone that is
-about 1.3 million dots a picture; on the owner's phone unfolded, about 3.4 million. Every dot is coloured with the
-most realistic (and most costly) kind of surface the graphics library offers, lit by the sun, a sky light and two
-lamps, checked against a soft shadow, then put through a film-style colour curve.
+**C10. The 3D picture is drawn at up to 2 screen dots per layout dot, with edge smoothing.** *Read from code:*
+`setPixelRatio(Math.min(devicePixelRatio, 2))` line 434; `antialias: !PF_NOAA` line 433. *Measured:* drawing at 1.5
+instead cut drawing work 22%, 26% and 33% in three busy scenes at phone size, and 28%, 41% and 35% at the unfolded
+size (plans/perf-0996.md, "Visual trade-offs" table and section 6; script `vis.py`).
 
-- How sure: **measured** in the test browser (which has no real graphics chip, so it compares options but is not a
-  phone's time): drawing at 1.5 instead of 2 cut the drawing work by 22 to 33% in three busy scenes at phone size and
-  28 to 41% on the unfolded screen (plans/perf-0996.md). The cost of the realistic surfaces on a phone: **guess**.
-- For engineers: `setPixelRatio(Math.min(devicePixelRatio, 2))` line 434; `antialias: !PF_NOAA` line 433;
-  `ACESFilmicToneMapping` line 437; `std()` makes `MeshStandardMaterial` (line 682), as are `CHAR_MAT` (71976) and
-  `CROWD_MAT` (72914); `LAMP_SLOTS = 2` point lights (1080); preview words `#pfpr` (1.5) and `#pfaa` (no smoothing).
+**C11. Every surface uses the most realistic, most costly lighting recipe the graphics library has.** *Read from
+code:* `std()` returns `MeshStandardMaterial` (line 682); so do the people (`CHAR_MAT` 71976, `CROWD_MAT` 72914).
+Lights: a sky light and a sun (9661-9662) plus two lamps per deck (`LAMP_SLOTS = 2`, line 1080). A film-style
+colour curve on every dot (`ACESFilmicToneMapping`, line 437). The cost of this on a phone: *guess.*
 
-### Finding 3. Shadows mean most things are drawn twice, every picture
+**C12. Shadows: a 2048 by 2048 soft shadow picture, redrawn for every frame.** *Read from code:* lines 439-440 and
+9665. *Measured:* at Sunday dinner the picture is 171 drawing commands, but 313 reach the graphics chip once the
+shadow pass is counted (perf_check.json, recorded 2026-12-11 on 0.99.94, scene "Sunday dinner, the mess 18:30",
+`calls` 171, `gl` 313). *Measured:* a 1024 shadow picture saved 5%, 6% and 1%; plain instead of soft shadows 0 to
+2% (plans/perf-0996.md). *Not measured:* shadows off, or redrawn less often.
 
-The shadow picture is a large one (2048 by 2048), it is the soft kind, and it is redrawn for every single frame even
-when nothing that casts a shadow has moved. Everything that casts a shadow, including every crew member, is drawn
-once for the shadow and once for the screen.
+**C13. The shadows of still things are already drawn cheaply.** An earlier pass replaced every still shadow-caster
+with a few simple stand-ins. *Record:* plans/handover-performance.md, build 0.27.25 ("Shadow pass from 260-650
+draws to about 30-60"). *Read from code:* the stand-ins are shown only to the shadow pass (line 3241-3245).
 
-- How sure: **measured**: at Sunday dinner the picture takes 171 drawing commands but the graphics chip receives
-  313 once the shadow pass is counted (perf_check.json, recorded 2026-12-11). **Measured, with a warning:** in the
-  test browser a half-size shadow picture saved only 1 to 11% and plain instead of soft shadows 0 to 2%. Turning
-  shadows off altogether, or redrawing them less often, has **not been measured**.
-- For engineers: lines 439-440 (`shadowMap.enabled`, `PCFSoftShadowMap`), 9665 (`mapSize 2048`), `placeSun` 9672.
-  There is already a Shadows button in the HUD (`#shad`, lines 303 and 75612-75617), but its choice is not saved.
-  `#pfsh` previews a 1024 map.
+**C14. A shadow picture can almost never be reused as it is.** It changes whenever something that casts a shadow
+moves or the sun moves. Every standing person sways (C8), and you are always in the picture. The sun follows the
+camera, in whole steps of the shadow picture's grid (`placeSun`, lines 9672-9683). So during play there is no frame
+where the whole shadow picture is the same as the last one. *Read from code.*
 
-### Finding 4. A full room is a very large number of triangles
+**C15. A busy room is a very large number of triangles.** *Measured:* 584 thousand per picture at Sunday dinner
+with 67 crew; 39 to 60 thousand in the empty arrival rooms (perf_check.json, `tris`). Each crowd member is about
+4,100 triangles near and 2,100 far (DEV_NOTES "Crowd rendering (0.20.x)"), drawn once for the picture and once for
+the shadow. *Read from code:* three detail levels (`CROWD_DETAIL`, line 72302); the far level from 9 tiles
+(`CROWD_FAR`, 72304); the coarsest level (about 1,100 triangles) only with more than 70 people on a deck
+(`CROWD_MANY`, `CROWD_FAR2`, 72305). Up to three nearby story crew use full bodies (`FULL_MAX = 3`, 74790; about
+15,000 triangles each per DEV_NOTES).
 
-Each crew member in a crowd is built from about 4,100 small triangles up close and 2,100 further away, and is drawn
-twice (see finding 3). At Sunday dinner with 67 crew the phone draws about 584,000 triangles per picture. An empty
-room is 39,000 to 60,000. At 120 pictures a second that is about 70 million triangles a second. This is the cost of
-the crowd, and the answer is **not** fewer people. It is simpler people at a distance, and a cheaper shadow under
-each one.
+**C16. Still furniture is joined into deck-wide pieces, one per material.** *Read from a code comment* (line
+73779: "mergeMeshes (4b) merges a deck's still furniture into one mesh per material"). If so, furniture far off
+screen is still sent to the graphics chip each frame. How many of the triangles sent are off screen: *not measured.*
 
-- How sure: **measured** (perf_check.json: "Sunday dinner, the mess 18:30": tris 584 thousand, crew 67; DEV_NOTES
-  "Crowd rendering": "the count isn't the limit; triangles are").
-- For engineers: `CROWD_DETAIL` three levels (line 72302), `CROWD_FAR = 9`, `CROWD_MANY = 70`, `CROWD_FAR2 = 16`
-  (72304-72305). The coarsest level (about 1,100 triangles) is only used with more than 70 people on a deck. Up to
-  `FULL_MAX = 3` nearby story crew use full bodies of about 15,000 triangles (74790).
+**C17. The frosted-glass panels blur the live picture behind them.** *Read from code:* `backdrop-filter:blur(6px)`
+on the HUD panel, every button and the toast (CSS lines 15, 22, 37), the needs strip (15207), and `blur(10px)` at
+55933 and 56269. The cost on a phone: *guess.*
 
-### Finding 5. Nothing piles up inside the game. The "worse over time" is the heat itself
+### 2.3 The game's own thinking
 
-The earlier study looked hard for a leak (something that grows the longer you play) and found none: 40 ship days in
-one sitting, 12 ship hours of unbroken play, and a late save reloaded all ran at the same speed as Day 1. Memory,
-the number of objects, timers and sound were flat. The latest recorded check agrees. So the slow-down over time is
-the phone warming up and throttling, not the game getting heavier.
+**C18. The game's code per picture is small.** *Measured:* 0.3 to 2.4 thousandths of a second on a desktop, the
+most at Sunday dinner (perf_check.json, `js`). The team's rule of thumb is that a mid phone is 4 to 5 times slower
+(perf_check.py line 14), so perhaps 1.5 to 12. That rule is an estimate.
 
-Two things then make it feel "weird" once the phone is throttled:
+**C19. The obvious savings there have already been taken.** *Records:* people off screen are posed only every
+tenth frame (build 0.27.27: crowd posing at Sunday dinner 1.07 to 0.41 ms; `CROWD_POSE_EVERY`, line 72307, used at
+72964). Things that never move no longer have their positions recomputed (0.27.26). The main loop's per-frame
+waste objects were removed (0.27.30-0.27.32; line 81124's note: "about 600 a frame"). A later pass looked again at
+busy frames and parked it as too small: "at most ~0.15-0.2 ms of 2.4" (plans/handover-opt-render.md, item 7). Crew
+on other decks are worked out "on paper", not animated (`updateDeckCrew`, line 75377, handles the deck you are on).
 
-- When the game falls below 20 pictures a second, it stops keeping up with real time and runs in slow motion (the
-  ship's clock and walking both slow down). **Read from code.**
-- A few moments in the ship's calendar do a big job in one go: every ship midnight, and when a ship-wide event
-  starts or ends. On a desktop these are single stalls of 49 to 386 thousandths of a second. On a hot, throttled
-  phone they could be a freeze of a second or more, with a gap in the sound. **Measured on a desktop, on build
-  0.99.5; the phone figure is a guess.**
+**C20. A few small per-frame leftovers remain.** *Read from code:* a new vector each frame in `placeSun` (9680);
+two small functions made each frame (81147, 81175); `for ... of` loops over dust, glows and lamps (81207, 81214,
+9698); a text key built each frame in `tallSync` (3246-3248); a two-item list each frame in `ixFrame` (17828);
+`tipClear` looks up two page elements by name every frame (13939). Each is tiny.
 
-- How sure about "no leak": **measured**, but on build 0.99.5 (2026-11-01). The latest record (0.99.94,
-  2026-12-11) only covers a short week-of-play check: 470 to 472 geometries, memory 93 MB, flat. A long-session
-  check on today's build is on the list in section 5.
-- For engineers: plans/perf-0996.md "The numbers"; perf_check.json `long` and `trip`; `dt = Math.min(clock.getDelta(),
-  .05)` at line 81117 feeds `tickShip(dt)` (9829-9833), so under 20 fps ship time runs slow; stalls in
-  `shipDay` / `schedBuild` / `evChanged` (plans/perf-options.md section 5).
+**C21. Some moments in the calendar do a big job in a single frame.** *Measured (desktop, build 0.99.5):* every
+ship midnight 49-114 ms; when a ship-wide event starts or ends 290-386 ms; other re-plans 50-107 ms
+(plans/perf-0996.md, "Stalls that come with the calendar"; scripts `hitch.py`, `hitch2.py`). *Read from code,
+today's build:* the cause is still there: `shipDay` throws away every stored day plan when an event changes
+(`SHIP_DAYS.clear()`, line 11573). Whether the timings are the same today: *to be re-measured.*
 
-### Finding 6. The sound is made live, note by note, and it shares the same hot processor
+### 2.4 Growth over a long session
 
-All the music and effects are generated while you play rather than played back from recordings. That is about 900
-small sound parts made every minute, an echo effect that is costly, and up to twelve murmuring voices in the mess.
-On a desktop the sound uses 8 to 13% of one processor core. A phone is several times slower, and a hot phone slower
-again. When the sound cannot be made in time, you hear crackle and drop-outs. I believe this is the "clipping" the
-owner hears. It is not the volume being too loud: the limiter was measured at zero. It is the sound starving.
+**C22. Nothing piles up.** *Measured (build 0.99.5):* over 40 ship days in one sitting, 12 unbroken ship hours, and
+a late save reloaded: game code per frame, worst frames, memory after clean-up, object counts, page elements,
+timers, listeners and sound were all flat (plans/perf-0996.md, "The numbers" 1 to 4; scripts `long.py`, `long2.py`,
+`realtime.py`, `reload.py`, `realclock.py`). *Measured (0.99.94):* the shorter standing check is flat too: 470 to
+472 geometries, 41 textures, 93 MB (perf_check.json, `long` and `trip`). The deep version has **not** been rerun on
+builds after 0.99.5.
 
-- How sure: **measured** (the sound seat's study for 0.99.5, DEV_NOTES line 2590: "the remaining dropout risk is
-  CPU"). That it is the cause of what the owner hears: **likely, to be confirmed** in the heat test.
-- For engineers: section 27, `SND`; `createConvolver` with a 1.8 s stereo impulse (lines 78292-78308); compressor
-  78303; `voicesAt` up to 12 (78867); the loops are scheduled from the main loop with a 0.35 s look-ahead
-  (`S.frame`, line 80144), so a long frame also delays sound. `SND_BUF_ON` (bigger buffer) and `SND_LONG` are
-  already on.
+**C23. So "worse the longer I play" is the phone warming and slowing itself, not the game getting heavier.** This
+is a conclusion from C1, C10-C15 and C22, not a measurement. It has never been confirmed on a real phone.
 
-### Finding 7. The frosted-glass buttons are re-blurred every picture (smaller)
+### 2.5 Sound
 
-The HUD panel, every round button, the toast and the needs strip blur whatever is behind them. Behind them is a 3D
-picture that changes every frame, so the phone redoes each blur every frame.
+**C24. All sound is made live, part by part.** *Measured:* about 900 small sound parts are made each minute and
+finish; 9 to 65 are playing at any moment (plans/perf-0996.md, "The numbers" 4). *Read from code:* each short sound
+builds its own little chain, for example `tone()` and `noise()` (lines 78328-78350).
 
-- How sure: **guess** on the size of the cost. **Read from code** that it happens.
-- For engineers: `backdrop-filter: blur(6px)` on `.hud`, `button`, `.toast` (CSS lines 15, 22, 37), `#needStrip`
-  (15207), and `blur(10px)` at 55933 and 56269.
+**C25. Finished sound parts cost nothing once they end, and sound memory does not grow.** *Measured:* DEV_NOTES
+line 2590 (the sound study for 0.99.5: "finished one-shot chains left to the garbage collector cost no render time
+after they end"; all flat over 30 minutes; scripts `plans/sd5-probes/zombie.py`, `long_audio2.py`).
 
-### Finding 8. The game's own thinking is already lean (so there is little to win there)
+**C26. The sound's steady cost is real, and it is what breaks up on a hot phone.** *Measured:* on a desktop core
+the hum takes 8%, with music 13%, with the mess at the rush 13% (DEV_NOTES line 2590; script `cost.py`). The same
+note concludes "the remaining dropout risk is CPU". The limiter was measured at 0 dB of reduction, so the crackle is
+not loudness. That this is what the owner hears as "clipping": *likely, not confirmed.*
 
-Earlier passes cut this well. The game's own code takes 0.3 to 2.4 thousandths of a second per picture on a desktop
-(most at dinner with 67 crew), so perhaps 2 to 12 on a mid phone. That is comfortable at 30 or 60 pictures a second.
-It only becomes a squeeze at 120. This matters for the plan: **there is no need to touch the simulation at all**,
-which is how we keep the gameplay identical.
+**C27. The mess murmur keeps twelve voice chains running however many are heard.** *Read from code:* one
+`voice2` chain (an always-running tone, two filters, a panner) is started for every entry in `VOICES` (line 78923),
+and `voicesAt(n)` (78867) only decides which of them are allowed to speak. Whether stopping the unheard ones saves
+measurable time: *not measured.*
 
-- How sure: **measured** on a desktop (perf_check.json `js`); the phone figure uses the team's usual "4 to 5 times
-  slower" rule of thumb, which is an estimate.
+**C28. The echo is a costly kind.** *Read from code:* a convolution echo with a 1.8 second stereo tail (lines
+78292-78296, 78307). Its share of C26's cost: *not measured.*
 
-### For weaker phones only: size and memory
+### 2.6 What the picture test can and cannot prove
 
-The game file is 8.9 MB, it holds about 93 MB of working memory after visiting the decks, and opens in a little over
-3 seconds on a desktop (so perhaps 10 to 15 on a weak phone: **guess**). None of this causes heat, but on a weak
-phone with little memory it can cause a slow start or the browser closing the page. It is Stage 3 material.
+**C29. The picture test already skips drawing most frames, and the game does not mind.** `cadet_test.py` steps the
+game by hand and draws only the last frame of each step (lines 23, 32, 82-87). So the game's state does not depend
+on every frame being drawn. This is what makes "skip a drawing nobody can see" safe in principle.
 
----
+**C30. The picture test compares whole-page screenshots at desktop size with a hand-stepped clock.** It can prove
+"the picture is the same" for anything visible in its shots. It cannot see how smooth motion is, and it does not
+open the device at phone size. Some proofs in Part 3 need one or two shots added.
 
-## 3. The options
+### 2.7 Checklist for the reviewer
 
-"Gain" is my judgement of how much heat and choppiness it removes: large, medium or small. "Work" is how much
-building and testing. "Where" says whether it belongs in a Battery saver setting in the normal game, only in Lite, or
-for everyone because nobody would see the difference. **None of these touches the rules of the game or the number
-of people.**
-
-| # | Option | What the player notices | Gain, and why | Work | Risk | Where |
-|---|---|---|---|---|---|---|
-| 1 | **30 pictures a second** (today: 60 or 120) | Movement and camera turns are a little less silky. Still pictures look the same. Most phone games run at 30 or 60 | **Large.** A quarter of the drawing on a 120 Hz phone, half on a 60 Hz one. Processor work drops the same way | Small. Already built as a preview (`#pfcap-30`); needs the side loops included and a setting | Low. The game already runs at different rates on different phones | Battery saver (and on in Lite) |
-| 2 | **Softer 3D picture** (draw at 1.5, or 1.25, instead of 2) | The ship very slightly softer. All text, buttons, Mail and the device stay sharp, because they are not part of the 3D picture | **Large.** 44% fewer dots at 1.5; about 60% fewer at 1.25. Measured 22 to 41% less drawing work at 1.5 in the test browser | Small. 1.5 is already built as a preview (`#pfpr`); needs to be changeable while playing | Low | Battery saver; Lite goes lower |
-| 3 | **Rest when nothing needs drawing**: no redrawing while paused; a slow rate under the title screen; a slower rate or a smaller drawn area while the device covers the screen | Nothing while paused (a still picture is a still picture). Under the device, the strip of ship above it moves less smoothly | **Medium.** Depends on how much time is spent paused or in the device. A paused game would cost almost nothing, so a pause really cools the phone | Small for pause and title. Medium for the device | Low for pause. Medium under the device (time still runs there, so the picture must stay honest) | Everyone for pause and title; Battery saver for the device |
-| 4 | **Cheaper shadows**, in steps: (a) redraw the shadows every second or third picture; (b) a half-size shadow picture; (c) no real shadows, a soft dark patch under each person instead | (a) barely visible; (b) slightly blockier shadow edges; (c) clearly plainer: furniture no longer casts shadows | **Medium, to be measured.** Off altogether nearly halves the drawing commands and triangles in a busy room. (b) alone measured small | (a) small to medium; (b) built as a preview (`#pfsh`); (c) medium | (a) low to medium (a shadow could trail a fast mover); (c) low | (a), (b) Battery saver; (c) Lite |
-| 5 | **Simpler crew at a distance** (same number of people): the less detailed body from nearer the camera, the coarsest body in any busy room, and crowd members stop casting full shadows | People further from you look slightly simpler; small parts like badges vanish at a distance | **Medium in busy rooms**, where the heat is worst. Small in quiet ones | Medium. The three detail levels already exist; this changes when each is used | Low to medium. Must be checked by eye in the big events | Battery saver (mild) and Lite (stronger) |
-| 6 | **Plainer surfaces** (a simpler lighting recipe for walls, furniture and people) | Flatter, less glossy materials; highlights go. Colours would need a tuning pass to stay cosy | **Medium to large on weak graphics chips. Guess, needs measuring** | Medium to large | Medium. Every picture changes, so it needs a full look-over deck by deck | Lite only |
-| 7 | **No edge smoothing** | Stair-steps on slanted edges. Worse when combined with a softer picture | **Unknown on phones** (large in the test browser, but phones do this cheaply) | Small (built as `#pfaa`), but needs a reload to change | Low | Lite only, and only if measured to help |
-| 8 | **Solid buttons instead of frosted glass** | Buttons and the HUD panel lose the blur behind them | **Small to medium. Guess** | Small | Low | Battery saver |
-| 9 | **Lighter sound**: a cheaper echo, fewer overlapping voices in the mess murmur, a cap on how many sounds play at once, and a lower sound resolution | Slightly drier, slightly duller sound. The murmur of a full mess is a little thinner (the people are all still there) | **Small for heat, medium for the crackle**, because it gives the sound more room on a busy processor | Small to medium | Low to medium. The sound was tuned with care; the owner should hear before and after | Battery saver |
-| 10 | **Automatic step-down**: the game notices when pictures start arriving late and lowers sharpness, then the frame rate, by itself; and steps back up when the phone recovers | Usually nothing. Occasionally the picture softens a little during a long session | **Medium.** Catches the heat before it becomes choppiness | Medium | Medium. It must not flip back and forth | Stage 2; a third choice in the setting ("Auto") |
-| 11 | **Spread out the calendar's big jobs** (midnight planning, event start and end) over many frames | Nothing, except that the short freezes go away | **Small for heat, medium for "things get weird"** | Medium to large; belongs to the simulation's owners | Medium. Must be proved to give exactly the same plans | Everyone (no visible change) |
-| 12 | **Fewer ambient extras**: dust motes, steam wisps, the device's screen flicker | Slightly less atmosphere | **Small** | Small | Low | Lite only |
-| 13 | **Smaller and faster to open** (smaller textures, less kept in memory) | A quicker start on weak phones; slightly blurrier surfaces close up | **None for heat.** Helps weak phones start and stay open. Needs measuring | Medium to large | Medium | Lite only (Stage 3) |
-
-**Ruled out, because they would change the game:** fewer crew, smaller crowds, updating the crew's lives less
-often, or simplifying what happens on other decks. The game's own thinking is already cheap (finding 8), so there is
-nothing worth risking there.
+1. Open each line number in C1-C8 and confirm the code says what is claimed, especially C3 (stars and fans under
+   pause), C5 (the sheet is opaque and edge to edge), C7 (the list of loops is complete: search
+   `requestAnimationFrame(`), and C8 (nothing else would make a still scene truly still).
+2. Check C12, C15, C18 and C22's second half against perf_check.json. Check C6, C10, C21 and C22's first half
+   against plans/perf-0996.md. Check C24-C26 against DEV_NOTES line 2590.
+3. Challenge C14 and C16, which rest on reading alone. C16 rests on a comment, not on the merge code itself.
+4. Challenge C23. It is an inference. Is there any other explanation the records do not rule out?
+5. Confirm nothing in Part 3 changes what the simulation decides, and nothing in Part 4 does either.
 
 ---
 
-## 4. Recommendation
+## 3. The normal mode: what can be done without changing one pixel
 
-### One game with a Battery saver, plus a Lite link made from the same file
+The owner expected there might be little left here, and said that would be an acceptable answer. **For heat during
+ordinary play, that is the answer.** While you are walking round the ship with the screen in view, the cost is the
+drawing itself (C10-C15), and every lever on drawing changes the picture. The game's own thinking is already lean
+(C18, C19). What is left falls into three groups: moments when a drawing cannot be seen, freezes, and small tidying.
 
-I recommend **both, but as one game, not two**:
+"Proved by" says how each would be shown to be pixel-identical. The standard proof is the project's own:
+`cadet_test.py OLD NEW` must report ALL IDENTICAL.
 
-1. **A "Battery saver" setting inside the normal game** (Settings on the device: Off, On, and later Auto). It is
-   saved on the phone like the sound setting, not in the game save. Off is today's picture exactly.
-2. **"Starship Cadet Lite" as a second link to the same game file** with Battery saver switched on from the first
-   start and the deeper Lite-only cuts (options 4c, 6, 7, 12, 13) enabled. It is produced from the main game by a
-   switch, not kept by hand as a separate file.
+### 3.1 The one large item, which needs the owner's ruling
 
-Why not a truly separate Lite file: the game is about 81,000 lines and changes daily. A second copy would need every
-fix made twice and every test round run twice, and the two would drift apart. That drift is exactly how gameplay
-stops being "the same". With one file and a switch, the part of the game that decides what happens is literally the
-same code in both.
+**N1. Hold 120 Hz screens to 60 pictures a second.**
+- What: on a 60 Hz phone, nothing changes at all. On a 120 Hz phone the game draws 60 pictures a second.
+- Is it identical? **Every picture drawn is exactly the same picture.** There are half as many of them, so motion
+  and camera turns are a little less silky on a fast screen. It changes smoothness, not the image. Whether that
+  counts as "visually identical" is the owner's call, and I list it as question 1, not as a given.
+- Proved by: cadet_test ALL IDENTICAL (its clock is hand-stepped, so it cannot even see the cap); `captest2.py`
+  for the frame count.
+- Gain: **large** on 120 Hz phones (half the drawing and half the game's thinking per second; C6). None on 60 Hz.
+- Risk: low. Effort: small (built; it should be widened to the nine side loops, C7).
+- Confidence: high that it halves the work on a 120 Hz screen. Not known: whether the owner's phone runs the game
+  at 120 at all.
 
-Why a setting in the normal game as well: the owner's own phone is a high-end one and needs this too. People should
-not have to pick the "weak phone" version to stop their good phone getting hot.
+### 3.2 Drawings nobody can see
 
-### Stage 0: find out, before building anything (about an hour of the owner's time)
+**N2. With the device open on a phone, draw only the strip of ship that shows above it.**
+- What: tell the graphics chip to colour only the top part of the screen while the opaque sheet hides the rest (C5).
+- Is it identical? Yes for every visible dot, provided the drawn area reaches a little under the sheet's rounded top
+  corners and the full picture is drawn again on the frame the device closes.
+- Proved by: a new pair of shots in cadet_test (or device_check) at 390 by 844 with the device open: old and new
+  page screenshots identical; and a shot on the first frame after closing.
+- Gain: **medium, only while the device is open**: up to about two thirds of the per-dot work. The shadow pass and
+  the triangle work are not reduced. Mail, Schedule, Needs and Settings all live in the device, so this is real
+  playing time.
+- Risk: low to medium (the camera already shifts while the sheet is open, `deviceFrameStep` 12520-12530; the two
+  must agree). Effort: small to medium. Confidence: medium (the saving depends on dots being the main cost on phones,
+  which C10 supports but a phone has not confirmed).
 
-- **What happens:** the heat test in section 5, using the preview words that already exist. Two sessions: the game
-  as it is, and the game with `#pfcap-30.pfpr` added to the link (30 pictures a second and the softer picture).
-- **Decision for the owner:** none yet. The result tells us whether Stage 1 is enough for the owner's phone or
-  whether Stage 2 is needed straight away.
+**N3. Do not draw under the title screen.**
+- Is it identical? Yes: the title is opaque and covers everything (C4). The first picture must still be drawn before
+  the title lifts (the loading bar waits for it, `titleStep`, line 80979).
+- Proved by: title_check's shots identical; cadet_test identical.
+- Gain: **small** overall (a short time), but it stops the phone warming up before play even starts.
+- Risk: low. Effort: small. Confidence: high.
 
-### Stage 1: the safe quick wins (Battery saver, first version)
+**N4. While paused, stop drawing.**
+- Is it identical? **Not quite, and this needs the owner's yes.** Today the stars keep drifting and fans keep
+  turning behind the dimmed pause card (C3). If drawing stops, they hold still until Resume. Everything else under a
+  pause is already still. I would call it more correct (the card says "The ship waits for you"), but it is a
+  visible difference, so it is question 2.
+- Proved by: cadet_test identical (it does not pause); a new shot proving the first frame after Resume is identical
+  to today's.
+- Gain: **large while paused, none otherwise.** A pause would cost the phone almost nothing, so pausing becomes a
+  real way to let it cool.
+- Risk: low. Effort: small. Confidence: high.
 
-- **What gets built:** the Settings row; 30 pictures a second for all the game's loops (option 1); the softer picture
-  at 1.5 (option 2); no redrawing while paused and a slow rate under the title (option 3, for everyone); solid
-  buttons (option 8); the Shadows button's choice remembered; shadows at half size and redrawn less often
-  (options 4a and 4b) if the measurements say they help.
-- **How it is tested:**
-  - With Battery saver off, the picture test must come out identical to the build before. This proves the normal
-    game is untouched.
-  - A new check: run the same ship days with Battery saver off and on and compare a fingerprint of the simulation
-    (where every crew member is, what they are doing, the clock, the game's random sequence). They must match. This
-    is the proof that the gameplay is identical, and it is rerun on every build.
-  - The full round of checks, as for any change.
-  - **The owner's heat test on a real phone** (section 5), saver off against saver on.
-- **Decisions for the owner:** Is 30 pictures a second acceptable to look at? (It can be tried today with
-  `#pfcap-30`.) Should Battery saver be off or on by default in the normal game? What should the setting be called?
+### 3.3 Freezes
 
-### Stage 2: the crowd, the sound and the automatic mode
+**N5. Spread the calendar's big jobs over many frames** (midnight planning; an event starting or ending; C21).
+- Is it identical? Yes for pixels, and it must also be identical for the plans themselves. The plans are worked out
+  from fixed inputs, so making them early or in pieces should give the same plans.
+- Proved by: cadet_test identical; day_check, events_check and food_check unchanged; and a direct proof in the style
+  of `fxverify.py`: every plan made in pieces compared with the plan made in one go, zero differences.
+- Gain: **none for heat. It removes the short freezes**, which matter more on a hot phone and can cause a gap in
+  the sound.
+- Risk: medium (it is inside the simulation's planning, the one place where "gameplay identical" must be proved,
+  not assumed). Effort: medium to large; it belongs to the simulation's owners. Confidence: high that the freezes
+  exist (measured on 0.99.5; the cause is still in today's code).
 
-- **What gets built:** simpler crew at a distance and cheaper crowd shadows (option 5); lighter sound (option 9);
-  savings while the device is open (rest of option 3); the automatic step-down (option 10); the softer picture going
-  down to 1.25 if needed.
-- **How it is tested:** as Stage 1, plus a by-eye look at the biggest gatherings (Sunday dinner, the Captain's
-  address, quiz night, the Line supper) with before and after pictures for the owner; the sound check plus a
-  listening page for the owner (before and after); the heat test again, this time 60 minutes including a busy dinner.
-- **Decisions for the owner:** approve the look of the simpler distant crew; approve the lighter sound by ear;
-  choose whether Auto becomes the default.
+### 3.4 Shadows
 
-### Stage 3: the Lite link for weak phones
+**N6. Reuse the shadow picture when nothing changed.** *Finding: there is nothing to reuse during play* (C14).
+People sway, so their shadows change every frame. The only time the shadow picture is truly unchanged is under a
+pause, which N4 covers better. Gain: none. Not proposed.
 
-- **What gets built:** the Lite-only cuts: soft patches instead of real shadows (4c), plainer surfaces (6), no edge
-  smoothing if it measures well (7), fewer ambient extras (12), smaller and faster to open (13); the calendar's big
-  jobs spread out (11), which benefits both versions; the Lite link published separately.
-- **How it is tested:** as before, plus a deck-by-deck look-over for the owner, because every picture changes; and
-  it needs **a real weak phone** to test on. The test machines cannot stand in for one. If the owner or a friend has
-  an older or cheaper phone, that phone becomes the target.
-- **Decisions for the owner:** which weak phone is the target; how plain is too plain (from side-by-side pictures);
-  whether Lite and the main game should be able to pass a save between them (today each link keeps its own saves; the
-  "Download my save" feature could carry one across).
+**N7. Keep the still furniture's shadows, and redraw only the movers' shadows on top.**
+- What: while the sun has not stepped (you are standing still or the camera has settled), the still part of the
+  shadow picture is the same as last frame. Keep it, and each frame add only people, doors and carts.
+- Is it identical? In principle yes: the same depths end up in the shadow picture. In practice it needs a custom
+  shadow pass inside the graphics library (the pass is already wrapped once, line 3241), and "identical" would have
+  to be proved dot for dot.
+- Proved by: cadet_test identical, including its shots while walking and turning (the kept part must be thrown away
+  correctly whenever the sun steps).
+- Gain: **unknown, possibly small.** The still part is already down to 30-60 cheap draws (C13). Measure the split
+  first (M5).
+- Risk: medium to high. Effort: large. Confidence: low. **Do not build without the measurement.**
 
-Each stage follows the project's usual way of working: stop, publish a playable build, show pictures, report the
-test results, and wait for the owner's sign-off before the next.
+### 3.5 Sending less that is off screen
+
+**N8. Split the deck-wide furniture pieces so parts off screen are not sent** (C16).
+- Is it identical? The same triangles land on the same dots. Drawing order inside a material changes, which is safe
+  for solid surfaces under the project's "no coplanar surfaces" rule; see-through pieces would be left as they are.
+- Proved by: cadet_test identical on every deck.
+- Gain: **unknown.** It trades fewer triangles for more drawing commands, and the busy rooms are already close to
+  the 450-command budget (perf_check.json: up to 311 in the wide phone view). Measure first (M6).
+- Risk: medium. Effort: medium. Confidence: low.
+
+### 3.6 Sound, made the same with less
+
+**N9. Stop the mess-murmur voices that are not being heard** (C27).
+- Is it the same? Same sound to the ear (the voices are random each time anyway, so no two runs are sample for
+  sample alike). No pixels involved.
+- Proved by: sound_check; `mess_rec.py` recordings before and after at 0, 1, 3, 24 and 39 crew, levels matching;
+  `cost.py` for the saving.
+- Gain: **small for heat; possibly useful against crackle** in a half-full mess. Unmeasured.
+- Risk: low to medium (the sound was tuned with care). Effort: small to medium. Confidence: low to medium.
+
+**N10. Fewer sound parts for the same short sounds** (the "900 a minute", C24).
+- Finding: the earlier study already showed that finished parts cost the sound nothing (C25). Making fewer would
+  save a little tidying-up work on the main processor, not the sound's own time. Gain: **small.** Effort: medium.
+  Confidence: medium that it is small. Not worth doing on its own.
+- The sound's real steady costs (the echo, the number of voices, C26-C28) can only be cut by changing how it
+  sounds. That belongs in Light mode (L8), not here.
+
+### 3.7 Small tidying
+
+**N11. One frame scheduler for the nine side loops; skip each while its subject is hidden** (C7).
+- Is it identical? Yes, if they keep their present order. Proved by: cadet_test, interactions_check, clothes_check
+  and bubble_check unchanged.
+- Gain: **very small** on its own. Its real value is that any cap (N1, or Light mode's) then applies to everything
+  evenly. Risk: low to medium (order). Effort: small to medium. Confidence: high.
+
+**N12. Remove the remaining per-frame leftovers** (C20) and skip repainting wall screens when none is in view
+(81217). Identical; proved by cadet_test. Gain: **very small** (an earlier pass measured the whole remaining
+opportunity at under a tenth of the frame's code, C19). Effort: small. Confidence: high that it is small.
+
+### 3.8 Ranked, with confidence
+
+| Rank | Item | Gain | When it helps | Confidence | Needs the owner? |
+|---|---|---|---|---|---|
+| 1 | N1 60 on 120 Hz screens | Large | All play, 120 Hz phones only | High | **Yes: does it count as identical?** |
+| 2 | N2 draw only the visible strip under the device | Medium | While the device is open, phones held upright | Medium | No |
+| 3 | N4 no drawing while paused | Large, but only while paused | Paused | High | **Yes: stars and fans hold still under pause** |
+| 4 | N5 calendar freezes spread out | No heat; removes freezes | Midnight, event start and end | High they exist | No |
+| 5 | N9 unheard murmur voices stopped | Small | In the mess | Low to medium | No (the sound seat should hear it) |
+| 6 | N3 no drawing under the title | Small | At start-up | High | No |
+| 7 | N7 keep still shadows | Unknown | Standing still | Low | No; measure first |
+| 8 | N8 split furniture pieces | Unknown | Zoomed in | Low | No; measure first |
+| 9 | N11, N12, N10 tidying | Very small | Always | High that it is small | No |
+| - | N6 reuse whole shadow picture | None | - | High | - |
+
+**Plainly:** without N1, the normal mode will not run noticeably cooler while you are actually playing. N2, N3 and
+N4 give the phone rests; N5 removes freezes; the remainder is housekeeping. Earlier passes are why: plans/perf-p4-plan.md
+(shadow stand-ins, still things frozen, posing only who is on screen), plans/opt-plan.html and
+plans/handover-opt-render.md (shaders kept, deck builds, "lighter busy frames: parked, measured small"), and
+plans/perf-0996.md (no leak; one calendar stall fixed).
 
 ---
 
-## 5. What must be measured before committing
+## 4. Light mode: holding 60 with a cheaper picture
 
-### The owner's heat test (only a real phone can do this)
+Everything in this part happens **only when the player turns the switch on**. With it off, none of it runs.
 
-Do it twice, on different days or after the phone has fully cooled: once with the normal game, once with the saver
-(for Stage 0: the same link with `#pfcap-30.pfpr` on the end).
+### 4.1 What "hold 60" needs
 
-1. Start with a cool phone: not charging, not just used for something heavy, case on or off but the same both times,
-   screen brightness the same both times. Note the battery percentage.
-2. Open the game with the Dev link. Open the Dev panel, Speed tab. Go somewhere busy (the mess at a meal is best).
-3. Take a screenshot of the Speed card at the start, then at 15, 30 and 45 minutes. Keep playing normally in between.
-4. Each time, note in a word or two: how warm the back of the phone feels (cool, warm, hot, too hot to hold
-   comfortably), and whether the sound has crackled.
-5. At the end, note the battery percentage again. The battery used is the best simple stand-in for heat.
+A picture every sixtieth of a second leaves 16.7 thousandths of a second for everything.
 
-What to look at on the Speed card: "Frames ... a second" and "Game code a frame". If frames per second fall over the
-45 minutes while game code stays about the same, the phone is throttling from heat (what I expect). If game code
-per frame climbs steadily too, something in the game is growing after all and the plan needs a new first step.
-The very first screenshot also tells us whether the owner's phone really runs the game at 120 pictures a second.
+- **The graphics chip's share** is the big one and the one heat comes from. It is cut by fewer dots (L2), cheaper
+  dots (L3, L6, L7) and fewer triangles (L3, L4).
+- **The processor's share** is the game's code (perhaps up to 12 on a mid phone at Sunday dinner, C18) plus the
+  graphics library's own work for each drawing command (313 at dinner, C12; its cost on a phone is not measured, see
+  M3). On a weak phone at a big gathering this side could be the limit, and the only Light-mode lever on it is fewer
+  drawing commands: no shadow pass takes 313 down to 171.
+- Where a phone still cannot hold 60, the owner's rule applies: it dips, and that is allowed.
 
-### Measurements for the team, once the machine is free
+### 4.2 The options inside Light mode
 
-1. **A long-session check on today's build** (the last deep one was on 0.99.5): 40 ship days and several real hours,
-   watching memory, object counts, page elements, timers and sound parts. Confirms there is still no leak.
-2. **Drawing work for each option on today's build** in the busiest scenes, one option at a time and together: 30
-   and 60 cap, sharpness 1.5 / 1.25 / 1.0, shadows half-size / every other frame / off, coarse crowd, no crowd
-   shadows. (Test-browser figures: good for ranking options, not for promising phone results.)
-3. **Shadows off and blur off on a real phone**, read from the Speed card: the test browser cannot judge either.
-4. **The sound's share of the processor** with each lighter-sound step, using the sound seat's existing probes.
-5. **The calendar stalls on today's build**: are the midnight and event-start freezes still there, and how long?
-6. **Opening time and memory on a real weak phone**, read from the Speed card's "Opening" line.
+| # | Option | What the player notices | Gain, and why | Work | Risk |
+|---|---|---|---|---|---|
+| L1 | **Stop at 60** on faster screens | Motion a little less silky on a 120 Hz phone. Nothing on a 60 Hz phone | **Large on 120 Hz** (half the pictures, C6). None on 60 Hz | Small (built; widen to the side loops) | Low |
+| L2 | **Softer 3D picture**: draw at 1.5 instead of 2 | The ship very slightly softer. Text, buttons, Mail and the device stay sharp (they are not part of the 3D picture) | **Large.** 44% fewer dots; measured 22-41% less drawing work (C10) | Small (built as a preview; needs to change live) | Low |
+| L3 | **Simpler shadows**, in steps to be chosen from measurements: half-size; redrawn every second picture; or a soft dark patch under each person with no cast shadows | Half-size: slightly blockier edges. Every second picture: barely visible. Patches: clearly plainer, furniture casts no shadow | **Medium to large, to be measured.** Patches remove the whole second drawing of the scene: nearly half the commands and triangles in a busy room (C12, C15) | Small to medium | Low to medium |
+| L4 | **Simpler crew at a distance** (same number of people): the lighter body from nearer the camera, the coarsest body in any busy room | People further off look slightly simpler; tiny parts such as badges vanish at a distance | **Medium in busy rooms**, where it is hottest (C15) | Medium (the three levels exist; this changes when each is used) | Low to medium; check by eye at the big events |
+| L5 | **Plain buttons instead of frosted glass** | Buttons and the HUD panel lose the blur behind them | **Small to medium. Guess** (C17) | Small | Low |
+| L6 | **Automatic sharpness**: if pictures start arriving late, step the 3D sharpness down (1.5, then 1.25, then 1.0) and back up when there is room | Usually nothing. Under strain the ship softens a little instead of stuttering | **Medium.** This is the lever that actually holds 60 | Medium | Medium (it must not flip back and forth) |
+| L7 | **Plainer surfaces** (a simpler lighting recipe) | Flatter, less glossy materials. Colours need a tuning pass to stay cosy | **Medium to large on weak chips. Guess** (C11) | Medium to large | Medium (every picture changes; deck-by-deck look-over) |
+| L8 | **Lighter sound**: a cheaper echo, fewer murmur voices at once, a lower cap on overlapping sounds | Slightly drier sound; a full mess a little thinner (everyone is still there) | **Small for heat; medium against crackle** (C26-C28) | Small to medium | Low to medium; the owner should hear before and after |
+| L9 | **No edge smoothing** | Stair-steps on slanted edges, worse with a softer picture | **Unknown on phones** (C10's source measured it large in software but warns phones do this cheaply) | Small, but needs a reload | Low |
+| L10 | **Fewer ambient extras** (dust, steam) | A little less atmosphere | **Small** | Small | Low |
 
-### Open questions for the owner
+Ruled out in both modes, because they would change the game: fewer crew, smaller crowds, updating the crew's lives
+less often, simplifying what happens on other decks.
 
-1. Which phones should "weaker phones" mean? A model or two, or "any phone from the last five years", sets how deep
-   Stage 3 has to go.
-2. Does the heat come on both with the phone folded and unfolded? Unfolded draws about two and a half times the
-   dots, so the saver may need to be stronger there.
-3. Do you usually play while charging? Charging adds its own heat and would change the test.
-4. Is 30 pictures a second acceptable to you? If it feels too choppy when turning the camera, 60 on your phone is
-   still half of today's work, and we lean harder on the other options.
-5. Should Battery saver be something the player turns on, or should the game switch it on by itself when it notices
-   the phone struggling (with a note saying so)?
-6. Is a slightly plainer sound acceptable in Battery saver, given it is the best defence against the crackle?
-7. Do you want Lite as a separate link with its own name, or is a setting inside the one game enough for now?
-8. Earlier (2026-10-21) you said "don't change the look of the game", and on 2026-11-01 you parked the four speed
-   options. I have read this request as lifting that for a saver mode and for Lite only, with the normal game's
-   look untouched when the saver is off. Please confirm.
+### 4.3 Stages for Light mode
 
-### What I am unsure about
+- **Light 1 (the safe core):** the switch; L1; L2 at 1.5; L5; the HUD Shadows button's choice remembered; L3's
+  gentlest step that the measurements support.
+- **Light 2 (holding 60 under strain):** L6; L4; L3's stronger step if needed; L8.
+- **Light 3 (weak phones):** L7; L9 and L10 only if measured to help. This stage needs a real weak phone to judge.
 
-- **How much cooler, in real terms.** All the gains above are in "work asked of the phone". How that turns into
-  temperature, and how long before throttling starts, differs by phone and is not known until the heat test is done.
-- **Whether the owner's phone really runs the game at 120.** If its browser already holds it to 60, the cap gives
-  half the benefit I describe and the softer picture matters more.
-- **The cost of shadows, frosted buttons and realistic surfaces on a real phone.** The test machines have no real
-  graphics chip, so these three are informed guesses until measured on a phone.
-- **Whether the crackle is entirely the processor running out of time.** The evidence points that way, but it has
-  not been confirmed on the owner's phone.
-- **Anything added since build 0.99.5** has only had the short leak check, not the long one.
+### 4.4 Is there still a case for 30?
+
+Not as the target. The owner has set 60, and the stages above are built to hold it.
+
+One honest case remains for 30 as a separate, optional extra that is off unless the player chooses it: it is the
+only lever that halves **both** the graphics chip's work and the processor's work together, with no further loss of
+picture quality. On a phone that cannot reach 60 even at Light mode's lowest settings, a steady 30 looks and feels
+better than a rate that wobbles between 35 and 55. And for someone on a long journey with no charger, it roughly
+halves the remaining draw. If kept, it should be its own line under the Light mode switch (for example "Longest
+battery: 30 pictures a second"), never switched on by the game itself. If the owner would rather not have it at
+all, nothing else in this plan depends on it. Question 4.
+
+### 4.5 The switch: its name and where it lives
+
+**The name.** "Light mode" will be read by many people as a bright colour theme (as in "light mode / dark mode").
+I suggest **"Lighter graphics"**, with one line under it: "Keeps your phone cooler and the battery longer. The game
+plays the same." Alternatives: "Cool running", "Battery saver". Question 5.
+
+**Where it lives.**
+
+- **Stored on the phone, not in the game save**, under its own key, the way the sound's On/Off and Volume are
+  (`S.prefs`, lines 80086-80091, key separate from the save). Then it exists before any save does, survives a new
+  game, and is the same for all three save slots.
+- **Read at the very start of the page**, before the picture is set up. The page already reads storage that early
+  for the title screen (the `ls` helper, line 361), and the drawing is set up just after (lines 432-440). Reading
+  it there means even things that can only be chosen at start-up (edge smoothing, L9) can follow the switch.
+- **Shown in two places, one stored value:** in the title screen's cut-down Settings on a first run (decision 6),
+  and in the device's Settings (`deviceApp({ id: 'settings' ...`, line 13538) once the player has the device.
+  Sound On/Off and Volume are the other obvious "before you play" settings for that cut-down page.
+- **Changing it mid-game** should take effect at once for everything that can change live (rate, sharpness,
+  shadows, glass, crowd detail, sound) and say "applies next time you open the game" for anything that cannot.
+
+### 4.6 How Light mode is proved not to change the game
+
+1. **Switch off: pixel-identical.** `cadet_test.py OLD NEW` ALL IDENTICAL, as for any change.
+2. **Switch on: the same game.** A new check runs the same ship days with the switch off and on and compares a
+   fingerprint of the simulation: where every crew member is, what they are doing, the clock, and the game's random
+   sequence. They must match exactly. An earlier engineer used this method for the crowd (plans/handover-performance.md,
+   0.27.27, "a fingerprint of crew positions, poses and `R()` matches across builds").
+3. **Switch on: looked at.** Every picture differs by design, so the owner sees before-and-after pictures of the
+   busiest scenes before each Light stage is accepted.
+4. **The full round of checks**, as for any change.
+
+---
+
+## 5. The order of work
+
+1. **Review of this analysis.** A reviewer works through 2.7. Claims that fail are corrected before anything else.
+2. **Measure** (Part 6), once the machine is free. No building. The results replace every "guess" and "unknown"
+   above with a number, and decide the open choices (which shadow step, whether N7 and N8 are worth anything).
+3. **Plan.** A short build plan from the measured results, for the owner's sign-off, with the answers to Part 7.
+4. **Build, normal mode first** (pixel-identical work: N2, N3, N11, and N1 and N4 if the owner says yes; N5 with the
+   simulation's owners). Each piece: cadet_test ALL IDENTICAL, the full round, then review.
+5. **Build Light 1, then Light 2, then Light 3**, each one stopping for the owner's review with a playable build,
+   before-and-after pictures and the test results, as the project always does.
+6. **Optional, whenever the owner wishes:** the phone heat test (6.3) to confirm the real-world gain.
+
+---
+
+## 6. What to measure
+
+### 6.1 Rules for measuring
+
+One script at a time, never alongside a test round (perf_check's own notes: load and timing figures jump when
+other checks run). All on build 0.99.97 or its successor, with the build's sha256 written beside every result.
+Results go in one file, `plans/lite-measure.md`.
+
+### 6.2 The list for when the machine is free
+
+| # | What | Script | Scenes and settings | Numbers to record | Decides |
+|---|---|---|---|---|---|
+| M1 | Today's baseline | `perf_check.py NEW.html` | All its scenes and views | `calls`, `gl`, `tris`, `js`, `crew` per scene; `load`; `long`; `trip` | The starting line for everything |
+| M2 | Still no leak on today's build | `plans/perf-0996-probes/long.py BUILD 40 OUT.json`, `long2.py BUILD 40 OUT.json`, `realtime.py BUILD 12 OUT.json`, `reload.py` with a late save | 40 ship days; 12 unbroken ship hours in the mess; a late save reloaded | Game code per frame, worst frames, memory after clean-up, geometries, textures, scene objects, page elements, timers, listeners, save size, on days 1, 10, 20, 30, 40 | Whether C22 still holds (last deep run was 0.99.5) |
+| M3 | The processor's cost of drawing | A small new probe beside `perf_check.py` (time spent inside `renderer.render`, picture not waited for) | Sunday dinner, quiz night, the Line supper, the storm party; portrait and trifold-open; shadows on and off | Milliseconds inside `renderer.render` per frame, with `gl` | 4.1: whether drawing commands limit 60 on weak phones |
+| M4 | Drawing work per Light option | `plans/perf-0996-probes/vis.py BUILD OUTDIR variants twice`, extended with new variants | Sunday dinner (67 crew), the Captain's address (48), quiz night (55); phone 390 by 844 at 3x, folded, unfolded. Variants: today; sharpness 1.5, 1.25, 1.0; shadow 1024; shadows every second frame; shadows off; coarse crowd; far crowd from 5 tiles; crowd casting no shadows; plain surfaces (a quick trial swap); glass off; and the Light 1 and Light 2 sets together | Drawing work (median of 7) and the before/after pictures for each | Which steps go into Light 1, 2, 3 |
+| M5 | What the shadow pass is made of | A small new probe: count commands and triangles in the shadow pass by kind | The same three scenes, and an empty room | Shadow-pass draws and triangles: stand-ins, crowd, full bodies, doors, other | Whether N7 is worth anything; how much L3 and L4 can save |
+| M6 | How much is sent but off screen | A small new probe: per drawn piece, triangles inside and outside the view | Each deck by the lift and in its busiest room, usual zoom 1.5 and widest 0.7 | Triangles sent, triangles in view, per material piece | Whether N8 is worth anything |
+| M7 | Frame cap behaviour | `plans/perf-0996-probes/captest2.py BUILD`, extended to count the nine side loops | A 120 Hz test clock, 10 seconds, cap 60 | Main-loop frames and each side loop's calls | N1, L1, N11 |
+| M8 | Calendar freezes on today's build | `plans/perf-0996-probes/hitch.py BUILD 13 7 OUT.json` and `hitch2.py` | Days 13 to 19 in real time (covers the diplomatic visit) | Every frame over 25 ms: when, how long, which function | Whether N5 is still needed and how big |
+| M9 | The sound's cost, part by part | `plans/sd5-probes/cost.py BUILD 2`, plus `long_audio2.py BUILD 20` | Hum; plus music; plus the mess at the rush; then again with the echo bypassed, and with only the heard murmur voices running | Sound-thread processor share per part; dropouts; late starts | N9, L8 |
+| M10 | The device-open saving | `vis.py` with a variant that draws only the top 34% | Phone portrait, device open, the mess and the junior common room | Drawing work, full against strip | N2 |
+| M11 | Frosted glass | Cannot be measured in the test browser | - | - | L5 stays a guess until a phone reading (6.3) |
+
+Roughly half a day of machine time in total, in pieces. M3, M5, M6 and the extensions to M4, M7 and M10 are small
+new measuring scripts (not game changes) and would live in `plans/lite-probes/`.
+
+### 6.3 Optional later: the phone heat test
+
+Not needed to start. It is the only way to turn "work saved" into "cooler phone", and the only way to settle the
+guesses on glass, surfaces and shadows on a real graphics chip. When the owner chooses: a cool phone, not charging,
+same brightness; the Dev link, Dev panel, Speed tab; a busy place; a screenshot of the Speed card at the start and
+at 15, 30 and 45 minutes; a note of how warm the phone feels and whether the sound crackled; the battery percentage
+at start and end. Once with the switch off, once with it on, on different days. If "Frames a second" falls while
+"Game code a frame" stays level, the phone is throttling from heat (C23). The first screenshot also shows whether
+the phone really runs the game at 120.
+
+---
+
+## 7. Questions for the owner
+
+1. **Does holding a 120 Hz screen to 60 pictures a second count as "visually identical" for the normal mode?**
+   Every picture is the same; there are half as many, so motion is slightly less silky on fast screens only. If
+   yes, it is the largest normal-mode saving by far (N1). If no, it lives only inside the new switch (L1).
+2. **While paused, may the stars and fans hold still?** Today they keep moving behind the dimmed pause card. If
+   they may stop, a paused game costs the phone almost nothing (N4).
+3. **Shadows inside the new switch: how plain is acceptable?** Softer shadows, or soft dark patches under people
+   with no furniture shadows? Pictures of each will come with the measurements.
+4. **Do you want the optional "30 pictures a second" extra kept** as a separate line the player can choose (4.4),
+   or left out altogether?
+5. **The name:** "Lighter graphics" (my suggestion), "Light mode", "Cool running", "Battery saver", or another?
+6. **Is a slightly plainer sound acceptable inside the switch** (L8)? It is the best defence against the crackle.
+7. **Which phones should "weaker phones" mean?** A model or two sets how far Light 3 has to go, and that stage
+   needs one such phone to judge it on.
+
+## 8. What I am unsure about
+
+- **How work saved turns into a cooler phone.** Unknown until a phone is measured (6.3).
+- **Whether the owner's phone runs the game at 120.** If its browser already holds 60, N1 and L1 give nothing there
+  and sharpness, shadows and crowd detail carry the whole gain.
+- **The cost of realistic surfaces, frosted glass and shadows on a real graphics chip** (C11, C17, C12). The test
+  browser cannot judge them well.
+- **Whether the crackle is entirely the processor running short** (C26). The records point that way; it has not
+  been confirmed on the phone.
+- **C16** rests on a code comment; I did not trace the merge code itself. M6 settles it.
+- **C14 and N7.** I am confident whole-picture reuse never applies during play. Whether keeping only the still part
+  is worth its difficulty I cannot say without M5.
+- **Whether a mid or weak phone can hold 60 at Sunday dinner even with everything in Light 2.** The processor side
+  (4.1) may be the limit, and it is estimated, not measured.
+- **Anything added after build 0.99.5** has only had the short leak check (C22). M2 closes that.
