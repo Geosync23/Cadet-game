@@ -653,6 +653,14 @@ then sharing a meal is the heart of the game, so the name says what the ship is.
 ramp), the crew's everyday chatter keeps coming back to how long each of them said it wrong, and several conversations (anyone,
 Zeke, Chef Brennan on "the eating half", the Captain) say why she is called that. Never a lecture. The shuttle is still the Tern.
 
+**0.99.101's tip decisions** (the user, 2026-12-12). The first evening's cards come in the order you live them: the tray tip the
+moment you first take a tray ("find a seat"), then your dinner, the Call home card, the Schedule tracker tip, and only then the
+bedtime tip (at the latest 21:00, or 20:00 once you are in your bunk room). The first ordinary meal eaten in company says once that
+you can talk while you eat. Day 2's evening, as you walk into your bunk room, one card says washing can be at night or in the
+morning, whenever suits: your schedule is yours to make (Day 1's two washing cards were nudges; this one hands the choice over). The
+"Tap a reply to go on" pointer and the button glow belong to conversations only: never on a list of choices such as the call-home
+booth's names. The Schedule tracker button's glow and pointer are amber, large and plain to see, and stand still with reduced motion.
+
 **0.99.98-review's decisions** (the user, 2026-12-12). Day 1's morning: Sunrise stretch keeps its time; with the
 change-your-clothes tip a second card says to use the washrooms first, with a one-time "Go to the washrooms" button that sets the
 arrow there; that evening, at a calm moment, a shower card with the same kind of button. The first three times each need gets low,

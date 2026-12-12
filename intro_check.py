@@ -581,9 +581,14 @@ def patch923(g):
     # 1: the bunk's arrow after his goodnight brings the bedtime tip, once
     g.ev("skipTo(introAbs(0, 19 * 60 + 50))"); g.step(5)
     bt = g.ev("""(() => { const I = SHIP.intro; I.done.goodnight = Math.floor(shipNow()); delete I.done.bed; INTRO_UI.bed = false; INTRO_UI.goal = false; if (typeof clearGoal === 'function' && IX_GOAL) clearGoal();
-      SHIP.device.settings.tips = true; delete SHIP.device.tipsSeen.bedtime; TIP_Q.length = 0; introBedTick();
-      return { goal: IX_GOAL && IX_GOAL.label, seen: !!SHIP.device.tipsSeen.bedtime, text: (TIP_Q.find(x => x.id === 'bedtime') || {}).text || '' }; })()""")
-    print(f"  #1 the bunk's arrow '{bt['goal']}', the bedtime tip: {bt['seen']} {bt['text'][:90]!r}")
+      SHIP.device.settings.tips = true; delete SHIP.device.tipsSeen.bedtime; delete I.done['bed101:due']; TIP_Q.length = 0; introBedTick();
+      const r = { goal: IX_GOAL && IX_GOAL.label, gate: typeof BED101_ON !== 'undefined' && BED101_ON };
+      // (0.99.101, BED101_ON) with the arrow the tip is only owed: at 19:50, with no dinner eaten, no Call home card and no tracker tip yet,
+      // it must not show; it comes at 21:00 whatever has happened (the game's own clock is put forward for the one call, then back)
+      if (r.gate) { r.early = !!SHIP.device.tipsSeen.bedtime; r.due = I.done['bed101:due'] !== undefined; const m = SHIP.time.min; if (typeof POP !== 'undefined') { POP.busy = false; POP.card = -1e9; } SHIP.time.min = 21 * 60; introBedTick(); SHIP.time.min = m; }
+      r.seen = !!SHIP.device.tipsSeen.bedtime; r.text = (TIP_Q.find(x => x.id === 'bedtime') || {}).text || ''; return r; })()""")
+    print(f"  #1 the bunk's arrow '{bt['goal']}', the bedtime tip: {bt['seen']} {bt['text'][:90]!r}" + (f" (0.99.101: owed with the arrow {bt['due']}, shown at once {bt['early']}, shown by 21:00 {bt['seen']})" if bt['gate'] else ''))
+    if bt['gate'] and (bt['early'] or not bt['due']): fail(f'#1 (0.99.101): with the bunk\'s arrow at 19:50 the bedtime tip should be owed, not shown, until dinner, the Call home card and the tracker tip have come: {bt}')
     if not (bt['seen'] and '20:00' in bt['text']): fail(f'#1: no bedtime tip with the bunk\'s arrow (sleep from 20:00): {bt}')
     # 10: Tomas's wake-up lines
     tw = g.ev("introBeatLines(INTRO_WEEK.find(b => b.id === 'd1-wash'))")

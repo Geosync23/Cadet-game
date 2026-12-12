@@ -74,3 +74,13 @@
 - A quiet moment: a good time for a shower. It keeps your Hygiene up, and the crew notice. The showers are in the washrooms on Deck 4.
 == tip.shower98.button
 - Go to the showers
+
+// (0.99.101, the user 2026-12-12) TRAY101_ON: the moment you first take a tray from the servery (the old 't:tray' tip, said at once)
+== tip.tray101
+- You have your food. Now find a seat: tap any free chair in the mess hall to sit down and eat.
+// EATTALK101_ON: the first ordinary meal you eat with someone at or near your table
+== tip.eattalk101
+- You can talk while you eat. Tap anyone sitting near you to chat: your meal carries on, and good company lifts your Social.
+// NIGHTWASH101_ON: Day 2's evening, as you walk into your bunk room for the night
+== tip.wash101
+- Washing up can be at night or in the morning, whichever suits you. Any time is fine: your schedule is yours to make.

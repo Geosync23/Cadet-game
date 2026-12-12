@@ -12522,6 +12522,13 @@ function deviceClose() { if (!DEV.open) return; DEV.open = false; DEVICE_SKIN.cl
 //   HUD's device button reads "One moment", not "No device yet".
 // TIPSET98_ON: the first morning's tracker card no longer states the heads-up's 15 minutes as a fact (it is a setting): tip.d1.trk98.1.
 const WASH98_ON = true, NEEDBTN98_ON = true, TITLESET98_ON = true, DEVHAND98_ON = true, TIPSET98_ON = true;
+// (0.99.101, the user 2026-12-12) six switches for the tips, each off = as 0.99.100 (the code is in section 21b's slot, "0.99.101: the tips"):
+const EATTALK101_ON = true;                              // a tip the first time you sit eating an ordinary meal with someone at or near your table: you can talk while you eat
+const TRAY101_ON = true;                                 // the tray tip comes the moment you first take a tray from the servery (the arrival evening too), not when the pacing next allows
+const BED101_ON = true;                                  // the arrival evening's bedtime tip waits for your dinner, the Call home card and the Schedule tracker tip (or 21:00, or your bunk room from 20:00)
+const DLGLIST101_ON = true;                              // no "Tap a reply to go on" pointer and no button glow on a list of choices (the call-home booth's names); the arrival's own conversations keep theirs
+const TRKSEE101_ON = true;                               // the Schedule tracker button's glow and pointer, bigger and brighter (amber on the dark HUD), still with reduced motion
+const NIGHTWASH101_ON = true;                            // Day 2's evening, as you walk into your bunk room: wash at night or in the morning, your schedule is yours
 const JUMP100_ON = true;                                 // TEMPORARY (0.99.100, the user): Settings' "Jump to the Last Light (beta)", section 25's jump100Go; to be removed after the user has played the event
 const TITLESET100_ON = true;                             // (0.99.100, the user: "it's blocking me out completely") the title's Settings opens even with a save whose device is not yet issued (the arrival evening), with the short list
 if (TITLESET100_ON) { const st = document.createElement('style'); st.textContent = 'body.tiDev #devHome{display:none}'; document.head.appendChild(st); }   // the device opened from the title has no Home key
@@ -15436,7 +15443,7 @@ function playerUpdate(dt, t) {
   if (crouch || bent || player.crouch) player.crouch = crouch || bent;
   const go = n.bathroom <= 0;                            // bursting (0.28.41): the '+go' pose while it's at 0 (hands full keep their hold)
   if (go || player.needGo) player.needGo = go;
-  const pn = performance.now(); popupWatch(pn); needWarnTick(pn); teachTick(pn);   // a need getting low says so (0.28.41; it replaced the two slow-walk toasts), and the teaching tips (0.28.42)
+  const pn = performance.now(); popupWatch(pn); needWarnTick(pn); teachTick(pn); if (TRAY101_ON || EATTALK101_ON || NIGHTWASH101_ON) tips101Tick(pn);   // a need getting low says so (0.28.41; it replaced the two slow-walk toasts), and the teaching tips (0.28.42)
   if (ACT) actUpdate(dt, t);
   needsSeen(); floatsTick();                             // a need that rose shows it (0.28.20; faded by frames, 0.28.23)
   actBar();                                              // and how long the activity has left (0.28.21)
@@ -43860,6 +43867,8 @@ const LINES = JSON.parse([
   '{"text":"While a long job\'s bar fills, you can open your device: check your Schedule, Mail or Schedule tracker. The work carries on.","id":"azoslg"}]',
   ',"tip.devjob97":[',
   '{"text":"This one takes a while. Good time to open your device and see what it can do.","id":"yx1sz5"}]',
+  ',"tip.eattalk101":[',
+  '{"text":"You can talk while you eat. Tap anyone sitting near you to chat: your meal carries on, and good company lifts your Social.","id":"6bv2i6"}]',
   ',"tip.eve.call":[',
   '{"text":"Your people at home would love to hear from you. The call booths are on Deck 3.","id":"4ujlfr"}]',
   ',"tip.eve.hobby":[',
@@ -43954,6 +43963,10 @@ const LINES = JSON.parse([
   '{"text":"One call home a day: the relay gives everyone aboard one call each ship day. The booths are yours again tomorrow.","id":"zsavrf"}]',
   ',"tip.tp997.tracker":[',
   '{"text":"The Schedule tracker, the target button under your needs, lists what\'s on now and next, and a few places. Tap one for an arrow; tap it again to stop.","id":"16jdnvn"}]',
+  ',"tip.tray101":[',
+  '{"text":"You have your food. Now find a seat: tap any free chair in the mess hall to sit down and eat.","id":"1463t0v"}]',
+  ',"tip.wash101":[',
+  '{"text":"Washing up can be at night or in the morning, whichever suits you. Any time is fine: your schedule is yours to make.","id":"1ak25qn"}]',
   ',"tip.wash98":[',
   '{"text":"First thing, though: use the washrooms before you dress. They are just along the corridor from your bunk.","id":"i70a1"}]',
   ',"tip.wash98.button":[',
@@ -58767,7 +58780,8 @@ function introBedTip() {
   try { tipShow('bedtime', typeof clothesText === 'function' ? clothesText('tip.bedtime', {}, INTRO_BED_TIP) : INTRO_BED_TIP); } catch (e) { /* the tips aren't ours */ }
 }
 function introBedTick() {
-  const I = SHIP.intro; if (I.done.bed !== undefined || typeof setGoal !== 'function') return;
+  const I = SHIP.intro; if (BED101_ON && I.done['bed101:due'] !== undefined) bed101Tick(I);   // (0.99.101) the bedtime tip, owed since the bunk's arrow first went up
+  if (I.done.bed !== undefined || typeof setGoal !== 'function') return;
   const now = Math.floor(shipNow()), on = ((now < introAbs(1, 0) && I.done.goodnight !== undefined) || (now >= introAbs(1, 19 * 60) && now < introAbs(2, 0))) && !(typeof flcBusy === 'function' && flcBusy(now));   // patch #26: not while First Light Cocoa is on
   const bed = typeof playerBed === 'function' ? playerBed() : '4-B1-4', pl = (DECKS[4].places || []).find(q => q.id === bed), me = player.here();
   // (reviewer 1: only when you have no arrow of your own, and it never clears one it didn't set)
@@ -58775,7 +58789,7 @@ function introBedTick() {
   if ((typeof sleeping !== 'undefined' && sleeping) || (pl && deckDef.num === 4 && Math.hypot(me[0] - pl.at[0], me[1] - pl.at[1]) <= 1.5)) {
     I.done.bed = now; if (INTRO_UI.bed) { INTRO_UI.bed = false; if (mine) clearGoal(); } return;
   }
-  if (on && !INTRO_UI.goal && !INTRO_UI.bed && !(typeof IX_GOAL !== 'undefined' && IX_GOAL)) { setGoal({ deck: 4, place: bed, label: INTRO_BED_GOAL }); INTRO_UI.bed = true; introBedTip(); }
+  if (on && !INTRO_UI.goal && !INTRO_UI.bed && !(typeof IX_GOAL !== 'undefined' && IX_GOAL)) { setGoal({ deck: 4, place: bed, label: INTRO_BED_GOAL }); INTRO_UI.bed = true; if (!BED101_ON) introBedTip(); else if (I.done['bed101:due'] === undefined) I.done['bed101:due'] = now; }
   else if (!on && INTRO_UI.bed) { INTRO_UI.bed = false; if (mine) clearGoal(); }
 }
 const introWalker = () => typeof DECK_CREW !== 'undefined' ? DECK_CREW.find(a => a.p && a.p.id === SHIP.intro.escort) || null : null;
@@ -59690,10 +59704,11 @@ function trk97Point(show) {
     if (!document.getElementById('trkPointCss')) { const st = document.createElement('style'); st.id = 'trkPointCss';
       st.textContent = '#trkPoint{position:fixed;z-index:2;width:0;height:0;border-top:9px solid transparent;border-bottom:9px solid transparent;border-right:14px solid #4cc3b5;pointer-events:none;filter:drop-shadow(0 0 4px rgba(76,195,181,.7));animation:trkpoint 1s ease-in-out infinite}'
         + '@keyframes trkpoint{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}@media (prefers-reduced-motion:reduce){#trkPoint{animation:none}}'; document.head.appendChild(st); }
-    pt = document.createElement('div'); pt.id = 'trkPoint'; pt.setAttribute('aria-hidden', 'true'); document.body.appendChild(pt);
+    pt = document.createElement('div'); pt.id = 'trkPoint'; pt.setAttribute('aria-hidden', 'true'); if (TRKSEE101_ON) pt.className = 'p101'; document.body.appendChild(pt);
   }
-  const r = trkBtn.getBoundingClientRect(), xy = Math.round(r.right + 5) + 'px,' + Math.round(r.top + r.height / 2 - 9) + 'px';
-  if (pt.dataset.xy !== xy) { pt.dataset.xy = xy; pt.style.left = Math.round(r.right + 5) + 'px'; pt.style.top = Math.round(r.top + r.height / 2 - 9) + 'px'; }
+  const gap = TRKSEE101_ON ? 10 : 5, half = TRKSEE101_ON ? 15 : 9;   // (0.99.101) the bigger pointer is 30 tall and stands clear of the brighter glow
+  const r = trkBtn.getBoundingClientRect(), xy = Math.round(r.right + gap) + 'px,' + Math.round(r.top + r.height / 2 - half) + 'px';
+  if (pt.dataset.xy !== xy) { pt.dataset.xy = xy; pt.style.left = Math.round(r.right + gap) + 'px'; pt.style.top = Math.round(r.top + r.height / 2 - half) + 'px'; }
 }
 // (0.99.97, the user: "it seems like you only actually got the personal device if you click through the text dialog box... make it very,
 // very clear that you need this button to progress things... if it takes like really long time, 15, 20 seconds... an arrow") DLG97_ON,
@@ -59730,11 +59745,12 @@ function dlg97Tick() {
       + '#dlg97Point::after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#4cc3b5}'
       + '@keyframes dlg97pt{0%,100%{margin-top:-8px}50%{margin-top:-16px}}@media (prefers-reduced-motion:reduce){#dlg97Point{animation:none;margin-top:-10px}#devDlg.dlg97 .act{animation:none;box-shadow:0 0 0 3px rgba(76,195,181,.7)}#devDlg.dlg97box{animation:none}}';
     document.head.appendChild(st); }
-  const early = SHIP.time.day <= 1;
+  const list101 = DLGLIST101_ON && dlg101List();        // (0.99.101) a list of choices (the call-home booth's names): no glow, no pointer
+  const early = SHIP.time.day <= 1 && !list101;
   if (c.classList.contains('dlg97') !== early) c.classList.toggle('dlg97', early);
   if (I.done['dlg97:box'] === undefined) { I.done['dlg97:box'] = Math.floor(shipNow()); c.classList.add('dlg97box'); }
   const key = DIALOGUE.id + ':' + DIALOGUE.i; if (dlg97Tick.key !== key) { dlg97Tick.key = key; dlg97Tick.t0 = performance.now(); }
-  const b = c.querySelector('.act'), late = !!b && performance.now() - dlg97Tick.t0 > DLG97_WAIT * 1000;
+  const b = c.querySelector('.act'), late = !!b && !list101 && performance.now() - dlg97Tick.t0 > DLG97_WAIT * 1000;
   if (!late) { if (pt) pt.remove(); return; }
   if (!pt) { pt = document.createElement('div'); pt.id = 'dlg97Point'; pt.setAttribute('aria-hidden', 'true'); document.body.appendChild(pt); }
   const many = c.querySelectorAll('.btns .act').length > 1, tx = introTapWords(many ? 'Tap a reply to go on' : 'Tap here to go on'); if (pt.textContent !== tx) pt.textContent = tx;
@@ -60222,6 +60238,83 @@ if (ARROW97_WALK_ON) { const st = document.createElement('style');
 // (0.99.97, ARROW97_RED_ON) the edge arrow's red point: a small red triangle over the tip of the gold one (it turns with the arrow)
 if (ARROW97_RED_ON) { const st = document.createElement('style');
   st.textContent = '#ixGoal .ixarr::before{content:"";position:absolute;z-index:1;left:21px;top:14.5px;border-style:solid;border-width:3.5px 0 3.5px 6px;border-color:transparent transparent transparent #e0453a}';
+  document.head.appendChild(st); }
+// ---- 0.99.101: the tips (the user, 2026-12-12). Six switches, declared above section 19's TIP_Q; each off = as 0.99.100.
+// TRAY101_ON ("Game should tell you to sit down after you get food for the first time"): the game did say it, twice, and neither
+// was seen: the servery's toast ("Find a seat and tap it to eat") is up for under six seconds, and the tip 't:tray' was never shown on
+// the arrival evening (teachHeld holds every teaching tip on Day 0, which is when you take your first tray) and later only when the
+// three-minute pacing allowed. Now the same tip (same id, so it is never said twice) comes the moment the tray is in your hands.
+// EATTALK101_ON ("Tip that you can talk to people while you eat"): once, the first time you are sat eating a meal from Day 1 on with
+// someone settled at your table or within talking distance (not the arrival evening's dinner). Saved: tipsSeen['t:eattalk101'].
+// NIGHTWASH101_ON ("One last tip as the player goes into the bedroom for the night on day 2"): once, Day 2 from 19:00 (and past
+// midnight till 03:00), as you stand in your own bunk room with nothing else up. Saved: tipsSeen['t:wash101'].
+// All three wait for a clear screen (no card, conversation, question or open device) and are 'sure': when due, whatever the pacing.
+const TRAY101_TIP = 'You have your food. Now find a seat: tap any free chair in the mess hall to sit down and eat.';
+const EATTALK101_TIP = 'You can talk while you eat. Tap anyone sitting near you to chat: your meal carries on, and good company lifts your Social.';
+const NIGHTWASH101_TIP = 'Washing up can be at night or in the morning, whichever suits you. Any time is fine: your schedule is yours to make.';
+let TIPS101_CK = -1e9;
+function bed101InRoom() {                                // stood in the room your own bunk is in
+  if (typeof deckDef === 'undefined' || !deckDef || deckDef.num !== 4 || typeof player === 'undefined') return false;
+  const bed = typeof playerBed === 'function' ? playerBed() : '4-B1-4', pl = (DECKS[4].places || []).find(q => q.id === bed); if (!pl || !pl.at) return false;
+  const me = player.here(), r = roomAt(me[0], me[1]); return !!r && r === roomAt(pl.at[0], pl.at[1]);
+}
+function eat101Company() {                               // someone settled at your table, or sat or stood within talking distance
+  if (typeof DECK_CREW === 'undefined' || !ACT) return false;
+  if (typeof tableCrew === 'function' && tableCrew(ACT).length) return true;
+  const p = player.obj.position, near = typeof TALK_NEAR !== 'undefined' ? TALK_NEAR : 2.5;
+  return DECK_CREW.some(a => a.p && a.p.id && a.settled && Math.hypot(a.x - p.x, a.z - p.z) <= near);
+}
+function tips101Tick(pn) {
+  if (pn - TIPS101_CK < 250) return; TIPS101_CK = pn;      // four times a second
+  const D = SHIP.device, P = SHIP.player, T = SHIP.time;
+  if (!D || !D.settings.tips || typeof tipShow !== 'function' || typeof player === 'undefined' || sleeping || TIP_Q.length) return;
+  if (typeof DIALOGUE !== 'undefined' && DIALOGUE || DEV.choose || DEV.open || POP.busy || typeof TITLE !== 'undefined' && TITLE.on) return;   // (POP.busy: a panel, a ride, a fade)
+  let id = null, text = null;
+  if (TRAY101_ON && !D.tipsSeen['t:tray'] && P.tray && !P.trayGo && !ACT) { id = 't:tray'; text = introText('tip.tray101', TRAY101_TIP); }   // (trayGo: a dish or loaf carried to a tradition, not a servery tray)
+  else if (EATTALK101_ON && !D.tipsSeen['t:eattalk101'] && T.day >= 1 && ACT && ACT.kind === 'eat' && ACT.o && ACT.o.fed && ACT.phase === 'do' && eat101Company()) { id = 't:eattalk101'; text = introText('tip.eattalk101', EATTALK101_TIP); }
+  else if (NIGHTWASH101_ON && !D.tipsSeen['t:wash101'] && (T.day === 2 && T.min >= 19 * 60 || T.day === 3 && T.min < 3 * 60) && !ACT && bed101InRoom()) { id = 't:wash101'; text = introText('tip.wash101', NIGHTWASH101_TIP); }
+  if (id && tipShow(id, text)) POP.tip = POP.card = pn;   // (the card itself turns "tap" into the controller's button: tipWords)
+}
+// BED101_ON ("The bedtime tooltip shouldn't pop until after you eat, call home, and schedule tracker tips"): the bedtime tip came
+// with the bunk's arrow, and on the arrival evening that arrow goes up the moment you take your tray (the dinner arrow is done, no
+// other is wanted), so the card arrived before your dinner, the Call home card and the tracker's tip. Now introBedTick only notes that
+// the tip is owed (SHIP.intro.done['bed101:due'], saved) and this shows it: on the arrival evening once you have eaten and are up
+// from the table (or the dinner has closed, 20:30), the Call home card has come and been answered, and the tracker's tip has been
+// shown and put away; and so that it is never lost, whatever has or has not happened, from 21:00 anywhere, or from 20:00 (when the
+// bunk lets you sleep) once you stand in your own bunk room. From Day 1 on (it was missed that evening): from 19:00, as before.
+function bed101Tick(I) {
+  const D = SHIP.device, T = SHIP.time; if (!D || D.tipsSeen.bedtime || !D.settings.tips || sleeping || TIP_Q.length) return;
+  if (typeof DIALOGUE !== 'undefined' && DIALOGUE || DEV.choose || DEV.open || POP.busy || performance.now() - POP.card < 4000) return;   // (a breath after the card before it)
+  let ok = T.day >= 1 ? T.min >= 19 * 60 : T.min >= 21 * 60 || T.min >= 20 * 60 && bed101InRoom();
+  if (!ok && T.day < 1) {
+    const P = SHIP.player, d = I.done, n0 = TIPS97_ON ? TRK97_N0.length : TRK95_N0.length;
+    const ate = (d['ate:meal'] !== undefined || T.min >= MEALS.dinner[1]) && !P.tray && !(ACT && (ACT.kind === 'eat' || ACT.kind === 'queue'));
+    const call = d['call:tip'] !== undefined || d['call:end'] !== undefined;
+    const trk = !(TRK95_ON && ARR94_TRK_ON) || !!D.tipsSeen['t:n0trk' + n0];
+    ok = ate && call && trk;
+  }
+  if (ok) introBedTip();
+}
+// DLGLIST101_ON ("The new 'tap to go on'... shouldn't appear for the call home booth. It was pointing to a specific person to call"):
+// 0.99.97's pointer stands over the panel's first button, which on a list of choices is one of the choices. dlg101List(): the panel
+// up now is a list to choose from, not a line to go on from: anything of the call home's (home:...), and any choice line outside the
+// arrival's own scripted conversations (ids beginning "intro", not the parked introAsk menu). On those: no pointer, no glow.
+function dlg101List() {
+  const D = typeof DIALOGUE !== 'undefined' ? DIALOGUE : null; if (!D) return false;
+  const id = String(D.id || ''), l = D.queue && D.queue[D.i];
+  return /^home:/.test(id) || !!(l && l.choice) && !(/^intro/.test(id) && id !== 'introAsk');
+}
+// TRKSEE101_ON ("The arrow that appears for the schedule tracker after tips is barely visible, same with the glow"): the glow was the
+// device button's faint teal ring (it fades to nothing each beat, and teal is the HUD's own colour) and the pointer a 14 px teal
+// triangle. Now the button has a solid amber ring with a wide amber halo that swells and eases, and a lit face; the pointer is a
+// 34 by 30 amber arrow with a dark edge that nods at the button. With reduced motion nothing moves: the ring, halo and arrow stand still.
+if (TRKSEE101_ON) { const st = document.createElement('style'); st.id = 'trk101Css';
+  st.textContent = 'body .trkbtn.trkglow{border-color:#ffd66b;background:rgba(74,56,14,.94);color:#fff;animation:trk101glow 1.2s ease-in-out infinite}'
+    + '@keyframes trk101glow{0%,100%{box-shadow:0 0 0 2px #ffd66b,0 0 10px 3px rgba(255,214,107,.6)}50%{box-shadow:0 0 0 4px #ffd66b,0 0 24px 10px rgba(255,214,107,.95)}}'
+    + '#trkPoint.p101{width:34px;height:30px;border:0;filter:drop-shadow(0 0 1px #1a1304) drop-shadow(0 0 1px #1a1304) drop-shadow(0 0 7px rgba(255,214,107,.9));animation:trk101pt .9s ease-in-out infinite}'
+    + '#trkPoint.p101::before{content:"";position:absolute;inset:0;background:#ffd66b;clip-path:polygon(0 50%,50% 0,50% 30%,100% 30%,100% 70%,50% 70%,50% 100%)}'
+    + '@keyframes trk101pt{0%,100%{transform:translateX(0)}50%{transform:translateX(10px)}}'
+    + '@media (prefers-reduced-motion:reduce){body .trkbtn.trkglow{animation:none;box-shadow:0 0 0 3px #ffd66b,0 0 18px 7px rgba(255,214,107,.85)}#trkPoint.p101{animation:none}}';
   document.head.appendChild(st); }
 // ---- end of slot: Onboarding engineer ----
 
