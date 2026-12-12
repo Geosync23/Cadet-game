@@ -486,7 +486,7 @@ with sync_playwright() as pw:
     wn = json.loads(g.ev(r"""(() => { const n = SHIP.player.needs, out = [], te = document.getElementById('toast');
       let t = performance.now() + 1e6;
       const quiet = () => { POP.toast = POP.card = POP.warn = -1e9; POP.busy = false; te.classList.remove('show'); TOAST_AT = -1e9; };
-      const tick = (gap = true) => { if (gap) quiet(); t += 1000; const k = needWarnTick(t); return k ? [k, WARN_SAID[k] === 1 ? document.getElementById('needPop').textContent : document.getElementById('tt').textContent] : null; };   // the gentle one is a pop-up in plain words (0.28.62)
+      const tick = (gap = true) => { if (gap) quiet(); t += 1000; const k = needWarnTick(t); return k ? [k, WARN_SAID[k] === 1 ? document.getElementById('needPop').firstChild.nodeValue : document.getElementById('tt').textContent] : null; };   // the gentle one is a pop-up in plain words (0.28.62)
       deviceClose(); TIP_Q.length = 0; DEVICE_SKIN.tip(null); WARN_SAID = {}; Object.assign(n, { hunger: 60, energy: 60, hygiene: 60, fitness: 60, social: 60, bathroom: 60 });
       out.push(tick());                                      // 0 nothing low
       n.hunger = 24; out.push(tick(), tick(false), tick());  // 1 the gentle one, 2 not again at once, 3 nor later
@@ -509,7 +509,7 @@ with sync_playwright() as pw:
     # and in the running game: food under 25 says so within a few seconds once the screen is quiet
     g.ev("WARN_SAID = {}; POP.toast = POP.card = POP.warn = -1e9; document.getElementById('toast').classList.remove('show'); TOAST_AT = -1e9; deviceClose(); TIP_Q.length = 0; DEVICE_SKIN.tip(null); Object.assign(SHIP.player.needs, { hunger: 20, energy: 60, hygiene: 60, fitness: 60, social: 60, bathroom: 60 })")
     g.step(30)
-    wl = json.loads(g.ev("JSON.stringify([WARN_SAID.hunger || 0, document.getElementById('needPop') && !document.getElementById('needPop').hidden ? document.getElementById('needPop').textContent : document.getElementById('tt').textContent])")); print('  in the game:', wl)
+    wl = json.loads(g.ev("JSON.stringify([WARN_SAID.hunger || 0, document.getElementById('needPop') && !document.getElementById('needPop').hidden ? document.getElementById('needPop').firstChild.nodeValue : document.getElementById('tt').textContent])")); print('  in the game:', wl)
     check(wl == [1, NEED_LOW['hunger']], f'the warning shows in the running game: {wl}')
     g.ev("WARN_SAID = {}; Object.assign(SHIP.player.needs, NEEDS_FRESH)")
 

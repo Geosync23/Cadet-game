@@ -14247,9 +14247,9 @@ function needWarnTick(now) {
   }
   if (!pick || POP.busy || DEV.open || Math.max(POP.toast, POP.card, POP.warn) > now - WARN_GAP) return null;
   const hold = typeof introHoldNudges === 'function' && introHoldNudges(); if (hold && lvl === 1) return null;   // section 21: the end of training day (the patch, #19): only the firm one, and no marker over the beam's arrow
-  const b98 = NEEDBTN98_ON && need98First(pick, WARN_SAID[pick] || 0) && !hold && need98Can(pick);   // (0.99.98) one of this need's first three times low: a button on the message
+  const b98 = NEEDBTN98_ON && !hold && need98Can(pick) && need98First(pick, WARN_SAID[pick] || 0);   // (0.99.98) one of this need's first three times low: a button on the message
   const w = TP998_BOOTH_ON && pick === 'social' && typeof homeCalledToday === 'function' && homeCalledToday() ? [NEED_WARN.social[lvl - 1][0], careerText('tp998.social.' + lvl) || 'Missing people. You\'ve had your call home today, so find a friendly face: the mess and the bow lounge are rarely empty.'] : NEED_WARN[pick][lvl - 1]; WARN_SAID[pick] = lvl; POP.warn = POP.toast = now;   // (TP998_BOOTH_ON, R4's find) the booths give nothing more today: not sent there
-  if (lvl === 1) needPop(pick, b98); else { toast(w[0], bedText(w[1]) + (!hold && needGoal(pick) ? ' Follow the marker.' : '')); if (b98 && !(NEED_GOAL && NEED_GOAL.need === pick)) needPop(pick, true); }  // the first one: a pop-up in plain words (0.28.62); the firm one stays a toast, with the way (playtest 1)
+  if (lvl === 1) needPop(pick, b98); else { toast(w[0], bedText(w[1]) + (!hold && (NEED_GOAL && NEED_GOAL.by98 && NEED_GOAL.need === pick || needGoal(pick)) ? ' Follow the marker.' : '')); if (b98 && !(NEED_GOAL && NEED_GOAL.need === pick)) needPop(pick, true); }  // the first one: a pop-up in plain words (0.28.62); the firm one stays a toast, with the way (playtest 1)
   return pick;
 }
 // the low-need pop-up (0.28.62, the user's "in plain words: 'You need to pee'"): one line beside the need's icon on the
@@ -16268,7 +16268,7 @@ function needGoalClear() { if (NEED_GOAL && typeof IX_GOAL !== 'undefined' && IX
 function needGoalTick() {
   if (TP998_BOOTH_ON && NEED_GOAL && NEED_GOAL.need === 'social' && typeof homeCalledToday === 'function' && homeCalledToday()) { needGoalClear(); return; }   // (TP1, R4's find) called home since it went up: its booth marker goes
   const man97 = !!(NEED_GOAL && NEED_GOAL.manual);         // (0.99.97, NEED97_ON) an arrow you asked for
-  if (man97 && NEED_GOAL.need === 'hunger' && !!SHIP.player.tray !== !!NEED_GOAL.tray) { needGoalClear(); NEED97_MAN = true; try { if (needGoal('hunger') && NEED_GOAL) NEED_GOAL.manual = true; } finally { NEED97_MAN = false; } return; }
+  if (man97 && NEED_GOAL.need === 'hunger' && !!SHIP.player.tray !== !!NEED_GOAL.tray) { const p98 = NEED_GOAL.prev98, b98 = NEED_GOAL.by98; needGoalClear(); NEED97_MAN = true; try { if (needGoal('hunger') && NEED_GOAL) { NEED_GOAL.manual = true; if (p98) NEED_GOAL.prev98 = p98; if (b98) NEED_GOAL.by98 = b98; } else need98Back(p98); } finally { NEED97_MAN = false; } return; }
   if (man97 && !(typeof IX_GOAL !== 'undefined' && IX_GOAL && IX_GOAL.label === NEED_GOAL.label)) {   // something else took the arrow: yours is gone
     if (performance.now() - (NEED_GOAL.at97 || 0) < 1500) toast((typeof NEED_LABEL !== 'undefined' && NEED_LABEL[NEED_GOAL.need]) || 'Needs', 'Your arrow is busy just now' + (IX_GOAL && IX_GOAL.label ? ': ' + IX_GOAL.label : '') + '. Try again after that.');   // (review) within a moment of your tap: say so
     NEED_GOAL = null; return;
@@ -59680,7 +59680,8 @@ if (NEED97_ON) { const st = document.createElement('style'); st.textContent = '#
 // in between loses the arrow and what it remembered.
 const NEED98_SAY = { bathroom: 'Go to the restroom', hunger: 'Go to the mess', energy: 'Go to your bunk', hygiene: 'Go to the showers', fitness: 'Go to the gym', social: 'Go to the call booths', leisure: 'Find a seat to unwind' };
 const need98Label = k => k === 'hunger' && SHIP.player.tray ? 'Find a seat' : NEED98_SAY[k] || 'Show me where';
-const need98Can = k => !!NEED_FIX[k] && !(k === 'hygiene' && typeof washCooling === 'function' && washCooling()) && !(k === 'social' && TP998_BOOTH_ON && typeof homeCalledToday === 'function' && homeCalledToday()) && !(k === 'energy' && P5_NIGHT && (p5nIn() || p5nSoon()));
+const need98Busy = () => TP997.nd1 && tp997NeedYield() || typeof introEscorting === 'function' && typeof introOn === 'function' && introOn() && introEscorting(introStep());   // week 1: something timed is due (needGoalTick would take the arrow straight back), or Zeke is leading you (his arrow would)
+const need98Can = k => !!NEED_FIX[k] && !need98Busy() && !(k === 'hygiene' && typeof washCooling === 'function' && washCooling()) && !(k === 'social' && TP998_BOOTH_ON && typeof homeCalledToday === 'function' && homeCalledToday()) && !(k === 'energy' && P5_NIGHT && (p5nIn() || p5nSoon()));
 function need98First(k, was) {                           // counts a new low spell (was: WARN_SAID before this message); true for the first NEED98_TIMES
   const S = SHIP.guide && SHIP.guide.seen; if (!S) return false;
   const id = 'need98:' + k; if (!was) S[id] = Math.min(99, (S[id] || 0) + 1);
@@ -59694,9 +59695,11 @@ function need98Back(prev) {                              // the arrow you had be
 function need98Go(k) {
   const name = (typeof NEED_LABEL !== 'undefined' && NEED_LABEL[k]) || 'Needs', ours = () => !!(NEED_GOAL && typeof IX_GOAL !== 'undefined' && IX_GOAL && IX_GOAL.label === NEED_GOAL.label);
   if (ours() && NEED_GOAL.need === k && NEED_GOAL.manual) { toast(name, 'Follow the arrow: ' + NEED_GOAL.label + '.'); return true; }
-  if (TP997.nd1 && tp997NeedYield() || typeof introEscorting === 'function' && typeof introOn === 'function' && introOn() && introEscorting(introStep())) { const g = typeof goalNow === 'function' ? goalNow() : null; toast(name, 'Your arrow is busy just now' + (g && g.label ? ': ' + g.label : '') + '. Try again after that.'); return false; }   // week 1: something timed is due (needGoalTick would take the arrow straight back), or Zeke is leading you (his arrow would)
-  const prev = typeof IX_GOAL !== 'undefined' && IX_GOAL && !ours() ? { ...IX_GOAL } : NEED_GOAL && NEED_GOAL.prev98 || null;
-  if (prev && IX_GOAL && !ours() && typeof clearGoal === 'function') clearGoal();
+  if (need98Busy()) { const g = typeof goalNow === 'function' ? goalNow() : null; toast(name, 'Your arrow is busy just now' + (g && g.label ? ': ' + g.label : '') + '. Try again after that.'); return false; }
+  // (review) the tutorial's own arrows are not remembered: introArrowTick raises the one it wants again by itself (a stale copy would stay up)
+  const tut = g => !!g && typeof INTRO_ARROW_LABELS !== 'undefined' && INTRO_ARROW_LABELS.has(g.label) && !g.trk;
+  const prev = typeof IX_GOAL !== 'undefined' && IX_GOAL && !ours() ? (tut(IX_GOAL) ? null : { ...IX_GOAL }) : NEED_GOAL && NEED_GOAL.prev98 || null;
+  if (IX_GOAL && !ours() && typeof clearGoal === 'function') clearGoal();
   if (NEED_GOAL) needGoalClear();
   let ok = false; NEED97_MAN = true; try { ok = needGoal(k); } finally { NEED97_MAN = false; }
   if (ok && !ours()) { NEED_GOAL = null; ok = false; }
@@ -59709,10 +59712,11 @@ function need98Go(k) {
 const WASH98_TIP = 'First thing, though: use the washrooms before you dress. They are just along the corridor from your bunk.';
 const SHOWER98_TIP = 'A quiet moment: a good time for a shower. It keeps your Hygiene up, and the crew notice. The showers are in the washrooms on Deck 4.';
 function wash98Tick() {
-  const D = SHIP.device, T = SHIP.time; if (T.day !== 1 || !D || sleeping || typeof tipShow !== 'function') return;
-  if (!D.tipsSeen['t:wash98'] && T.min < 10 * 60) { if (D.tipsSeen.clothes) tipShow('t:wash98', introText('tip.wash98', WASH98_TIP), { label: introText('tip.wash98.button', 'Go to the washrooms'), fn: () => need98Go('bathroom') }); return; }
+  const D = SHIP.device, T = SHIP.time; if (T.day !== 1 || !D || !D.settings.tips || sleeping || typeof tipShow !== 'function') return;
+  if (!D.tipsSeen['t:wash98'] && T.min < 10 * 60) { if (T.min >= 6 * 60 && TIP_Q.some(x => x.id === 'clothes')) tipShow('t:wash98', introText('tip.wash98', WASH98_TIP), { label: introText('tip.wash98.button', 'Go to the washrooms'), fn: () => need98Go('bathroom') }); return; }
   if (D.tipsSeen['t:shower98'] || T.min < 19 * 60 || TIP_Q.length || ACT || typeof DIALOGUE !== 'undefined' && DIALOGUE || POP.busy || typeof DEV !== 'undefined' && DEV.open || SHIP.player.tray) return;
   if (typeof workingNow === 'function' && workingNow() || typeof introHoldNudges === 'function' && introHoldNudges() || typeof washCooling === 'function' && washCooling() || typeof goalNow === 'function' && goalNow()) return;
+  if (DEV.hu || Math.max(POP.toast, POP.card, POP.warn) > performance.now() - WARN_GAP || typeof flcBusy === 'function' && flcBusy(shipNow()) || typeof TITLE !== 'undefined' && TITLE.on) return;   // (review) not on top of a heads-up or a fresh message, nor as First Light Cocoa is on
   tipShow('t:shower98', introText('tip.shower98', SHOWER98_TIP), { label: introText('tip.shower98.button', 'Go to the showers'), fn: () => need98Go('hygiene') });
 }
 if (NEED97_ON) TEACH.push(['t:need97', c => c.d >= 1 && !sleeping && Object.values(c.n).some(v => v < 50), () => introTapWords(introText('tip.need97', NEED97_TIP))]);
