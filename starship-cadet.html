@@ -59584,7 +59584,7 @@ function dlg97Hold() {
   if (!U.dlg97 || U.dlg97[2] !== D.id) U.dlg97 = [SHIP.time.day, Math.floor(SHIP.time.min) + .001, D.id];   // (by its id: the panel's object is remade as it redraws)
   SHIP.time.day = U.dlg97[0]; SHIP.time.min = U.dlg97[1];
 }
-const DLG97_ON = true, DLG97_WAIT = 8;   // (8 s, not the 15 to 20 first meant: an intro meeting left alone closes itself in about 12 s of play, when its ship minutes run out)
+const DLG97_ON = true, DLG97_WAIT = 4;   // (4 s, not the 15 to 20 first meant: a plain line moves on by itself after DIALOGUE_AUTO, 7 s; a reply line waits for you, pointer up)
 function dlg97Tick() {
   const c = document.getElementById('devDlg'), I = SHIP.intro;
   const up = DLG97_ON && !!c && !c.hidden && typeof introOn === 'function' && introOn() && !!I && typeof DIALOGUE !== 'undefined' && !!DIALOGUE;
