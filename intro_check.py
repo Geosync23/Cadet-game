@@ -622,6 +622,7 @@ def patch923(g):
       try { skipTo(introAbs(1, INTRO_DAYEND.at + 1)); player.obj.position.set(a.x + .5, player.obj.position.y, a.z); INTRO_UI.next = 0; if (DIALOGUE) dialogueEnd(true); introDayEndTick(); }
       finally { bubbleSay = ob; } return { said, q: (INTRO_UI.endQ || []).slice() }; })()""")
     print(f'  #8 never walked far enough: his end-of-day words {de}')
+    if de: de['said'] = [x for x in de['said'] if x not in g.ev("typeof BEAM97_CALLS !== 'undefined' ? BEAM97_CALLS.map((c, k) => (introWriterLine('walk.beamcall.' + (k + 1)) || [c[1]])[0]) : []")]   # (0.99.97, BEAM97_WAIT_ON) his call to the beam, said first when you still hold a job, is not one of these lines
     if not de or not (de['said'] + de['q'])[1:3] == want[5:7]: fail(f'#8: the "quiet / lively" pair before his end-of-day words: {de}')
 
 def talk_away(g):
