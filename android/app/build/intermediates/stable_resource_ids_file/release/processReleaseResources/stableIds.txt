@@ -1,4 +1,0 @@
-app.starshipcadet:style/AppTheme = 0x7f040000
-app.starshipcadet:mipmap/ic_launcher = 0x7f030000
-app.starshipcadet:drawable/ic_fg = 0x7f020000
-app.starshipcadet:color/bg = 0x7f010000
