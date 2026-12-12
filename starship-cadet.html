@@ -13940,12 +13940,21 @@ function tipClear() {
   if (c && !c.hidden && g && !g.hidden) {
     const m = g.style.transform.match(/translate\(([-\d.]+)px, ?([-\d.]+)px\)/), r = c.getBoundingClientRect(), h = r.height;
     if (m && r.width) {
-      const x = +m[1], y = +m[2], T = 128;
-      if (x > r.left - 48 && x < r.right + 48 && y > T - 44 && y < T + h + 40) { if (y + 48 + h <= innerHeight - 110) top = Math.round(y + 48) + 'px'; else through = 'none'; }
+      const low = document.body.classList.contains('tiplow'), x = +m[1], y = +m[2], T = low ? r.top : 128;
+      if (x > r.left - 48 && x < r.right + 48 && y > T - 44 && y < T + h + 40) { if (!low && y + 48 + h <= innerHeight - 110) top = Math.round(y + 48) + 'px'; else through = 'none'; }
     }
   }
   if (c && c.style.top !== top) c.style.top = top;
   if (c && c.style.pointerEvents !== through) c.style.pointerEvents = through;
+  if (typeof TIPLOW97_ON !== 'undefined' && TIPLOW97_ON) {   // (0.99.97) low on the screen, unless the device is open
+    const low = !(typeof DEV !== 'undefined' && DEV.open) && !document.body.classList.contains('tiDev');
+    if (document.body.classList.contains('tiplow') !== low) document.body.classList.toggle('tiplow', low);
+    // the open tracker ends just above a tip that's up (it scrolls), so the card never lies over its lines or its Close
+    const tp = document.getElementById('trkPanel'), up = low && !!c && !c.hidden && !!tp && !tp.hidden;
+    const mh = up ? Math.max(160, Math.round(c.getBoundingClientRect().top - 22)) + 'px' : '';   // (the panel is centred: pinned to the top while the card is up)
+    if (tp && tp.style.maxHeight !== mh) { tp.style.maxHeight = mh; tp.style.top = up ? '14px' : ''; tp.style.transform = up ? 'translate(-50%,0)' : ''; }
+    if (!tipClear.css) { tipClear.css = true; const st = document.createElement('style'); st.textContent = 'body.tiplow .devtip{top:auto;bottom:calc(104px + env(safe-area-inset-bottom))}'; document.head.appendChild(st); }
+  }
 }
 requestAnimationFrame(tipClear);
 // 0.99.7 note 54 (TP1 for lead 49; TP997.n54): "Mark all as read" at the top of Mail while any is unread (one tap marks
@@ -15202,7 +15211,9 @@ function needStrip() {
   el = document.createElement('div'); el.id = 'needStrip'; el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Your needs: tap for names and numbers');
   el.innerHTML = '<b class="nsT" aria-hidden="true">Needs</b>' + NEED_KEYS.map(k => '<div class="ns" data-k="' + k + '" style="color:' + NEED_COL[k] + '"><svg viewBox="0 0 24 24"><path d="' + NEED_ICON[k] + '"/></svg><span>' + NEED_LABEL[k] + '</span><i><b></b></i><u></u><em></em></div>').join('')
     + '<button class="nsFold" aria-label="Fold your needs away">\u2039</button><div class="nsMini"><svg viewBox="0 0 24 24"><path d="' + STRIP_HEART + '"/></svg></div>';
-  el.onclick = e => { e.stopPropagation(); if (SHIP.player.stripFold) stripFold(false); else { el.classList.toggle('open'); STRIP_SIG = ''; } };
+  el.onclick = e => { e.stopPropagation();
+    if (typeof NEED97_ON !== 'undefined' && NEED97_ON && !SHIP.player.stripFold && el.classList.contains('open')) { const ns = e.target && e.target.closest ? e.target.closest('.ns') : null; if (ns && ns.dataset.k) { el.classList.remove('open'); STRIP_SIG = ''; need97Tap(ns.dataset.k); return; } }   // (0.99.97) a need in the open list: its arrow
+    if (SHIP.player.stripFold) stripFold(false); else { el.classList.toggle('open'); STRIP_SIG = ''; } };
   el.querySelector('.nsFold').onclick = e => { e.stopPropagation(); stripFold(true); };
   document.body.appendChild(el);
   if (SHIP.player.stripFold) el.classList.add('fold');
@@ -16181,10 +16192,10 @@ const TRAY_SEAT_SAY = 'A seat for your tray';
 function needGoal(k) {
   if (k === 'hygiene' && typeof washCooling === 'function' && washCooling()) return false;   // a shower would give nothing yet (FX6)
   if (!NEED_FIX[k] || typeof setGoal !== 'function' || typeof IX_GOAL === 'undefined' || IX_GOAL && !(NEED_GOAL && IX_GOAL.label === NEED_GOAL.label)) return false;   // never over someone else's arrow
-  if (TP997.nd1 && tp997NeedYield()) return false;        // 0.99.7 (TP1): in week 1, never over a timed meeting's arrow (Onboarding engineer slot)
+  if (TP997.nd1 && !(typeof NEED97_MAN !== 'undefined' && NEED97_MAN) && tp997NeedYield()) return false;        // 0.99.7 (TP1): in week 1, never over a timed meeting's arrow (Onboarding engineer slot)
   if (TP998_BOOTH_ON && k === 'social' && typeof homeCalledToday === 'function' && homeCalledToday()) return false;   // (TP1, R4's find) your call home's had today: no marker to the booths, which give nothing more today
   if (k === 'energy' && P5_NIGHT && (p5nIn() || p5nSoon())) return false;   // 28a (S6-1): not on (or just before) your night shift
-  if (k === 'energy' && !(typeof bedtime === 'function' && bedtime()) && !(typeof sickNow === 'function' && sickNow()) && !(P5_NIGHT && p5nDayBed())) return false;   // your bunk only when you can sleep there (FX3: a Day 8 "Your bunk" arrow stood all afternoon)
+  if (k === 'energy' && !(typeof NEED97_MAN !== 'undefined' && NEED97_MAN) && !(typeof bedtime === 'function' && bedtime()) && !(typeof sickNow === 'function' && sickNow()) && !(P5_NIGHT && p5nDayBed())) return false;   // your bunk only when you can sleep there (FX3: a Day 8 "Your bunk" arrow stood all afternoon)
   const bed = typeof playerBed === 'function' ? playerBed() : null, here = typeof deckDef !== 'undefined' && deckDef ? deckDef.num : 4, pos = player.obj.position;
   if (k === 'hunger' && SHIP.player.tray && (here === 3 || TRAY_TRAVELS || SHIP.player.trayGo)) {   // a tray in hand: a seat to eat it at, not the servery again (LEAD31-14, FX6: "You already have your tray" till Food 0)
     const d2 = pl => { const c = cellPos(...pl.at); return Math.hypot(c.x - pos.x, c.z - pos.z); };
@@ -16206,6 +16217,10 @@ function needGoal(k) {
 function needGoalClear() { if (NEED_GOAL && typeof IX_GOAL !== 'undefined' && IX_GOAL && IX_GOAL.label === NEED_GOAL.label) clearGoal(); NEED_GOAL = null; }
 function needGoalTick() {
   if (TP998_BOOTH_ON && NEED_GOAL && NEED_GOAL.need === 'social' && typeof homeCalledToday === 'function' && homeCalledToday()) { needGoalClear(); return; }   // (TP1, R4's find) called home since it went up: its booth marker goes
+  const man97 = !!(NEED_GOAL && NEED_GOAL.manual);         // (0.99.97, NEED97_ON) an arrow you asked for
+  if (man97 && NEED_GOAL.need === 'hunger' && !!SHIP.player.tray !== !!NEED_GOAL.tray) { needGoalClear(); NEED97_MAN = true; try { if (needGoal('hunger') && NEED_GOAL) NEED_GOAL.manual = true; } finally { NEED97_MAN = false; } return; }
+  if (man97 && !(typeof IX_GOAL !== 'undefined' && IX_GOAL && IX_GOAL.label === NEED_GOAL.label)) { NEED_GOAL = null; return; }   // something else took the arrow: yours is gone
+  if (man97) return;
   if (TP997.nd1 && tp997NeedHold()) return;              // 0.99.7 (TP1): stood aside for a timed meeting's arrow, back after it (Onboarding engineer slot)
   if (NEED_GOAL && (SHIP.player.needs[NEED_GOAL.need] >= WARN_REARM || NEED_GOAL.need === 'energy' && ACT && ACT.kind === 'lie')) { needGoalClear(); return; }   // (FX3) lying in your bunk is the fix for energy (no need on the act)
   if (NEED_GOAL && NEED_GOAL.need === 'hunger' && !!SHIP.player.tray !== !!NEED_GOAL.tray) { needGoalClear(); needGoal('hunger'); }   // a tray taken (a seat next) or left behind (food again): LEAD31-14
@@ -16919,11 +16934,15 @@ function talkPlanEnd(C) {
 const TP997_WORK = 5;
 function tp997DevWork(now) {
   const D = SHIP.device, d = SHIP.time.day;
-  if (D.tipsSeen['t:devwork'] || !D.settings.tips || d < 1 || d > 7 || DEV.open || sleeping || ride || DEV.choose || teachHeld() || devLocked()) return false;
+  const id97 = !D.tipsSeen['t:devwork'] ? 't:devwork' : !DEVJOB97_ON ? null : !D.tipsSeen['t:devwork2'] ? (d >= 2 ? 't:devwork2' : null) : !D.tipsSeen['t:devwork3'] ? (d >= 3 ? 't:devwork3' : null) : null;
+  if (DEVJOB97_ON && id97 && id97 !== 't:devwork') { if (D.devwork97 === d) return false; }   // one a day
+  if (!id97 || !D.settings.tips || d < 1 || d > (id97 === 't:devwork' ? 7 : 21) || DEV.open || sleeping || ride || DEV.choose || teachHeld() || devLocked()) return false;
   if (document.body.classList.contains('dlgon') || typeof DIALOGUE !== 'undefined' && DIALOGUE) return false;
   if (!ACT || ACT.phase !== 'do' || !WORK_ACTS.has(ACT.kind) || !(ACT.def.mins >= TP997_WORK) || !(ACT.done < ACT.def.mins - 1)) return false;
   const row = TEACH.find(x => x[0] === 't:devwork'); let tx = row && row[2]; if (typeof tx === 'function') { try { tx = tx(); } catch (e) { tx = null; } }
-  if (!tx || !tipFront('t:devwork', bedText(tx))) return false;
+  if (id97 !== 't:devwork') tx = introText('tip.devjob97', DEVJOB97_TIP);
+  if (!tx || !tipFront(id97, bedText(tx))) return false;
+  if (DEVJOB97_ON) D.devwork97 = d;
   POP.tip = POP.card = now; return true;
 }
 // Note 6: Day 2, once Leila's evening at the booths is over (19:00) or your own call that day has ended, until 22:00:
@@ -16931,7 +16950,7 @@ function tp997DevWork(now) {
 // Note 9: the Schedule tracker (the HUD's target button, 15b), from 06:00 on Day 1, any quiet moment of Days 1-3.
 // Both TEACH rows ('sure': when due, whatever the pacing), put at the front of TEACH so nothing passes them by.
 if (TP997.n9) TEACH.unshift(['t:997trk', c => c.d >= (ARR94_TRK_ON && typeof introOn === 'function' && introOn() ? 2 : 1) && c.d <= 3 && c.min >= 360 && !sleeping && !!trkBtn && !trkBtn.hidden && !!trkBtn.offsetWidth,
-  () => careerText('tip.tp997.tracker') || 'The Schedule tracker, the target button under your needs, lists what\'s on now and next, and a few places. Tap one for an arrow; tap it again to stop.', { sure: true }]);
+  () => typeof TIPS97_ON !== 'undefined' && TIPS97_ON && typeof TRK95_ON !== 'undefined' && TRK95_ON ? introText('tip.d2.trk97', TRK97_D2) : careerText('tip.tp997.tracker') || 'The Schedule tracker, the target button under your needs, lists what\'s on now and next, and a few places. Tap one for an arrow; tap it again to stop.', { sure: true }]);
 if (TP998_BOOTH_ON) for (const r of TEACH) if (r[0] === 't:call' || r[0] === 't:eve-call') { const t = r[1]; r[1] = c => t(c) && !(typeof homeCalledToday === 'function' && homeCalledToday()); }   // (after 0.99.7, R4's find) the tips that send you to the booths wait for a day you haven't called yet
 if (TP997.n6) TEACH.unshift(['t:997call', c => c.d === 2 && c.min < 22 * 60 && !sleeping && (c.min >= 19 * 60 || typeof homeCalledToday === 'function' && homeCalledToday() && !(ACT && ACT.kind === 'call')),
   () => { SHIP.device.tipsSeen['t:eve-call'] = true; return careerText('tip.tp997.call') || 'One call home a day: the relay gives everyone aboard one call each ship day. The booths are yours again tomorrow.'; }, { sure: true }]);
@@ -43695,8 +43714,16 @@ const LINES = JSON.parse([
   '{"text":"Ship traditions, like Sunrise stretch or Film night, are how the crew makes a long voyage feel like home. They are just for fun: join in if you like, skip them if you don\'t.","id":"5h714"}]',
   ',"tip.d1.trk.5":[',
   '{"text":"The one thing you are expected at is work. Your first shift is this morning: be at the Works bay on Deck 5 by 08:50.","id":"7hqo0j"}]',
+  ',"tip.d1.trk97.1":[',
+  '{"text":"Open your Schedule tracker (the glowing button) and tap any line: an arrow leads you there. You also get a heads-up 15 minutes before each thing; change that in Settings on your device.","id":"kzeg12"}]',
+  ',"tip.d1.trk97.2":[',
+  '{"text":"Ship traditions are optional: join if you like. Work is the one thing you are expected at. Your first shift is this morning: the Works bay on Deck 5 by 08:50.","id":"ovq9d4"}]',
+  ',"tip.d2.trk97":[',
+  '{"text":"Reminder: your Schedule tracker shows everything happening on the ship. Tap a line and an arrow takes you there.","id":"11zbfdv"}]',
   ',"tip.device":[',
   '{"text":"While a long job\'s bar fills, you can open your device: check your Schedule, Mail or Schedule tracker. The work carries on.","id":"azoslg"}]',
+  ',"tip.devjob97":[',
+  '{"text":"This one takes a while. Good time to open your device and see what it can do.","id":"yx1sz5"}]',
   ',"tip.eve.call":[',
   '{"text":"Your people at home would love to hear from you. The call booths are on Deck 3.","id":"4ujlfr"}]',
   ',"tip.eve.hobby":[',
@@ -43721,6 +43748,10 @@ const LINES = JSON.parse([
   '{"text":"This is your Schedule tracker: the target button under your needs. It shows what is coming up on the ship, today and tomorrow. Have a look whenever you like.","id":"16tpee5"}]',
   ',"tip.n0.trk.2":[',
   '{"text":"Most of it is not expected of you. The crew keeps ship traditions, so there is always something on, and you are free to join. Tomorrow at 06:30, for one: Sunrise stretch in the garden, Deck 3.","id":"gcpiw3"}]',
+  ',"tip.n0.trk97.1":[',
+  '{"text":"Your Schedule tracker (the glowing button) shows what is on around the ship. Most of it is just for fun, like Sunrise stretch tomorrow at 06:30 in the garden on Deck 3. Join in if you like.","id":"1x2gqui"}]',
+  ',"tip.need97":[',
+  '{"text":"Tap Needs to open the list, then tap a need: an arrow leads you to where you can fix it.","id":"gmeplt"}]',
   ',"tip.offshift":[',
   '{"text":"Off shift. Your evening is yours: call home from the booths on Deck 3, go to a ship tradition (Calendar), talk a while with someone, or try a hobby.","id":"1kzqg2"}]',
   ',"tip.round.done":[',
@@ -57823,6 +57854,16 @@ function soc96Locked() {
   return true;
 }
 const TRK95_ON = true;
+// (0.99.97, the user 2026-12-12) four switches, each off = as 0.99.96:
+// TIPS97_ON: the tracker's tips, fewer: one card the arrival evening (was two), two the first morning (was five), and one short reminder
+//   on Day 2 from 06:00 (the old 't:997trk' row, which the first morning's card used to mark seen); the button glows each time until the
+//   tracker is opened, and a small pointer beside it points at it.
+// TIPLOW97_ON: tip cards sit low on the screen (above the toast and the bottom buttons), not at the top over the needs strip, the
+//   activity bar and the open tracker; with the device open they stay at the top (the sheet fills the bottom).
+// NEED97_ON: with the needs list open, a tap on a need puts the arrow on the nearest place that fixes it; again puts it away. A tip
+//   ('t:need97') the first time a need is under half.
+// DEVJOB97_ON: the "open your device while you work" tip comes back on two more long work steps (Day 2 on, Day 3 on).
+const TIPS97_ON = true, TIPLOW97_ON = true, NEED97_ON = true, DEVJOB97_ON = true;
 const ARR94_SIT_NEAR = 9;                                  // m from your table's tile: anywhere in that end of the mess hall
 const INTRO_STEPS = [
   { id: 'manifest', day: 0, at: 17 * 60 + 15, who: null, mode: 'free', where: 'the shuttle manifest',
@@ -59348,7 +59389,7 @@ const ARR94_TRK_TIP = 'Your Schedule tracker is the target button under your nee
 if (ARR94_TRK_ON) {
   TEACH.unshift(['t:d1trk', c => c.d === 1 && c.min >= 6 * 60 && c.min < (TRK95_ON ? 8 * 60 + 20 : 9 * 60) && !sleeping && typeof introOn === 'function' && introOn() && !!trkBtn && !trkBtn.hidden && !!trkBtn.offsetWidth
     && (c.min >= 7 * 60 + 45 || c.n.hunger > 60 && !SHIP.player.tray && !(ACT && ACT.kind === 'eat')),
-    () => { SHIP.device.tipsSeen['t:997trk'] = true; return TRK95_ON ? introText('tip.d1.trk.1', TRK95_D1[0]) : introText('tip.d1.tracker', ARR94_TRK_TIP); }, { sure: true }]);
+    () => { if (!(TRK95_ON && TIPS97_ON)) SHIP.device.tipsSeen['t:997trk'] = true; return TRK95_ON && TIPS97_ON ? introText('tip.d1.trk97.1', TRK97_D1[0]) : TRK95_ON ? introText('tip.d1.trk.1', TRK95_D1[0]) : introText('tip.d1.tracker', ARR94_TRK_TIP); }, { sure: true }]);
   const st = document.createElement('style'); st.textContent = '.trkbtn.trkglow{animation:devglow 1.6s ease-in-out infinite}'; document.head.appendChild(st);
 }
 // (0.99.95, TRK95_ON) the words, should the writers' tip.n0.trk.* and tip.d1.trk.* not be there. Each card at most 200 characters.
@@ -59359,6 +59400,12 @@ const TRK95_D1 = ['Your Schedule tracker is the target button under your needs. 
   'A heads-up appears 15 minutes before each thing on your Schedule. You can change how early, or switch heads-ups off, in Settings on your device.',
   'Ship traditions, like Sunrise stretch or Film night, are how the crew makes a long voyage feel like home. They are just for fun: join in if you like, skip them if you don\'t.',
   'The one thing you are expected at is work. Your first shift is this morning: be at the Works bay on Deck 5 by 08:50.'];
+const TRK97_N0 = ['Your Schedule tracker (the glowing button) shows what is on around the ship. Most of it is just for fun, like Sunrise stretch tomorrow at 06:30 in the garden on Deck 3. Join in if you like.'];
+const TRK97_D1 = ['Open your Schedule tracker (the glowing button) and tap any line: an arrow leads you there. You also get a heads-up 15 minutes before each thing; change that in Settings on your device.',
+  'Ship traditions are optional: join if you like. Work is the one thing you are expected at. Your first shift is this morning: the Works bay on Deck 5 by 08:50.'];
+const TRK97_D2 = 'Reminder: your Schedule tracker shows everything happening on the ship. Tap a line and an arrow takes you there.';
+const NEED97_TIP = 'Tap Needs to open the list, then tap a need: an arrow leads you to where you can fix it.';
+const DEVJOB97_TIP = 'This one takes a while. Good time to open your device and see what it can do.';
 // a go's cards come one at a time: the next is queued once the one before has been shown and put away (a tip's own id marks it seen
 // as it is queued, and the queue isn't saved: so a reload mid-way loses one card at most, not the rest)
 function trk95Next(key, arr) {
@@ -59366,18 +59413,19 @@ function trk95Next(key, arr) {
   for (let i = 0; i < arr.length; i++) {
     if (D.tipsSeen[id(i)]) continue;
     if (i && TIP_Q.some(x => x.id === id(i - 1))) return;
-    try { tipShow(id(i), introText('tip.' + (key === 'n0trk' ? 'n0' : 'd1') + '.trk.' + (i + 1), arr[i])); } catch (e) { /* the tips aren't ours */ }
+    try { tipShow(id(i), introText('tip.' + (key === 'n0trk' ? 'n0' : 'd1') + (TIPS97_ON ? '.trk97.' : '.trk.') + (i + 1), arr[i])); } catch (e) { /* the tips aren't ours */ }
     return;
   }
 }
 function trk95Tick(I, D) {
   if (!TRK95_ON || typeof tipShow !== 'function' || !D || !D.settings.tips || sleeping) return;
   // the first morning's cards 2 to 5, behind the TEACH row's first; only that morning (not on an older save some days on)
-  if (SHIP.time.day === 1 && SHIP.time.min < 9 * 60 && D.tipsSeen['t:d1trk'] && !D.tipsSeen['t:d1trk' + TRK95_D1.length]) { trk95Next('d1trk', TRK95_D1); if (D.tipsSeen['t:d1trk4']) D.tipsSeen['t:trad'] = true; }   // (the fourth says what 't:trad' says)
+  const A0 = TIPS97_ON ? TRK97_N0 : TRK95_N0, A1 = TIPS97_ON ? TRK97_D1 : TRK95_D1;
+  if (SHIP.time.day === 1 && SHIP.time.min < 9 * 60 && D.tipsSeen['t:d1trk'] && !D.tipsSeen['t:d1trk' + A1.length]) { trk95Next('d1trk', A1); if (D.tipsSeen[TIPS97_ON ? 't:d1trk2' : 't:d1trk4']) D.tipsSeen['t:trad'] = true; }   // (the fourth says what 't:trad' says)
   // the arrival evening: after your call home (its panel closed), or from 20:30 with no call; he has let you go; nothing else on screen
-  if (SHIP.time.day !== 0 || D.tipsSeen['t:n0trk' + TRK95_N0.length] || I.done.free === undefined || DIALOGUE || ACT || trkBtn.hidden || !trkBtn.offsetWidth) return;
+  if (SHIP.time.day !== 0 || D.tipsSeen['t:n0trk' + A0.length] || I.done.free === undefined || DIALOGUE || ACT || trkBtn.hidden || !trkBtn.offsetWidth) return;
   if (!D.tipsSeen['t:n0trk1'] && (POP.busy || typeof DEV !== 'undefined' && DEV.open || !(typeof homeCalledToday === 'function' && homeCalledToday()) && SHIP.time.min < 20 * 60 + 30)) return;
-  trk95Next('n0trk', TRK95_N0);
+  trk95Next('n0trk', A0);
 }
 let ARR94_TRK_GLOW = false;
 function arr94TrkTick() {
@@ -59387,9 +59435,45 @@ function arr94TrkTick() {
   const n0 = TRK95_ON && !!D && !!D.tipsSeen['t:n0trk1'] && SHIP.time.day === 0 && I.done['n0trk:open'] === undefined && !sleeping;
   if (ARR94_TRK_GLOW && !trkEl.hidden && n0) I.done['n0trk:open'] = Math.floor(shipNow());
   else if (ARR94_TRK_GLOW && !trkEl.hidden && I.done['d1trk:open'] === undefined && (!TRK95_ON || SHIP.time.day === 1)) I.done['d1trk:open'] = Math.floor(shipNow());
-  const on = introOn() && !!D && (n0 && I.done['n0trk:open'] === undefined || !!D.tipsSeen['t:d1trk'] && SHIP.time.day === 1 && SHIP.time.min < 10 * 60 && I.done['d1trk:open'] === undefined);
+  // (0.99.97, TIPS97_ON) Day 2's reminder: the day its card came, till noon or the tracker's opened
+  let d2 = false;
+  if (TIPS97_ON && TRK95_ON && D && D.tipsSeen['t:997trk'] && SHIP.time.day >= 2 && I.done['d2trk:open'] === undefined) {
+    if (I.done['d2trk:day'] === undefined) I.done['d2trk:day'] = SHIP.time.day;
+    d2 = I.done['d2trk:day'] === SHIP.time.day && SHIP.time.min < 12 * 60 && !sleeping;
+    if (d2 && ARR94_TRK_GLOW && !trkEl.hidden) { I.done['d2trk:open'] = Math.floor(shipNow()); d2 = false; }
+  }
+  const on = introOn() && !!D && (n0 && I.done['n0trk:open'] === undefined || !!D.tipsSeen['t:d1trk'] && SHIP.time.day === 1 && SHIP.time.min < 10 * 60 && I.done['d1trk:open'] === undefined || d2);
   if (on !== ARR94_TRK_GLOW) { trkBtn.classList.toggle('trkglow', on); ARR94_TRK_GLOW = on; }
+  if (TIPS97_ON) trk97Point(on && trkEl.hidden && !trkBtn.hidden && !!trkBtn.offsetWidth && !(typeof DIALOGUE !== 'undefined' && DIALOGUE) && !(typeof DEV !== 'undefined' && DEV.open));
 }
+// (0.99.97, TIPS97_ON) the pointer beside the glowing tracker button: a small triangle that nods toward it (DOM only)
+function trk97Point(show) {
+  let pt = document.getElementById('trkPoint');
+  if (!show) { if (pt) pt.remove(); return; }
+  if (!pt) {
+    if (!document.getElementById('trkPointCss')) { const st = document.createElement('style'); st.id = 'trkPointCss';
+      st.textContent = '#trkPoint{position:fixed;z-index:3;width:0;height:0;border-top:9px solid transparent;border-bottom:9px solid transparent;border-right:14px solid #4cc3b5;pointer-events:none;filter:drop-shadow(0 0 4px rgba(76,195,181,.7));animation:trkpoint 1s ease-in-out infinite}'
+        + '@keyframes trkpoint{0%,100%{transform:translateX(0)}50%{transform:translateX(7px)}}@media (prefers-reduced-motion:reduce){#trkPoint{animation:none}}'; document.head.appendChild(st); }
+    pt = document.createElement('div'); pt.id = 'trkPoint'; pt.setAttribute('aria-hidden', 'true'); document.body.appendChild(pt);
+  }
+  const r = trkBtn.getBoundingClientRect(), xy = Math.round(r.right + 5) + 'px,' + Math.round(r.top + r.height / 2 - 9) + 'px';
+  if (pt.dataset.xy !== xy) { pt.dataset.xy = xy; pt.style.left = Math.round(r.right + 5) + 'px'; pt.style.top = Math.round(r.top + r.height / 2 - 9) + 'px'; }
+}
+// (0.99.97, NEED97_ON) a tap on a need in the open list: the arrow to where it's fixed; again, away. Yours by choice: it replaces
+// whatever arrow was up, and stays whatever the need's level (needGoalTick), till you start on it or tap it away
+let NEED97_MAN = false;
+function need97Tap(k) {
+  const name = (typeof NEED_LABEL !== 'undefined' && NEED_LABEL[k]) || 'Needs';
+  if (NEED_GOAL && NEED_GOAL.need === k && NEED_GOAL.manual) { needGoalClear(); toast(name, 'Arrow put away.'); return; }
+  if (typeof IX_GOAL !== 'undefined' && IX_GOAL && !(NEED_GOAL && IX_GOAL.label === NEED_GOAL.label) && typeof clearGoal === 'function') clearGoal();
+  if (NEED_GOAL) needGoalClear();
+  let ok = false; NEED97_MAN = true; try { ok = needGoal(k); } finally { NEED97_MAN = false; }
+  if (ok && NEED_GOAL && !(IX_GOAL && IX_GOAL.label === NEED_GOAL.label)) { NEED_GOAL = null; ok = false; }   // the arrow went to something that won't stand aside
+  if (ok && NEED_GOAL) { NEED_GOAL.manual = true; toast(name, 'Follow the arrow: ' + NEED_GOAL.label + '. Tap ' + name + ' again to put it away.'); }
+  else if (typeof IX_GOAL !== 'undefined' && IX_GOAL && IX_GOAL.label) toast(name, 'Your arrow is busy just now: ' + IX_GOAL.label + '. Try again after that.');
+  else toast(name, k === 'hygiene' ? 'You washed not long ago. A shower would do nothing yet.' : k === 'social' ? 'Your call home is done for today. Talk to people, or join whatever is on.' : 'Nothing to point you to for that just now.');
+}
+if (NEED97_ON) TEACH.push(['t:need97', c => c.d >= 1 && !sleeping && Object.values(c.n).some(v => v < 50), () => introTapWords(introText('tip.need97', NEED97_TIP))]);
 // (0.99.94, ARR94_SIT_ON) the arrival dinner's sit-down from further off: section 15's dinnerTick asks this when you stand idle beyond
 // its 3 m. True once the table step is yours (or the Chief's), you're in the mess hall within ARR94_SIT_NEAR m of your table's tile and
 // Zeke has reached his chair: dinnerTick then walks you to your chair (actStart's own walk) and the table step is reached from there

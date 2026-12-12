@@ -43,3 +43,21 @@
 // after the shift (17:00 on):
 == tip.laundry.day2.after
 - Your hamper's in your wardrobe in Bunk 1. The laundry's on Deck 4, past the washrooms.
+
+// (0.99.97, the user 2026-12-12) TIPS97_ON: the tracker's tips, fewer. The arrival evening (one card):
+== tip.n0.trk97.1
+- Your Schedule tracker (the glowing button) shows what is on around the ship. Most of it is just for fun, like Sunrise stretch tomorrow at 06:30 in the garden on Deck 3. Join in if you like.
+// the first morning (two cards)
+== tip.d1.trk97.1
+- Open your Schedule tracker (the glowing button) and tap any line: an arrow leads you there. You also get a heads-up 15 minutes before each thing; change that in Settings on your device.
+== tip.d1.trk97.2
+- Ship traditions are optional: join if you like. Work is the one thing you are expected at. Your first shift is this morning: the Works bay on Deck 5 by 08:50.
+// Day 2, a short reminder
+== tip.d2.trk97
+- Reminder: your Schedule tracker shows everything happening on the ship. Tap a line and an arrow takes you there.
+// NEED97_ON: a tap on a need in the open list
+== tip.need97
+- Tap Needs to open the list, then tap a need: an arrow leads you to where you can fix it.
+// DEVJOB97_ON: the device tip again, on two later long work steps
+== tip.devjob97
+- This one takes a while. Good time to open your device and see what it can do.
