@@ -2838,7 +2838,7 @@ function placeWall(roomKey, kind, wall, along, o = {}) {
   const e = EDGES.get(o.edge || key);
   WALL_DECOR.push({ g, e });
   if (o.it) {
-    const hit = new THREE.Mesh(new THREE.BoxGeometry(o.hitW || .9, 1.2, .3), HIT_MAT); hit.position.set(0, 1.5, .15); hit.userData.noMerge = true; g.add(hit);
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(o.hitW || .9, o.hitH || 1.2, .3), HIT_MAT); hit.position.set(0, 1.5, .15); hit.userData.noMerge = true; g.add(hit);
     ITEMS.push({ ...o.it, hit, g, front: FACING[wall], depth: .1, wall: true });
   }
   return g;
@@ -2850,7 +2850,7 @@ function placeOnEdge(kind, key, toward, o = {}) {        // a wall piece on an e
   else { g.position.set(X0(i) + (toward === 'e' ? T / 2 : -T / 2), 0, Z0(j) + .5); g.rotation.y = toward === 'e' ? Math.PI / 2 : -Math.PI / 2; }
   deckRoot.add(g); WALL_KIT[kind](g, o); WALL_DECOR.push({ g, e });
   if (o.it) {                                            // tappable, like placeWall's pieces
-    const hit = new THREE.Mesh(new THREE.BoxGeometry(o.hitW || .9, 1.2, .3), HIT_MAT); hit.position.set(0, 1.5, .15); hit.userData.noMerge = true; g.add(hit);
+    const hit = new THREE.Mesh(new THREE.BoxGeometry(o.hitW || .9, o.hitH || 1.2, .3), HIT_MAT); hit.position.set(0, 1.5, .15); hit.userData.noMerge = true; g.add(hit);
     ITEMS.push({ ...o.it, hit, g, front: g.rotation.y, depth: .1, wall: true });
   }
 }
@@ -3744,8 +3744,8 @@ function buildDeck(def) {
   def.dress(def);
   buildCurves(def);
   if (ROOM_BOX['@']) {                                   // every deck's lift car: panel and handrail on the far wall, a light strip opposite
-    placeWall('@', 'carPanel', 'n', 1.5, { hitW: typeof LIFT96_HIT_ON !== 'undefined' && LIFT96_HIT_ON ? .8 : .5, it: { t: 'Lift panel', x: '', lift: true } });
-    placeWall('@', 'carPanel', 's', .5, { hitW: typeof LIFT96_HIT_ON !== 'undefined' && LIFT96_HIT_ON ? .8 : .5, it: { t: 'Lift panel', x: '', lift: true } });   // 0.38.26: a second panel opposite, in front of the west column (panelTiles)
+    placeWall('@', 'carPanel', 'n', 1.5, { hitW: typeof LIFT100_HIT_ON !== 'undefined' && LIFT100_HIT_ON ? 1.2 : typeof LIFT96_HIT_ON !== 'undefined' && LIFT96_HIT_ON ? .8 : .5, hitH: typeof LIFT100_HIT_ON !== 'undefined' && LIFT100_HIT_ON ? 1.7 : 0, it: { t: 'Lift panel', x: '', lift: true } });
+    placeWall('@', 'carPanel', 's', .5, { hitW: typeof LIFT100_HIT_ON !== 'undefined' && LIFT100_HIT_ON ? 1.2 : typeof LIFT96_HIT_ON !== 'undefined' && LIFT96_HIT_ON ? .8 : .5, hitH: typeof LIFT100_HIT_ON !== 'undefined' && LIFT100_HIT_ON ? 1.7 : 0, it: { t: 'Lift panel', x: '', lift: true } });   // 0.38.26: a second panel opposite, in front of the west column (panelTiles)
     placeWall('@', 'handrail', 'n', .55);
     placeWall('@', 'workLight', 's', 1.0);
   }
@@ -58016,6 +58016,7 @@ const ARR94_MEAL_ON = true;
 // goodnight done, any step missed, a reload during her welcome, the intro over, a later day), and stays lifted (soc:free, saved).
 // LIFT96_HIT_ON: the lift car's control panels take a tap a little wider than before (.8 m across, was .5) (the tap box only: nothing drawn changes).
 const SOC96_ON = true, LIFT96_HIT_ON = true;
+const LIFT100_HIT_ON = true;                            // (0.99.100, the user: "still not quite big enough") the lift car's panels take a tap 1.2 m across and 1.7 m tall (were .8 by 1.2); the tap box only, nothing drawn changes
 function soc96Locked() {
   if (!SOC96_ON || typeof introOn !== 'function' || !introOn()) return false;
   const I = SHIP.intro; if (!I || !I.step || SHIP.time.day !== 0) return false;
