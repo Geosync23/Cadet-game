@@ -398,7 +398,7 @@ body.tiDev .device,body.tiDev .devdlg,body.tiDev .devtip{z-index:71}
 // [one-byte script] (tools/one_byte.py; FR1's review, A10): no character outside Latin-1 below. In a string write \uXXXX; in a comment, plain words. names_check fails on one.
 (() => {
 /* =====================================================================
-   STARSHIP CADET: CSV Dugnad                           build 0.99.100-review
+   STARSHIP CADET: CSV Dugnad                           build 0.99.101-review
    Cozy starship life sim. Single file, three.js r128, no image assets.
 
    FILE MAP
@@ -9725,7 +9725,7 @@ function applyLight(k) {
 // use it); ?debug shows the Night/Day button (skip to 21:40, sleep to 07:40).
 // Nothing here calls R().
 // =====================================================================
-const GAME_BUILD = '0.99.100-review';                           // keep in step with the header's build line
+const GAME_BUILD = '0.99.101-review';                           // keep in step with the header's build line
 // ---- the ship notes bus and the flag store (Pillar 4): how every section tells the others what happened ----
 // simNote(kind, data) -> the note { kind, t (ship minute), ...data }: handed to every onSim(kind, fn) listener (and
 //   onSim('*', fn) ones), each in try/catch, so one bad listener never stops the rest. Each note is also kept for two
@@ -12539,6 +12539,8 @@ const DLGLIST101_ON = true;                              // no "Tap a reply to g
 const TRKSEE101_ON = true;                               // the Schedule tracker button's glow and pointer, bigger and brighter (amber on the dark HUD), still with reduced motion
 const NIGHTWASH101_ON = true;                            // Day 2's evening, as you walk into your bunk room: wash at night or in the morning, your schedule is yours
 const BEDARROW101_ON = true;                             // the arrival evening's bunk arrow is not raised until you have eaten and left the table (or dinner has closed, 20:30; or 21:00; or your bunk room from 20:00)
+const BEDGAP101_ON = true;       // (0.99.101) "The schedule tracker tip and the bedtime tip, space them out a little bit more": the bedtime tip waits half a ship hour after the tracker's
+const BEDGAP101_MIN = 30;
 const JUMP100_ON = true;                                 // TEMPORARY (0.99.100, the user): Settings' "Jump to the Last Light (beta)", section 25's jump100Go; to be removed after the user has played the event
 const TITLESET100_ON = true;                             // (0.99.100, the user: "it's blocking me out completely") the title's Settings opens even with a save whose device is not yet issued (the arrival evening), with the short list
 if (TITLESET100_ON) { const st = document.createElement('style'); st.textContent = 'body.tiDev #devHome{display:none}'; document.head.appendChild(st); }   // the device opened from the title has no Home key
@@ -60355,6 +60357,10 @@ function bed101Tick(I) {
     const call = d['call:tip'] !== undefined || d['call:end'] !== undefined;
     const trk = !(TRK95_ON && ARR94_TRK_ON) || !!D.tipsSeen['t:n0trk' + n0];
     ok = ate && call && trk;
+    if (BEDGAP101_ON && ok) {                             // not on the tracker tip's heels: half a ship hour after the three are done (saved; the 20:00 and 21:00 rules above still stand)
+      if (d['bed101:gap'] === undefined) d['bed101:gap'] = T.min;
+      ok = T.min >= d['bed101:gap'] + BEDGAP101_MIN;
+    }
   }
   if (ok) introBedTip();
 }
