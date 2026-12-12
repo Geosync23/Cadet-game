@@ -59580,7 +59580,8 @@ const DLG97_HOLD_ON = true, DEV97_LATE_ON = true;
 const dev97Late = () => DEV97_LATE_ON && typeof introHandBusy === 'function' && introHandBusy() && !(INTRO_UI.hand && INTRO_UI.hand.opened);
 function dlg97Hold() {
   const U = INTRO_UI, D = typeof DIALOGUE !== 'undefined' ? DIALOGUE : null;
-  if (!DLG97_HOLD_ON || SHIP.time.day !== 0 || !D || !/^intro(Bunk|Device)/.test(D.id || '')) { U.dlg97 = null; return; }
+  if (!DLG97_HOLD_ON || SHIP.time.day !== 0 || !D || !/^introBunk/.test(D.id || '')) { U.dlg97 = null; return; }   // (review) the cabin's own panel only
+  if (D.m && typeof inMeeting === 'function' && !inMeeting(D.m)) { U.dlg97 = null; if (typeof dialogueClose === 'function') dialogueClose(); return; }   // (review) walked out of the cabin: it closes, as it did when the minutes ran
   if (!U.dlg97 || U.dlg97[2] !== D.id) U.dlg97 = [SHIP.time.day, Math.floor(SHIP.time.min) + .001, D.id];   // (by its id: the panel's object is remade as it redraws)
   SHIP.time.day = U.dlg97[0]; SHIP.time.min = U.dlg97[1];
 }
@@ -60039,7 +60040,7 @@ function arrow97Walk() {
   frpLeadGo(w.x, w.z); return true;
 }
 if (ARROW97_WALK_ON) { const st = document.createElement('style');
-  st.textContent = '#ixGoal.walk97 .ixarr,#ixGoal.walk97 .ixlab{pointer-events:auto;cursor:pointer}#devBtn,#trkBtn,#needStrip{z-index:3}';   // (review) the HUD's own buttons stay above the arrow's label
+  st.textContent = '#ixGoal.walk97 .ixarr{pointer-events:auto;cursor:pointer}';   // (review, then the round: controller_check's marks) the arrow only, not its label: the label can lie over the HUD's own buttons, and those must stay under the speech bubbles' layer
   document.head.appendChild(st); }
 // (0.99.97, ARROW97_RED_ON) the edge arrow's red point: a small red triangle over the tip of the gold one (it turns with the arrow)
 if (ARROW97_RED_ON) { const st = document.createElement('style');
