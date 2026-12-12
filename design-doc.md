@@ -643,7 +643,9 @@ screen so they never cover the needs, a progress bar or the tracker. With the ne
 where it is fixed. A tradition's leader only starts the tradition when tapped, from 15 minutes before it to its end: never the
 chat. You arrive with two spare outfits, so the first laundry is due on Day 2's evening. At Name on the beam the job board takes
 no taps, painting shows a progress bar, and on Day 1 Zeke calls you over and the scene waits a little for you. On trial, each
-with its own switch: the edge arrow's point is red, and a tap on the edge arrow walks you there. Still to come: a clean-up of
+with its own switch: the edge arrow's point is red, and a tap on the edge arrow walks you there. The bottom conversation box glows the first time it appears and its button glows through the first two
+days; the cabin's box holds the clock so it cannot be missed; and your device cannot be opened until the hand-over opens it for
+you the first time. Still to come: a clean-up of
 the device (redundant and unclear in places).
 
 **No chatting until your own meal** (the user, 2026-12-12; 0.99.96-review). On the arrival evening you cannot tap Zeke or

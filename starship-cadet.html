@@ -15167,8 +15167,8 @@ function floatsTick() {
 // the device lock (0.28.26, Pillar 4): until it's handed over in your bunk (section 21's flag 'intro.device'), the button
 // reads "No device yet", is dimmed and doesn't open: a capture listener here stops section 19's onclick and says why.
 // Section 19 may ask deviceLocked() too, for the other ways in (its screen is theirs).
-const deviceLocked = () => typeof introOn === 'function' && introOn() && typeof introFlag === 'function' && !introFlag('intro.device');
-const deviceLockedTap = () => { sndFx('no'); toast('No device yet', 'Torres hands you your device at your bunk, Bunk 1 on Deck 4.'); };   // section 27
+const deviceLocked = () => typeof introOn === 'function' && introOn() && typeof introFlag === 'function' && (!introFlag('intro.device') || typeof dev97Late === 'function' && dev97Late());   // (0.99.97, DEV97_LATE_ON) or his hand-over hasn't opened it for you yet
+const deviceLockedTap = () => { sndFx('no'); if (typeof introFlag === 'function' && introFlag('intro.device')) toast('Your device', 'One moment: Zeke is still handing it over.'); else toast('No device yet', 'Torres hands you your device at your bunk, Bunk 1 on Deck 4.'); };   // section 27
 let DEV_LOCK_SHOWN = false;
 function deviceLockLook() {
   const b = document.getElementById('devBtn'), on = deviceLocked(); if (!b || on === DEV_LOCK_SHOWN) return;
@@ -58291,6 +58291,7 @@ function introHandTick() {
   introDeviceGive(true); const id = introHandMail(); if (typeof deviceShow !== 'function') { H.opened = now; return; }
   if (typeof deviceClose === 'function' && typeof DEV !== 'undefined' && DEV.open) deviceClose();
   try { if (id != null) { mailOpen = id; const m = SHIP.mail.find(x => x.id === id); if (m) m.read = true; } } catch (e) { /* section 19's */ }
+  if (DEV97_LATE_ON) H.opened = now;                      // (unlocked from here: the scene opens it)
   const booted = SHIP.device.booted; SHIP.device.booted = true; deviceShow('mail'); SHIP.device.booted = booted;   // past the first switch-on, this once
   H.opened = now; H.next = now;
 }
@@ -59007,6 +59008,7 @@ function introCalderIn() {
   return !!(a && sp && Math.hypot(a.x - sp.x, a.z - sp.z) <= 1.2);
 }
 function introTick() {
+  if (typeof dlg97Hold === 'function' && typeof introOn === 'function' && introOn() && SHIP.intro) dlg97Hold();   // (0.99.97) the cabin's panels: the clock waits for you
   if (INTRO_BOOT) { INTRO_BOOT = false; const mon = typeof SLOT_NEW !== 'undefined' && SLOT_NEW === 'monday'; if (typeof newGameStart === 'function') newGameStart(!mon); if (mon) introSkip(); }   // (Monday: a new game in an empty save slot, skipping the arrival, as New game does)
   if (!introOn() || typeof player === 'undefined') { if (document.getElementById('devPoint') || INTRO_DEV_GLOW) introDevGlowTick(); if (ARR94_TRK_GLOW) arr94TrkTick(); return; }   // (the patch, #14: an intro skipped mid-glow)
   const I = SHIP.intro;
@@ -59562,6 +59564,51 @@ function trk97Point(show) {
   const r = trkBtn.getBoundingClientRect(), xy = Math.round(r.right + 5) + 'px,' + Math.round(r.top + r.height / 2 - 9) + 'px';
   if (pt.dataset.xy !== xy) { pt.dataset.xy = xy; pt.style.left = Math.round(r.right + 5) + 'px'; pt.style.top = Math.round(r.top + r.height / 2 - 9) + 'px'; }
 }
+// (0.99.97, the user: "it seems like you only actually got the personal device if you click through the text dialog box... make it very,
+// very clear that you need this button to progress things... if it takes like really long time, 15, 20 seconds... an arrow") DLG97_ON,
+// the bottom conversation box in the intro (DOM only; the box itself is unchanged): the first time it ever comes up the whole box
+// pulses a few times (saved: SHIP.intro.done['dlg97:box']); on the arrival day and Day 1 its button (Go on, or the replies) glows;
+// and any day of the intro, a line left DLG97_WAIT real seconds (its own count per line: the panel redraws) gets a pointer over the button, "Tap here to go on".
+// DLG97_HOLD_ON (the user: "I've watched people play the game and not realize that box appeared, and then he never gives you your
+// device. And then the next arrow appears and tells you to go to the elevator"): while the cabin's own meeting panels (introBunk,
+// introDevice) are up on the arrival evening the ship's clock holds, as it does through the manifest and the hand-over, so the panel
+// cannot run out of minutes and close itself, and the hand-over and his lines that follow keep their moment.
+// DEV97_LATE_ON (the user: "let's make it so you can't use the device until it pops up for the first time"): during the hand-over the
+// device button stays locked and unlit until the scene opens it for you (his Mail); from then on it is yours, and the first-time glow
+// and pointer come once you have closed it.
+const DLG97_HOLD_ON = true, DEV97_LATE_ON = true;
+const dev97Late = () => DEV97_LATE_ON && typeof introHandBusy === 'function' && introHandBusy() && !(INTRO_UI.hand && INTRO_UI.hand.opened);
+function dlg97Hold() {
+  const U = INTRO_UI, D = typeof DIALOGUE !== 'undefined' ? DIALOGUE : null;
+  if (!DLG97_HOLD_ON || SHIP.time.day !== 0 || !D || !/^intro(Bunk|Device)/.test(D.id || '')) { U.dlg97 = null; return; }
+  if (!U.dlg97 || U.dlg97[2] !== D.id) U.dlg97 = [SHIP.time.day, Math.floor(SHIP.time.min) + .001, D.id];   // (by its id: the panel's object is remade as it redraws)
+  SHIP.time.day = U.dlg97[0]; SHIP.time.min = U.dlg97[1];
+}
+const DLG97_ON = true, DLG97_WAIT = 8;   // (8 s, not the 15 to 20 first meant: an intro meeting left alone closes itself in about 12 s of play, when its ship minutes run out)
+function dlg97Tick() {
+  const c = document.getElementById('devDlg'), I = SHIP.intro;
+  const up = DLG97_ON && !!c && !c.hidden && typeof introOn === 'function' && introOn() && !!I && typeof DIALOGUE !== 'undefined' && !!DIALOGUE;
+  let pt = document.getElementById('dlg97Point');
+  if (!up) { dlg97Tick.key = null; if (c && (c.classList.contains('dlg97') || c.classList.contains('dlg97box'))) c.classList.remove('dlg97', 'dlg97box'); if (pt) pt.remove(); return; }
+  if (!dlg97Tick.css) { dlg97Tick.css = true; const st = document.createElement('style');
+    st.textContent = '#devDlg.dlg97 .act{animation:devglow 1.6s ease-in-out infinite}#devDlg.dlg97box{animation:dlg97box 1.3s ease-in-out 4}'
+      + '@keyframes dlg97box{0%,100%{box-shadow:0 0 0 0 rgba(76,195,181,.75)}50%{box-shadow:0 0 0 10px rgba(76,195,181,0),0 0 26px 4px rgba(76,195,181,.55)}}'
+      + '#dlg97Point{position:fixed;z-index:72;transform:translate(-50%,-100%);padding:5px 10px;border-radius:9px;background:#4cc3b5;color:#06201d;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none;animation:dlg97pt 1s ease-in-out infinite}'
+      + '#dlg97Point::after{content:"";position:absolute;left:50%;top:100%;margin-left:-7px;border:7px solid transparent;border-top-color:#4cc3b5}'
+      + '@keyframes dlg97pt{0%,100%{margin-top:-8px}50%{margin-top:-16px}}@media (prefers-reduced-motion:reduce){#dlg97Point{animation:none;margin-top:-10px}#devDlg.dlg97 .act{animation:none;box-shadow:0 0 0 3px rgba(76,195,181,.7)}#devDlg.dlg97box{animation:none}}';
+    document.head.appendChild(st); }
+  const early = SHIP.time.day <= 1;
+  if (c.classList.contains('dlg97') !== early) c.classList.toggle('dlg97', early);
+  if (I.done['dlg97:box'] === undefined) { I.done['dlg97:box'] = Math.floor(shipNow()); c.classList.add('dlg97box'); }
+  const key = DIALOGUE.id + ':' + DIALOGUE.i; if (dlg97Tick.key !== key) { dlg97Tick.key = key; dlg97Tick.t0 = performance.now(); }
+  const b = c.querySelector('.act'), late = !!b && performance.now() - dlg97Tick.t0 > DLG97_WAIT * 1000;
+  if (!late) { if (pt) pt.remove(); return; }
+  if (!pt) { pt = document.createElement('div'); pt.id = 'dlg97Point'; pt.setAttribute('aria-hidden', 'true'); document.body.appendChild(pt); }
+  const many = c.querySelectorAll('.btns .act').length > 1, tx = introTapWords(many ? 'Tap a reply to go on' : 'Tap here to go on'); if (pt.textContent !== tx) pt.textContent = tx;
+  const r = b.getBoundingClientRect(), x = Math.round(Math.min(Math.max(r.left + r.width / 2, 90), innerWidth - 90)) + 'px', y = Math.round(r.top) + 'px';
+  if (pt.style.left !== x) pt.style.left = x; if (pt.style.top !== y) pt.style.top = y;
+}
+if (DLG97_ON) setInterval(() => { try { dlg97Tick(); } catch (e) { /* never in the game's way */ } }, 250);
 // (0.99.97, NEED97_ON) a tap on a need in the open list: the arrow to where it's fixed; again, away. Yours by choice: it replaces
 // whatever arrow was up, and stays whatever the need's level (needGoalTick), till you start on it or tap it away
 let NEED97_MAN = false;
@@ -59677,7 +59724,7 @@ const INTRO_DEV_SEEN = { ms: 0, at: 0, xy: '' };   // real ms the pointer has sh
 let INTRO_DEV_GLOW = false;
 function introDevGlowTick() {
   const b = document.getElementById('devBtn'); if (!b) return;
-  const on = introOn() && typeof introFlag === 'function' && introFlag('intro.device') && !!SHIP.device && !SHIP.device.booted
+  const on = introOn() && typeof introFlag === 'function' && introFlag('intro.device') && !(typeof dev97Late === 'function' && dev97Late()) && !!SHIP.device && !SHIP.device.booted
     && !(typeof DEV !== 'undefined' && DEV.open) && !document.body.classList.contains('ld-on');
   let pt = document.getElementById('devPoint');
   if (!on) { if (INTRO_DEV_GLOW) b.classList.remove('devglow'); INTRO_DEV_GLOW = false; if (pt) pt.remove(); return; }
