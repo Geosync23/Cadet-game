@@ -50,7 +50,7 @@ COUNT = """(() => { const rr = renderer.render; window.__n = window.__sh = 0; wi
     if (window.__skip) sm.needsUpdate = false;           // the harness draws nothing on a skipped frame, so three never takes the request back: done here, as three does
     return rr.call(renderer, s, c); }; })()"""
 ROWS = "[...document.querySelectorAll('#devBody p, #devBody button')].filter(e => e.offsetParent).map(e => e.textContent.trim())"
-TOP = ['Graphics', 'Low', 'Medium', 'High', None, 'Frame rate limit', "Screen's own rate", '60', '30', 'Show frame rate', 'On', 'Off']
+TOP = ['Graphics', 'Low', 'Medium', 'High', None, 'Frame rate limit', "Screen's own rate", '60 a second', '30 a second', 'Show frame rate', 'On', 'Off']
 LEVERS = """JSON.stringify({ level: GFX.level, limit: gfxLimit(), pr: renderer.getPixelRatio(), cw: renderer.domElement.width, map: sun.shadow.mapSize.x,
   soft: renderer.shadowMap.type === THREE.PCFSoftShadowMap, on: renderer.shadowMap.enabled, auto: renderer.shadowMap.autoUpdate, cls: document.body.className.split(' ').filter(c => /^gfx/.test(c)).join(' '),
   cast: (() => { let n = 0; scene.traverse(o => { if (o.castShadow) n++; }); return n; })(), kids: scene.children.length,

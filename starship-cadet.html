@@ -13607,8 +13607,8 @@ deviceApp({ id: 'settings', title: 'Settings', icon: 'gear', order: 99,
       { kind: 'text', text: 'How early' }, { kind: 'buttons', items: [15, 30, 60].map(m => ({ label: m + ' min', action: { app: 'settings', do: 'ahead', arg: m }, on: R.ahead === m })) },
       { kind: 'text', text: 'Meals and your shift too' }, { kind: 'buttons', items: on(R.everyday, 'everyday') },
       ...(teachShown() ? [{ kind: 'text', text: 'Teaching arrows (pointers that show you something new)' },
-        { kind: 'buttons', items: Object.entries(TEACH_MODES).map(([k, label]) => ({ label, action: { app: 'settings', do: 'teach', arg: k }, on: teachMode() === k })) }] : [])].concat(typeof padSetBlocks === 'function' ? padSetBlocks() : [])
-      .concat(JUMP100_ON && !(typeof TITLE !== 'undefined' && TITLE.on) ? [{ kind: 'text', text: 'For testing only (temporary): skip ahead to the ship-wide event on Thursday, Day 4. You arrive outside the Bow lounge at 13:52; the days in between are skipped.' }, { kind: 'buttons', items: [{ label: 'Jump to the Last Light (beta)', action: { app: 'settings', do: 'jump100' } }] }] : []) };   // the Controller page's button, once a pad is seen (section 26, P4)
+        { kind: 'buttons', items: Object.entries(TEACH_MODES).map(([k, label]) => ({ label, action: { app: 'settings', do: 'teach', arg: k }, on: teachMode() === k })) }] : [])].concat(JUMP100_ON && !(typeof TITLE !== 'undefined' && TITLE.on) ? [{ kind: 'text', text: 'For testing only (temporary): skip ahead to the ship-wide event on Thursday, Day 4. You arrive outside the Bow lounge at 13:52; the days in between are skipped.' }, { kind: 'buttons', items: [{ label: 'Jump to the Last Light (beta)', action: { app: 'settings', do: 'jump100' } }] }] : [])
+      .concat(typeof padSetBlocks === 'function' ? padSetBlocks() : []) };   // the Controller page's button, once a pad is seen (section 26, P4)
   } });
 
 // Wallet: credits and your locker (0.28.10)
@@ -74139,7 +74139,7 @@ function gfxSettingsBlocks() {                           // Graphics, its live l
   const row = (verb, list, cur) => ({ kind: 'buttons', items: list.map(([k, label]) => ({ label, action: { app: 'settings', do: verb, arg: k }, on: cur === k })) });
   return [{ kind: 'text', text: 'Graphics' }, row('gfx', GFX_LEVELS.map(k => [k, GFX_NAMES[k]]), GFX.level),
     { kind: 'text', text: 'Frame rate: measuring', mark: 'gfxlive' },
-    { kind: 'text', text: 'Frame rate limit' }, row('gfxlimit', [['native', 'Screen\'s own rate'], [60, '60'], [30, '30']], gfxLimit()),
+    { kind: 'text', text: 'Frame rate limit' }, row('gfxlimit', [['native', 'Screen\'s own rate'], [60, '60 a second'], [30, '30 a second']], gfxLimit()),
     { kind: 'text', text: 'Show frame rate' }, row('gfxfps', [[true, 'On'], [false, 'Off']], GFX.fps)];
 }
 if (GFX100_ON) {
