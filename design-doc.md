@@ -637,6 +637,15 @@ What makes it interesting:
 
 **The tracker and the traditions, taught twice** (the user, 2026-12-11; 0.99.95-review). The first night, after the call home, two short tip cards touch on the Schedule tracker and on ship traditions: the tracker shows everything coming up, most of it is not expected of you, the crew's traditions are there to join if you like (Sunrise stretch tomorrow as the example). The first morning before work, five cards go into depth: how to open the tracker, that tapping a line gives an arrow, the heads-ups 15 minutes ahead and where to change them, what traditions are for, and that work is the one thing expected of you. The tracker button glows both times until it is opened.
 
+**0.99.97-review's decisions** (the user, 2026-12-12). The tracker's tips are three cards, not seven (one the first night, two the
+first morning) plus a one-line reminder on Day 2; the tracker button glows with a pointer each time. Tip cards sit low on the
+screen so they never cover the needs, a progress bar or the tracker. With the needs list open, a tap on a need gives an arrow to
+where it is fixed. A tradition's leader only starts the tradition when tapped, from 15 minutes before it to its end: never the
+chat. You arrive with two spare outfits, so the first laundry is due on Day 2's evening. At Name on the beam the job board takes
+no taps, painting shows a progress bar, and on Day 1 Zeke calls you over and the scene waits a little for you. On trial, each
+with its own switch: the edge arrow's point is red, and a tap on the edge arrow walks you there. Still to come: a clean-up of
+the device (redundant and unclear in places).
+
 **No chatting until your own meal** (the user, 2026-12-12; 0.99.96-review). On the arrival evening you cannot tap Zeke or
 anyone else to bring up their card or the chat: the walk, the cabin, the device hand-over and the dinner play without
 being cut into. Ordinary social taps begin when the Chief's welcome ends and you get up for your own meal.

@@ -389,7 +389,7 @@ body.tiDev .device,body.tiDev .devdlg,body.tiDev .devtip{z-index:71}
 // [one-byte script] (tools/one_byte.py; FR1's review, A10): no character outside Latin-1 below. In a string write \uXXXX; in a comment, plain words. names_check fails on one.
 (() => {
 /* =====================================================================
-   STARSHIP CADET: CSV Wren                           build 0.99.96-review
+   STARSHIP CADET: CSV Wren                           build 0.99.97-review
    Cozy starship life sim. Single file, three.js r128, no image assets.
 
    FILE MAP
@@ -9715,7 +9715,7 @@ function applyLight(k) {
 // use it); ?debug shows the Night/Day button (skip to 21:40, sleep to 07:40).
 // Nothing here calls R().
 // =====================================================================
-const GAME_BUILD = '0.99.96-review';                            // keep in step with the header's build line
+const GAME_BUILD = '0.99.97-review';                            // keep in step with the header's build line
 // ---- the ship notes bus and the flag store (Pillar 4): how every section tells the others what happened ----
 // simNote(kind, data) -> the note { kind, t (ship minute), ...data }: handed to every onSim(kind, fn) listener (and
 //   onSim('*', fn) ones), each in try/catch, so one bad listener never stops the rest. Each note is also kept for two
@@ -14699,6 +14699,7 @@ const PLAYER_TAPS = [];                                  // other sections' taps
 // an item was tapped (section 11): start its activity, or return false to let the tap do what it always did
 function playerTap(it, at, point) {
   if (queueHeld()) return true;                          // in the line: ask first (0.28.31)
+  if (/job board/i.test(it.t) && typeof beam97BoardOff === 'function' && beam97BoardOff()) return true;   // (0.99.97, BEAM97_BOARD_ON) Name on the beam is waiting for your name: the board beside it takes no taps till it is painted
   if (SHIP.player.tray && /^servery$/i.test(it.t)) { toast(it.t, 'You already have your tray. Find a seat and tap it to eat.'); return true; }
   if (bunkTap(it, at)) return true;                      // a friend's note on your bunk (0.28.25)
   if (cartTap(it, at)) return true;                      // a restock job: the hover cart (below)
@@ -15276,9 +15277,10 @@ const BAR_Y = 1.95;                                      // over the stand-in's 
 let BAR_TXT = '';
 function actProgress(A = ACT) {
   if (!A || A.phase !== 'do' || !A.body) return null;
-  const title = A.def.title || A.o.title || '';
+  const beam = !!A.o.beam && BEAM97_BAR_ON;              // (0.99.97) painting your name on the beam: its bar too (its act ends by `until`, so it had none)
+  const title = beam ? 'Painting your name' : A.def.title || A.o.title || '';
   if (A.kind === 'queue') return null;                    // no countdown in the queue (0.28.30): its turn is only an estimate
-  if (A.def.until || !(A.def.mins > 0)) return null;
+  if (A.def.until && !beam || !(A.def.mins > 0)) return null;
   const tk = A.kind === 'eat' && typeof CHAT !== 'undefined' && CHAT && CHAT.talk && !CHAT.talk.end ? CHAT : null;   // talking while you eat: one bar for both (playtest 1)
   return { title: tk ? 'Eating, talking with ' + shortName(tk.p) : title, frac: Math.max(0, Math.min(1, A.done / A.def.mins)), left: Math.max(0, (A.def.mins - A.done) / needEffects().task) };
 }
@@ -16721,6 +16723,7 @@ function flcShow(d, now) {
 function flcJoin(e, d, now) {                            // section 18's eventJoin: you're in
   if (!FLC_ON) return false;
   if (MUG_ON && !SHIP.player.drink && !SHIP.player.carry.length && !SHIP.player.tray) SHIP.player.drink = 'cocoa';   // a free cocoa (the mug, #30)
+  else if (MUG_ON && TRAD97_LEAD_ON && SHIP.player.drink !== 'cocoa') flagSet('firstlight.mug97', d);   // (0.99.97) hands full: the mug is owed, given once they are free (flcTick)
   flcShow(d, now); return true;
 }
 function flcBusy(now) {                                 // it's on, or its meeting is; or (PR2) you've been asked and haven't said no, until it's over
@@ -16743,6 +16746,10 @@ function flcTick() {                                     // each frame (section 
     }
   }
   const on = typeof tradOn === 'function' && !!tradOn(FLC.id, now);
+  if (TRAD97_LEAD_ON && MUG_ON && on && flag('firstlight.mug97') === d) {   // (0.99.97) the mug you could not take when you joined, now your hands are free (not mid-activity: mugTick would drink it unseen)
+    const P = SHIP.player, busy = P.drink || P.cart || P.carry.length > 0 || P.tray || (typeof hamperHeld === 'function' && hamperHeld()) || typeof ACT !== 'undefined' && ACT && ACT.phase !== 'walk';
+    if (!busy) { P.drink = 'cocoa'; flagSet('firstlight.mug97', null); toast('First Light Cocoa', 'A mug of cocoa is put in your hands. It is still warm.'); }
+  }
   if (on && SHIP.events && SHIP.events.joined.includes(FLC.id + '@' + d) && flag(FLC.shown) !== d && deckDef.num === 3 && roomAt(...player.here()) === FLC.room) flcShow(d, now);   // joined while another card was open
   const want = flcBusy(now) && deckDef.num === 3 && roomAt(...player.here()) === FLC.room ? FLC.dim : 0, was = FLC_DIM;   // down till the meeting's over too
   FLC_DIM = Math.abs(want - FLC_DIM) < .01 ? want : FLC_DIM + (want - FLC_DIM) * .05;
@@ -17450,7 +17457,7 @@ function putFrame() {
   // a tap on the pin is read as the deck reads one (section 11): pressed on the pin, released near the same spot soon after,
   // wherever the pin has bobbed to by then (RV8: acting on 'click' lost a tap when the bobbing pin moved between press and release)
   let pinDown = null;
-  for (const e of [g.children[0], g.children[1], g.children[2]]) e.addEventListener('pointerdown', ev => { if (!g.classList.contains('tap') && !g.classList.contains('lead')) return; ev.stopPropagation();   // children[0] and 'lead': FR2 (F5), the arrow of whoever is leading you (never set with FRP_LEAD_ON off)
+  for (const e of [g.children[0], g.children[1], g.children[2]]) e.addEventListener('pointerdown', ev => { if (!g.classList.contains('tap') && !g.classList.contains('lead') && !g.classList.contains('walk97')) return; ev.stopPropagation();   // children[0] and 'lead': FR2 (F5), the arrow of whoever is leading you (never set with FRP_LEAD_ON off)
     pinDown = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: performance.now() }; });
   addEventListener('pointerup', ev => { const d = pinDown; if (!d || ev.pointerId !== d.id) return; pinDown = null;
     if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < HOLD_PX && performance.now() - d.t <= HOLD_MS) { tapUpAt = ev.timeStamp; ixGoalTap(); } }, true);   // tapUpAt: the browser's own click after it is swallowed, as after a deck tap
@@ -17705,6 +17712,7 @@ const ixGoalItem = g => ITEMS.find(i => g.item instanceof RegExp ? g.item.test(i
 // fresh-eyes 38 (2026-10-22): the pin over an item takes a tap, which does what tapping the item does (the job board: walk up and open it)
 function ixGoalTap() {
   if (FRP_LEAD_ON && frpLeadArrowTap()) return true;     // FR2 (F5): the arrow of whoever is leading you: toward them
+  if (ARROW97_WALK_ON && arrow97Walk()) return true;     // (0.99.97) the arrow at the screen's edge, any goal: walk there
   const g = goalNow(), it = g && g.item && typeof deckDef !== 'undefined' && deckDef && deckDef.num === g.deck ? ixGoalItem(g) : null; if (!it) return false;
   const p = it.hit.getWorldPosition(new THREE.Vector3());
   if (typeof playerTap === 'function' && playerTap(it, p.clone(), p)) return true;
@@ -17824,6 +17832,7 @@ function ixFrame() {
   arr.style.display = on ? 'none' : ''; pin.style.display = on ? '' : 'none';
   if (FRP_LEAD_ON) { const ld = frpLeadGoalIs(g) && (!here || Math.hypot(w.x - player.obj.position.x, w.z - player.obj.position.z) > FRP_LEAD_NEAR); if (el.classList.contains('lead') !== ld) el.classList.toggle('lead', ld); }   // FR2 (F5): beside them the pin lets the tap through to them
   const tp = on && here && !!w.it; if (el.classList.contains('tap') !== tp) el.classList.toggle('tap', tp);   // the pin over an item takes a tap (fresh-eyes 38)
+  if (ARROW97_WALK_ON && el.classList.contains('walk97') === on) el.classList.toggle('walk97', !on);   // (0.99.97) at the screen's edge the arrow takes a tap: walk there (arrow97Walk)
   if (!on) arr.style.transform = 'rotate(' + Math.atan2(dy, dx).toFixed(3) + 'rad)';
   lab.style.top = on ? '6px' : y > H2 ? '-50px' : '24px';
   lab.style.transform = 'translateX(' + (x > innerWidth - 140 ? '-100%' : x < 140 ? '0' : '-50%') + ')';
@@ -31373,6 +31382,9 @@ const VOICE = JSON.parse([
   '{"text":"Good job today. Proper work, that.","id":"1ar7mfd","tone":"warm","flag":"walk.trainend.1"},',
   '{"text":"Tomorrow you\'re on your own. You\'ll be fine. Read the card twice.","id":"1dma1m0","flag":"walk.trainend.2"},',
   '{"text":"Clock out first, then come to the beam. They\'re waiting for you.","id":"a9poi3","tone":"warm","flag":"walk.trainend.3"},',
+  '{"text":"Finish that up. Your name goes on the beam soon, in the Works bay.","id":"14v3g9n","flag":"walk.beamcall.1"},',
+  '{"text":"Nearly time. Wrap up and come to the beam.","id":"19bp895","flag":"walk.beamcall.2"},',
+  '{"text":"They\'re at the beam now. Come as soon as you\'re done.","id":"u6ffxl","tone":"warm","flag":"walk.beamcall.3"},',
   '{"text":"Every fault on the ship lands on that board. Pick one.","id":"146xcvy","flag":"walk.job.take"},',
   '{"text":"Glass office is the Chief\'s. She sees the whole bay.","id":"1db2796","flag":"walk.job.take"},',
   '{"text":"That one\'s ours. It\'s on your device now, under Jobs.","id":"1x2e7ad","flag":"walk.job.take"},',
@@ -34267,6 +34279,10 @@ const LINES = JSON.parse([
   '{"text":"I did that my first week too. The laundry\'s not scary.","id":"1wl7jja","flag":"clothes.stale"}]',
   ',"clothes.spare":[',
   '{"text":"Your one spare outfit. The rest of your kit comes up from stores.","id":"1wi2ihz"}]',
+  ',"clothes.spare.last":[',
+  '{"text":"That was your last spare outfit. The rest of your kit comes up from stores.","id":"1wea299"}]',
+  ',"clothes.spare.more":[',
+  '{"text":"One spare outfit left in here. The rest of your kit comes up from stores.","id":"1qnkrzx"}]',
   ',"clothes.stale":[',
   '{"text":"You\'re in yesterday\'s clothes.","id":"1l3uqw7"}]',
   ',"clothes.tip.grubby":[',
@@ -47904,6 +47920,44 @@ function tradJoin(e, a) {
   actStart(kind, pl.id, { ...o, pose: tradPose(s, pl, spot), company });
   return true;
 }
+// (0.99.97, the user; TRAD97_LEAD_ON) section 10's tapCrew asks after tradJoinTap said no: this is the leader of a tradition you can
+// join on this deck, from TRAD97_EARLY minutes before it until it ends. Then no chat and no card: before the start, when it starts;
+// on and not joined, you join (the leader found by plan even if this minute's TJ_NOW missed them); joined, nothing. Appointments keep
+// their own taps (apptTapKeep, apptRejoin).
+const TRAD97_EARLY = 15;
+function trad97LeadTap(a) {
+  if (!a || !a.p || typeof deckDef === 'undefined') return false;
+  const now = shipNow(), d = Math.floor(now / 1440) + 1, m = now - (d - 1) * 1440;
+  for (const e of eventsOn(d)) {
+    if (m < e.from - TRAD97_EARLY || m >= e.to || !tradJoinable(e) || e.ev.appt) continue;
+    if (EV_COMET_ON && e.id === 'cometCaptain' && playerRank() === 'junior') continue;
+    if (!e.rooms) e.rooms = eventRooms(e.ev);
+    if (![...e.rooms].some(r => +r.split('|')[0] === deckDef.num)) continue;
+    const key = e.id + '@' + d, tl = TJ_ALL.find(c => c.key === key) || (TJ_NOW && TJ_NOW.key === key ? TJ_NOW : null);
+    let lead = tl ? tl.lead : tradLeader(e);
+    if (!tl) {                                           // not on yet (or this minute's look missed it): the host on duty by its places leads, as tradJoinMinute has it
+      const host = e.ev.host || TRAD_JOIN[e.id].host, ha = host && host !== lead && tjAgent(host);
+      if (ha && [...tradSpotIds(e)].some(id => { const sp = PLACE_OF.has(id) && placeSpot(id); return sp && Math.hypot(sp.x - ha.x, sp.z - ha.z) < 6; })) { if (a.p.id !== lead && a.p.id !== host) continue; lead = host; }
+      else if (lead !== a.p.id) continue;
+    } else if (lead !== a.p.id) continue;
+    if (m < e.from) {
+      toast(e.name, 'Starts at ' + hhmm(e.from) + '. ' + (TRAD_JOIN[e.id].act === 'beam' ? 'The Works crew gather at the beam then.' : 'Tap ' + tjFirst(lead) + ' then to join in.'));
+      return true;
+    }
+    if (!SHIP.events.joined.includes(key)) tradJoin(e, a);
+    return true;
+  }
+  return false;
+}
+// (0.99.97, BEAM97_LABEL_ON) this one of the crew has a speech bubble up: their leader's badge waits (it sat over the words)
+const tj97Speaking = A => typeof bubbles !== 'undefined' && bubbles.list.some(b => b.t > 0 && (b.who === A.h || b.who === A));
+// (0.99.97, BEAM97_BOARD_ON) the beam is waiting for your name, or you are painting it: the job board beside it takes no taps
+function beam97BoardOff() {
+  if (!BEAM97_BOARD_ON || typeof deckDef === 'undefined' || deckDef.num !== 5) return false;
+  const A = typeof ACT !== 'undefined' ? ACT : null;
+  if (A && A.o && A.o.beam) return !A.o.painted;
+  return beamOn() && !SHIP.events.joined.includes(TJ_NOW.key);
+}
 // the marker over the leader's head (once a frame): a small badge, DOM only
 let TJ_MARK = null; const tjV = new THREE.Vector3();
 function tradJoinFrame() {
@@ -47918,7 +47972,7 @@ function tradJoinFrame() {
   }
   const txt = '\u2605 ' + tjFirst(TJ_NOW.lead); if (TJ_MARK.textContent !== txt) TJ_MARK.textContent = txt;
   tjV.set(A.x, (A.y || 0) + (A.pose === 'sit' || /^sit/.test(A.pose || '') ? 1.55 : 2.1), A.z).project(camera);
-  const vis = tjV.z < 1 && Math.abs(tjV.x) < 1.05 && Math.abs(tjV.y) < 1.05;
+  const vis = tjV.z < 1 && Math.abs(tjV.x) < 1.05 && Math.abs(tjV.y) < 1.05 && !(BEAM97_LABEL_ON && tj97Speaking(A));
   TJ_MARK.style.display = vis ? 'block' : 'none';
   if (vis) TJ_MARK.style.transform = 'translate(' + Math.round((tjV.x + 1) * innerWidth / 2) + 'px,' + Math.round((1 - tjV.y) * innerHeight / 2 - 6) + 'px) translate(-50%,-100%)';
 }
@@ -47970,6 +48024,7 @@ function beamGather() {
     if (!inBay || !sp) return;
     const at = DECK_CREW.filter(c => c.p && Math.hypot(c.x - sp.x, c.z - sp.z) <= (TRAD995_ON ? 6.5 : BEAM_NEAR)   /* (0.99.5 note 8) they stand from row 3 back now */ && (o => o && o.now && o.e.id === e.id)(eventOf(c.p, now))).length;
     if (at < BEAM_CROWD && m < e.from + BEAM_WAIT) return;
+    if (BEAM97_WAIT_ON && e.id === INTRO_DAYEND.trad && e.day === 1 && m < e.from + BEAM97_HOLD && introOn() && beam97Step()) return;   // (0.99.97) your first day: a job step of yours still under way, so they wait for you a little (never past BEAM97_HOLD)
     const L = beamLines(e), per = BEAM_GAP / 1000 * SHIP_RATE, k = Math.max(0, Math.floor((e.to - m - BEAM_SPARE) / per));   // ship minutes a line takes; how many fit
     B.q = k ? L.slice(-k) : []; B.next = simNow();
   }
@@ -50854,7 +50909,7 @@ function tjMarks995() {
     const c = others[k]; if (!c) { el.style.display = 'none'; return; }
     const A = c.agent, txt = '\u2605 ' + tjFirst(c.lead); if (el.textContent !== txt) el.textContent = txt;
     tjV.set(A.x, (A.y || 0) + (A.pose === 'sit' || /^sit/.test(A.pose || '') ? 1.55 : 2.1), A.z).project(camera);
-    const vis = tjV.z < 1 && Math.abs(tjV.x) < 1.05 && Math.abs(tjV.y) < 1.05;
+    const vis = tjV.z < 1 && Math.abs(tjV.x) < 1.05 && Math.abs(tjV.y) < 1.05 && !(BEAM97_LABEL_ON && tj97Speaking(A));
     el.style.display = vis ? 'block' : 'none';
     if (vis) el.style.transform = 'translate(' + Math.round((tjV.x + 1) * innerWidth / 2) + 'px,' + Math.round((1 - tjV.y) * innerHeight / 2 - 6) + 'px) translate(-50%,-100%)';
   });
@@ -57864,6 +57919,37 @@ const TRK95_ON = true;
 //   ('t:need97') the first time a need is under half.
 // DEVJOB97_ON: the "open your device while you work" tip comes back on two more long work steps (Day 2 on, Day 3 on).
 const TIPS97_ON = true, TIPLOW97_ON = true, NEED97_ON = true, DEVJOB97_ON = true;
+// (0.99.97, the user) TRAD97_LEAD_ON: a tradition's leader never opens the chat. From 15 ship minutes before a tradition you can join
+// starts until it ends, a tap on its leader (on its deck) only ever starts it: before the start a short note of when it begins, while it
+// is on you join in, once you have joined nothing. Also First Light Cocoa: if your hands were full when you joined, the free mug is
+// yours as soon as they are free while it is still on (saved: the flag firstlight.mug97 holds the day it is owed). Off: as before.
+const TRAD97_LEAD_ON = true;
+// (0.99.97, the user: "we ran out of clothes on day 1") CLOTHES97_ON: you arrive with two spare outfits, not one, so Day 1 and Day 2
+// mornings are covered and the first laundry falls due on Day 2's evening (when Zeke reminds you). The wardrobe's words say which
+// spare it is (clothes.spare.more, clothes.spare.last). A save from before, not yet changed since arriving, gets the second outfit.
+const CLOTHES97_ON = true;
+// (0.99.97, the user, on Name on the beam) BEAM97_LABEL_ON: a tradition leader's name badge (the star over their head) is put away
+// while they have a speech bubble up, so it never covers their words (every leader, not only Zeke at the beam).
+// BEAM97_BOARD_ON: from the moment the beam can be tapped for your name until it is painted (or the event ends), a tap on the Works
+// bay's job board does nothing (no card, no walk), so a slip of the finger cannot open it; after that the board is as before.
+// BEAM97_BAR_ON: painting your name shows the activity bar ("Painting your name") filling over the minutes it takes.
+const BEAM97_LABEL_ON = true, BEAM97_BOARD_ON = true, BEAM97_BAR_ON = true;
+// (0.99.97, the user: "the face that's closest to the objective should be colored red, the way a compass needle is red for north")
+// ARROW97_RED_ON: the point of the arrow at the screen's edge, the end nearest what it points at, is red; the rest as before.
+const ARROW97_RED_ON = true;
+// (0.99.97, the user: "tap it once, the character will then walk to that place automatically") ARROW97_WALK_ON: one tap on the arrow
+// at the screen's edge (or its label there) walks you to what it points at, whatever the goal; on another deck, to the lift's panel,
+// which opens its deck list with the tracked deck marked (you still choose to ride). A tap on the floor cancels, as for any walk.
+// Off: only the arrow of whoever is leading you takes a tap (FRP_LEAD_ON), as before. All the older paths are kept.
+const ARROW97_WALK_ON = true;
+// (0.99.97, the user: "in case you're already on a job, as the time approaches, Zeke should start stating it... the event should wait
+// to start until you're there, in case you're finishing something up. But don't have the event wait too long") BEAM97_WAIT_ON, Day 1's
+// Name on the beam: from BEAM97_FROM minutes before it, while you hold a job or are away from the Works bay, Zeke says so (three short
+// lines, each once: his bubble when he is near, else a note from him); once he has, the clock-out and beam arrows come as soon as your
+// job step ends (the same arrows as after his 16:50 words); and in the bay the scene's own start (his lines, the beam opening) waits
+// while a job step of yours is still under way, for at most BEAM97_HOLD minutes past its start. Nobody's plan changes: the crew stand
+// at the beam to its end as they always did.
+const BEAM97_WAIT_ON = true;
 const ARR94_SIT_NEAR = 9;                                  // m from your table's tile: anywhere in that end of the mess hall
 const INTRO_STEPS = [
   { id: 'manifest', day: 0, at: 17 * 60 + 15, who: null, mode: 'free', where: 'the shuttle manifest',
@@ -58986,7 +59072,7 @@ function introTick() {
 //   hamper: null | { state: 'dirty' | 'washing' | 'clean', at: 'hands' | 'floor' | 'washer', deck, x, z, washer, until, done }
 // Nothing here calls R(); the set-down hamper's look is made the first time it's needed (existing materials only).
 // =====================================================================
-const CLOTHES_FULL = 5, CLOTHES_SPARE = 1, CLOTHES_LATE = 10 * 60, CLOTHES_NIGHT = 22 * 60, CLOTHES_DRAIN = 1.6, WASH_MINS = 30;
+const CLOTHES_FULL = 5, CLOTHES_SPARE = CLOTHES97_ON ? 2 : 1, CLOTHES_LATE = 10 * 60, CLOTHES_NIGHT = 22 * 60, CLOTHES_DRAIN = 1.6, WASH_MINS = 30;
 const HAMPER_NEAR = .6, WARDROBE_NEAR = .6;
 let CLOTHES_ON = !NOSAVE || URL_FLAGS.has('clothes');
 const clothesBlank = full => ({ clean: full ? CLOTHES_FULL : CLOTHES_SPARE, changed: full ? -1 : 0, kit: !!full, hamper: null, said: {}, told: -1, grime: 0 });
@@ -58999,6 +59085,7 @@ function clothesLoad(s) {
   if (Number.isInteger(x.told)) C.told = x.told;
   if (Number.isInteger(x.coll)) C.coll = x.coll;           // (S6-3) the day your laundry was collected from Deck 2
   C.kit = x.kit !== false;
+  if (CLOTHES97_ON && !C.kit && C.clean === 1 && C.changed === 0) C.clean = CLOTHES_SPARE;   // (0.99.97) an arrival saved before the second spare outfit, not yet changed: it is in the wardrobe too
   C.grime = isFinite(x.grime) ? grimeRound(x.grime) : 0;   // an older save: clean (0.42.46)
   if (x.said && typeof x.said === 'object') for (const k in x.said) if (isFinite(x.said[k])) C.said[k] = +x.said[k];
   const h = x.hamper;
@@ -59143,7 +59230,8 @@ function wardrobeUse() {
   if (C.clean > 0) {                                     // (grubby: always, even if you changed today)
     C.clean--; C.changed = today; C.grime = 0; uniformWatch(); simAct('clothes'); clothesFresh();
     const fresh = clothesText('clothes.changed', {}, 'You change into clean clothes.'), spare = !C.kit && !C.clean;
-    actStart('clothes', null, { title: 'Wardrobe', after: fresh + ' ' + (spare ? clothesText('clothes.spare', {}, 'Your one spare outfit. The rest of your kit comes up from stores.')
+    actStart('clothes', null, { title: 'Wardrobe', after: fresh + ' ' + (CLOTHES97_ON && !C.kit ? (C.clean ? clothesText('clothes.spare.more', {}, 'One spare outfit left in here. The rest of your kit comes up from stores.') : clothesText('clothes.spare.last', {}, 'That was your last spare outfit. The rest of your kit comes up from stores.'))   // (0.99.97) two spares: which one this was
+      : spare ? clothesText('clothes.spare', {}, 'Your one spare outfit. The rest of your kit comes up from stores.')
       : C.clean ? clothesText('clothes.left', { n: C.clean }, clothesLeft(C.clean)[0].toUpperCase() + clothesLeft(C.clean).slice(1) + '.') : 'That was your last clean set.') + (C.clean ? '' : ' Do your laundry before tomorrow: tap the wardrobe again for your hamper.') });
     return;
   }
@@ -59606,7 +59694,34 @@ function beamSlotWorld() {                              // your name's spot on t
   const r = ROOM_BOX[BEAM.room], [sa, sy] = BEAM.slots[0];
   return { x: X0(r.i0) + sa, z: Z0(r.j0) + T / 2 + .14, y: BEAM.y + sy };
 }
+// (0.99.97, the user; BEAM97_WAIT_ON) Zeke calls you to the beam while you are busy. BEAM97_CALLS: [minutes from the beam's start, his
+// words (the writers' walk.beamcall.N first)]. Each is said once, in its own slot (till the next one's time), only while you hold a
+// job (or a step is under way) or are out of the Works bay, never over a dialogue or his own end-of-day words, and not once you are at
+// the beam. Saved: I.done['beam97:N']. beam97Step(): a job step of yours is under way (section 18's beamGather holds for it).
+const BEAM97_FROM = 20, BEAM97_HOLD = 12, BEAM97_NEAR = 6;
+const BEAM97_CALLS = [[-BEAM97_FROM, 'Finish that up. Your name goes on the beam soon, in the Works bay.'], [-7, 'Nearly time. Wrap up and come to the beam.'], [2, 'They\'re at the beam now. Come as soon as you\'re done.']];
+function beam97Step() { const A = typeof ACT !== 'undefined' ? ACT : null; return !!A && !(A.o && A.o.beam) && /^(job|workStep|ixStop|fetch|craft|make|cart[A-Z]\w*|benchHold|shopFinish)$/.test(A.kind); }
+function beam97CallTick() {
+  const I = SHIP.intro, U = INTRO_UI, m = SHIP.time.min;
+  if (SHIP.time.day !== 1 || I.done['d1-end:told'] === null || introNamePainted()) return;
+  let e = null; try { e = eventsOn(1).find(x => x.id === INTRO_DAYEND.trad) || null; } catch (x) { e = null; }
+  if (!e || m < e.from - BEAM97_FROM || m >= e.from + BEAM97_HOLD) return;
+  const now = Math.floor(shipNow()), step = beam97Step();
+  if (m >= INTRO_DAYEND.at && I.done['d1-end:start'] === undefined && !step && BEAM97_CALLS.some((c, k) => I.done['beam97:' + (k + 1)] !== undefined)) I.done['d1-end:start'] = now;   // he has called you and your step is done: the clock's arrow, then the beam's, at once (introDayEndWant)
+  if (DIALOGUE || U.endQ || simNow() < (U.next || 0)) return;
+  let k = -1; for (let i = 0; i < BEAM97_CALLS.length; i++) if (m >= e.from + BEAM97_CALLS[i][0]) k = i;
+  if (k < 0 || I.done['beam97:' + (k + 1)] !== undefined) return;
+  const p = player.obj.position, sp = deckDef.num === 5 && PLACE_OF.has('5-beam-1') ? placeSpot('5-beam-1') : null;
+  if (sp && Math.hypot(p.x - sp.x, p.z - sp.z) <= INTRO_BEAM_AT || typeof ACT !== 'undefined' && ACT && ACT.o && ACT.o.beam) return;   // at the beam already
+  let inBay = false; try { inBay = deckDef.num === 5 && roomAt(...player.here()) === BEAM.room; } catch (x) { inBay = false; }
+  if (inBay && !step && !(typeof myJob === 'function' && myJob())) return;   // in the bay with your hands free: his 16:50 words and the arrows do it
+  I.done['beam97:' + (k + 1)] = now;
+  const l = introWriterLine('walk.beamcall.' + (k + 1)), text = l ? l[0] : BEAM97_CALLS[k][1], a = introWalker();
+  if (a && a.h && typeof bubbleSay === 'function' && Math.hypot(a.x - p.x, a.z - p.z) <= BEAM97_NEAR) { bubbleSay(a.h, text, 4.5); U.next = simNow() + INTRO_TOUR_GAP; }
+  else toast(a && a.p ? a.p.name : 'Zeke Torres', '"' + text + '"');
+}
 function introDayEndTick() {
+  if (BEAM97_WAIT_ON) beam97CallTick();
   const I = SHIP.intro, U = INTRO_UI, d = SHIP.time.day, m = SHIP.time.min;
   if (d !== 1 || m < INTRO_DAYEND.at || I.done['d1-end:told'] !== undefined) return;
   if (m >= INTRO_DAYEND.end || introNamePainted() || !introBeamToday()) { I.done['d1-end:told'] = null; U.endQ = null; return; }
@@ -59843,6 +59958,30 @@ function frpLeadArrowTap() {
   const w = deckDef.num === g.deck ? ixGoalWorld(g) : ixLiftPanel() || { x: LIFT_AT[0], z: LIFT_AT[1] };
   return !!w && frpLeadGo(w.x, w.z);
 }
+// (0.99.97, the user; ARROW97_WALK_ON) a tap on the arrow at the screen's edge (15b's ixGoalTap asks; 'walk97' is on #ixGoal only
+// while the goal is off the screen): walk to what it points at. A thing: the tile in front of it; anyone, a place or a room: beside
+// it (frpLeadGo). On another deck: into the lift and its deck list (enterLift), where the tracked deck is marked. Only a walk:
+// nothing is used or started on arrival. True when the tap was the arrow's (so nothing else takes it)
+function arrow97Walk() {
+  const el = document.getElementById('ixGoal'); if (!el || el.hidden || !el.classList.contains('walk97')) return false;
+  const g = goalNow(); if (!g || typeof deckDef === 'undefined' || !deckDef) return false;
+  if (ride || FREEZE.frozen || queueHeld()) return true;   // as a tap on the deck: nothing mid-ride or frozen; in the line, asked first
+  if (!liftEl.hidden) closeLiftPanel();
+  if (deckDef.num !== g.deck) { enterLift(); return true; }
+  const w = ixGoalWorld(g); if (!w) return true;
+  if (w.it) {
+    const it = w.it, to = nearestOpen(w.x + Math.sin(it.front || 0) * ((it.depth || 0) / 2 + .55), w.z + Math.cos(it.front || 0) * ((it.depth || 0) / 2 + .55), player);
+    if (to && (K(to) === K(player.here()) || playerGo(to, () => { player.face = Math.atan2(w.x - player.obj.position.x, w.z - player.obj.position.z); }))) return true;
+  }
+  frpLeadGo(w.x, w.z); return true;
+}
+if (ARROW97_WALK_ON) { const st = document.createElement('style');
+  st.textContent = '#ixGoal.walk97 .ixarr,#ixGoal.walk97 .ixlab{pointer-events:auto;cursor:pointer}';
+  document.head.appendChild(st); }
+// (0.99.97, ARROW97_RED_ON) the edge arrow's red point: a small red triangle over the tip of the gold one (it turns with the arrow)
+if (ARROW97_RED_ON) { const st = document.createElement('style');
+  st.textContent = '#ixGoal .ixarr::before{content:"";position:absolute;z-index:1;left:21px;top:14.5px;border-style:solid;border-width:3.5px 0 3.5px 6px;border-color:transparent transparent transparent #e0453a}';
+  document.head.appendChild(st); }
 // ---- end of slot: Onboarding engineer ----
 
 // =====================================================================
@@ -75229,6 +75368,7 @@ function tapCrew(cx, cy, who) {                          // who (FR2, F4/F5): th
   sndFx('hello');                                        // a friendly bloop (section 27, 0.93.0)
   if (typeof introTap === 'function' && introTap(a.p)) return true;   // section 21: the arrival evening's tap-to-ask (0.26.31)
   if (typeof tradJoinTap === 'function' && tradJoinTap(a)) return true;   // section 18: tap someone at a tradition to join in (0.70.0)
+  if (TRAD97_LEAD_ON && typeof trad97LeadTap === 'function' && trad97LeadTap(a)) return true;   // (0.99.97) its leader: never the chat card
   const far = typeof TALK_NEAR !== 'undefined' && Math.hypot(a.x - player.obj.position.x, a.z - player.obj.position.z) > TALK_NEAR;   // (section 20) too far to talk: their card offers Walk over
   if (!far) { a.talking = 6; player.stop(); player.face = Math.atan2(a.x - player.obj.position.x, a.z - player.obj.position.z); }
   const ap = typeof apptTapKeep === 'function' ? apptTapKeep(a.p, a.x, a.z) : null;   // section 14: due to meet them now (Rina's health check): kept
