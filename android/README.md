@@ -8,7 +8,7 @@ The game file itself is not changed.
    `android/local.properties` as `sdk.dir=...`. Java 17 or newer, Gradle 8.11 or newer.
 2. three.js r128's `three.min.js` (npm three@0.128.0, build/three.min.js) at `android/three.min.js` (not in git).
 3. `python3 android/make_assets.py starship-cadet.html android/three.min.js` packs the game into the app.
-4. `cd android && gradle assembleRelease -PgameVersion=0.99.94-review -PgameCode=9994`
+4. `cd android && gradle assembleRelease -PgameVersion=0.99.95-review -PgameCode=9995`
    (gameCode must go up with every release, or the phone refuses the update).
 5. The app file: `android/app/build/outputs/apk/release/app-release.apk`.
 
