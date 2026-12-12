@@ -61,3 +61,16 @@
 // DEVJOB97_ON: the device tip again, on two later long work steps
 == tip.devjob97
 - This one takes a while. Good time to open your device and see what it can do.
+
+// (0.99.98, the user 2026-12-12) TIPSET98_ON: the first morning's first card, without the heads-up's minutes (a setting, not a fact)
+== tip.d1.trk98.1
+- Open your Schedule tracker (the glowing button) and tap any line: an arrow leads you there. You also get a heads-up before each thing; you can set how early in Settings on your device.
+// WASH98_ON: Day 1's morning, behind the change-your-clothes tip, with a button; and that evening, a shower
+== tip.wash98
+- First thing, though: use the washrooms before you dress. They are just along the corridor from your bunk.
+== tip.wash98.button
+- Go to the washrooms
+== tip.shower98
+- A quiet moment: a good time for a shower. It keeps your Hygiene up, and the crew notice. The showers are in the washrooms on Deck 4.
+== tip.shower98.button
+- Go to the showers

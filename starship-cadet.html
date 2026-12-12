@@ -389,7 +389,7 @@ body.tiDev .device,body.tiDev .devdlg,body.tiDev .devtip{z-index:71}
 // [one-byte script] (tools/one_byte.py; FR1's review, A10): no character outside Latin-1 below. In a string write \uXXXX; in a comment, plain words. names_check fails on one.
 (() => {
 /* =====================================================================
-   STARSHIP CADET: CSV Wren                           build 0.99.97-review
+   STARSHIP CADET: CSV Wren                           build 0.99.98-review
    Cozy starship life sim. Single file, three.js r128, no image assets.
 
    FILE MAP
@@ -9715,7 +9715,7 @@ function applyLight(k) {
 // use it); ?debug shows the Night/Day button (skip to 21:40, sleep to 07:40).
 // Nothing here calls R().
 // =====================================================================
-const GAME_BUILD = '0.99.97-review';                            // keep in step with the header's build line
+const GAME_BUILD = '0.99.98-review';                            // keep in step with the header's build line
 // ---- the ship notes bus and the flag store (Pillar 4): how every section tells the others what happened ----
 // simNote(kind, data) -> the note { kind, t (ship minute), ...data }: handed to every onSim(kind, fn) listener (and
 //   onSim('*', fn) ones), each in try/catch, so one bad listener never stops the rest. Each note is also kept for two
@@ -12491,10 +12491,29 @@ function deviceShow(id) {
 function deviceClose() { if (!DEV.open) return; DEV.open = false; DEVICE_SKIN.close(); deviceFrame(false); deviceFire('close'); }
 // first tips (C13): tipShow(id, text) shows a tip once ever (SHIP.device.tipsSeen, saved), unless tips are off in
 // Settings. The card never pauses anything; a tap or about 9 seconds closes it. One at a time; others wait their turn.
+// (0.99.98, the user 2026-12-12) five switches, each off = as 0.99.97:
+// WASH98_ON: Day 1's morning, with the change-your-clothes tip: a second card says to use the washrooms first, with a one-time button
+//   "Go to the washrooms" that puts the arrow on the nearest toilet; and that evening, at a calm moment (from 19:00, nothing on screen,
+//   no arrow up, a shower would do something), a shower card with "Go to the showers". A tip card can now carry one button (tipShow's
+//   third argument, { label, fn }): it stays up longer, a tap on the button does it, a tap anywhere else on the card puts it away.
+// NEEDBTN98_ON: the first NEED98_TIMES (3) times each need gets low (counted in SHIP.guide.seen['need98:<need>'], saved), its message
+//   carries a button ("Go to the restroom", "Go to the mess", "Go to your bunk"...): one tap puts the arrow on the nearest place that
+//   fixes it (need98Go), whatever arrow was up; a direct arrow you had (the Schedule's Go there, something Tracked) is remembered and
+//   comes back once you start using the place (your job's arrow comes back by itself, from the arrow queue). After that, as 0.99.97.
+//   In the arrival week the tutorial's own arrows (introArrowTick) leave a button's arrow alone for NEED98_STAND ship minutes, then
+//   may take over again; and while something timed is due (tp997NeedYield) the button says the arrow is busy.
+// TITLESET98_ON: on the title screen with no saved game, Settings holds only what matters before you play: Sound, Volume, Screen
+//   colour, Screen effects and the Controller page; the rest (Tips, Quiet off shift, Auto doors, heads-ups, Teaching arrows, New game)
+//   is in the device's Settings once it is yours.
+// DEVHAND98_ON: while Zeke is still handing the device over (the flag intro.device set, the button still locked: DEV97_LATE_ON), the
+//   HUD's device button reads "One moment", not "No device yet".
+// TIPSET98_ON: the first morning's tracker card no longer states the heads-up's 15 minutes as a fact (it is a setting): tip.d1.trk98.1.
+const WASH98_ON = true, NEEDBTN98_ON = true, TITLESET98_ON = true, DEVHAND98_ON = true, TIPSET98_ON = true;
+const NEED98_TIMES = 3, NEED98_STAND = 20;               // NEED98_STAND: ship minutes a button's arrow stands before the arrival week's own arrows may take over again
 const TIP_Q = [];
-function tipShow(id, text) {
+function tipShow(id, text, btn) {
   const D = SHIP.device; if (!id || !text || D.tipsSeen[id] || !D.settings.tips || TIP_Q.some(x => x.id === id)) return false;
-  D.tipsSeen[id] = true; TIP_Q.push({ id, text }); if (TIP_Q.length === 1) DEVICE_SKIN.tip(TIP_Q[0]);
+  D.tipsSeen[id] = true; TIP_Q.push(btn && btn.label && typeof btn.fn === 'function' ? { id, text, btn } : { id, text }); if (TIP_Q.length === 1) DEVICE_SKIN.tip(TIP_Q[0]);
   return true;
 }
 // tipSeen(id) (0.35.26, for section 21): marks a tip as seen without showing it, so the intro can skip tips a person
@@ -12758,7 +12777,13 @@ const DEVICE_SKIN = (() => {
       simClear(c._t); c.hidden = !t; if (!t || document.body.classList.contains('dlgon')) return;   // no tips over a meeting
       if (typeof frpTipHold === 'function' && frpTipHold(t)) { c.hidden = true; return; }   // FR2 (F6): nor over a person's card or a panel; it comes back when they close
       devHeadsBack(); c.dataset.ph = SHIP.device.settings.phosphor; c.textContent = ''; c.append(mk('b', '', 'TIP'), mk('span', '', tipWords(t.text)));
-      c._t = simTimeout(() => tipDone(), 9000);   // section 13's frozen clock (0.28.50): a pause holds it
+      if (t.btn) {                             // (0.99.98) a card with a button: its own row under the words; the card stays up longer
+        const b = mk('button', '', t.btn.label); b.type = 'button'; c.style.flexWrap = 'wrap'; c.querySelector('span').style.flex = '1 1 0'; c.querySelector('span').style.minWidth = '0';
+        b.style.cssText = 'flex:1 1 100%;font-family:var(--crt-font);font-size:15px;font-weight:700;color:var(--crt-bg);background:var(--crt-ink);border:0;border-radius:6px;min-height:44px;padding:6px 12px;text-transform:uppercase;letter-spacing:.06em;text-shadow:none;pointer-events:auto;cursor:pointer';
+        b.onclick = e => { e.stopPropagation(); const f = t.btn.fn; tipDone(); try { f(); } catch (err) { DEV.errors.push('tip button: ' + String(err && err.message || err)); } };
+        c.appendChild(b);
+      } else if (c.style.flexWrap) c.style.flexWrap = '';
+      c._t = simTimeout(() => tipDone(), t.btn ? 20000 : 9000);   // section 13's frozen clock (0.28.50): a pause holds it
     },
     dialogue(v) {                              // the meeting panel: a strip across the bottom, in the screen's style
       let c = $('devDlg');
@@ -13543,6 +13568,12 @@ deviceApp({ id: 'settings', title: 'Settings', icon: 'gear', order: 99,
     else if (verb === 'doors') adoorSet(arg); },           // 0.93.2: Auto doors (15b)
   view: () => {
     const st = SHIP.device.settings, R = SHIP.device.calendarRemind, on = (v, verb) => [{ label: 'On', action: { app: 'settings', do: verb, arg: true }, on: !!v }, { label: 'Off', action: { app: 'settings', do: verb, arg: false }, on: !v }];
+    if (TITLESET98_ON && typeof TITLE !== 'undefined' && TITLE.on && !SAVED) return { title: 'Settings', blocks: [   // (0.99.98) the title screen with no saved game: only what matters before you play
+      ...SND.settingsBlocks(),
+      { kind: 'text', text: 'Screen colour' },
+      { kind: 'buttons', items: Object.entries(PHOSPHORS).map(([k, label]) => ({ label, action: { app: 'settings', do: 'phosphor', arg: k }, on: st.phosphor === k })) },
+      { kind: 'text', text: 'Screen effects (flicker and roll)' }, { kind: 'buttons', items: on(st.fx, 'fx') },
+      { kind: 'text', text: 'The rest of the settings are on your device, once you have it aboard.' }].concat(typeof padSetBlocks === 'function' ? padSetBlocks() : []) };
     return { title: 'Settings', blocks: [
       { kind: 'text', text: 'Screen colour' },
       { kind: 'buttons', items: Object.entries(PHOSPHORS).map(([k, label]) => ({ label, action: { app: 'settings', do: 'phosphor', arg: k }, on: st.phosphor === k })) },
@@ -14216,8 +14247,9 @@ function needWarnTick(now) {
   }
   if (!pick || POP.busy || DEV.open || Math.max(POP.toast, POP.card, POP.warn) > now - WARN_GAP) return null;
   const hold = typeof introHoldNudges === 'function' && introHoldNudges(); if (hold && lvl === 1) return null;   // section 21: the end of training day (the patch, #19): only the firm one, and no marker over the beam's arrow
+  const b98 = NEEDBTN98_ON && need98First(pick, WARN_SAID[pick] || 0) && !hold && need98Can(pick);   // (0.99.98) one of this need's first three times low: a button on the message
   const w = TP998_BOOTH_ON && pick === 'social' && typeof homeCalledToday === 'function' && homeCalledToday() ? [NEED_WARN.social[lvl - 1][0], careerText('tp998.social.' + lvl) || 'Missing people. You\'ve had your call home today, so find a friendly face: the mess and the bow lounge are rarely empty.'] : NEED_WARN[pick][lvl - 1]; WARN_SAID[pick] = lvl; POP.warn = POP.toast = now;   // (TP998_BOOTH_ON, R4's find) the booths give nothing more today: not sent there
-  if (lvl === 1) needPop(pick); else toast(w[0], bedText(w[1]) + (!hold && needGoal(pick) ? ' Follow the marker.' : ''));  // the first one: a pop-up in plain words (0.28.62); the firm one stays a toast, with the way (playtest 1)
+  if (lvl === 1) needPop(pick, b98); else { toast(w[0], bedText(w[1]) + (!hold && needGoal(pick) ? ' Follow the marker.' : '')); if (b98 && !(NEED_GOAL && NEED_GOAL.need === pick)) needPop(pick, true); }  // the first one: a pop-up in plain words (0.28.62); the firm one stays a toast, with the way (playtest 1)
   return pick;
 }
 // the low-need pop-up (0.28.62, the user's "in plain words: 'You need to pee'"): one line beside the need's icon on the
@@ -14226,7 +14258,7 @@ function needWarnTick(now) {
 const NEED_LOW_SAY = { bathroom: 'You need to pee.', hunger: 'You\'re hungry.', energy: 'You\'re tired.', hygiene: 'You could do with a wash.',
   fitness: 'You could do with some exercise.', social: 'You could do with some company.', leisure: 'You could do with some time to yourself.' };
 const NEED_POP = { el: null, t: 0 };
-function needPop(k) {
+function needPop(k, btn) {
   let txt = null; try { txt = careerText('need.low.' + k); } catch (e) { txt = null; }
   txt = bedText(txt || NEED_LOW_SAY[k] || NEED_WARN[k][0][1]);
   let el = NEED_POP.el;
@@ -14239,8 +14271,13 @@ function needPop(k) {
   }
   const strip = needStrip(), icon = strip.querySelector('.ns[data-k="' + k + '"]'), fold = strip.classList.contains('fold'), r = (fold || !icon ? strip : icon).getBoundingClientRect(), sr = strip.getBoundingClientRect();
   el.textContent = txt; el.style.borderColor = NEED_COL[k]; el.hidden = false;
+  if (btn) {                                             // (0.99.98, NEEDBTN98_ON) one tap: the arrow to where it's fixed
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = need98Label(k);
+    b.style.cssText = 'display:block;width:100%;margin-top:7px;min-height:42px;padding:6px 12px;border-radius:9px;border:1px solid ' + NEED_COL[k] + ';background:rgba(255,255,255,.1);color:var(--ink);font:inherit;font-weight:700;cursor:pointer';
+    b.onclick = e => { e.stopPropagation(); el.hidden = true; need98Go(k); }; el.appendChild(b);
+  }
   el.style.left = Math.round(Math.max(14, Math.min(r.left - 6, innerWidth - 14 - el.offsetWidth))) + 'px'; el.style.top = Math.round(sr.bottom + 6) + 'px';
-  simClear(NEED_POP.t); NEED_POP.t = simTimeout(() => { el.hidden = true; }, 6000);
+  simClear(NEED_POP.t); NEED_POP.t = simTimeout(() => { el.hidden = true; }, btn ? 14000 : 6000);
   return txt;
 }
 // teaching tips (0.28.42, the user's "a lot more tips and tutorial bubbles appearing, teaching you. But not too many and
@@ -14890,7 +14927,7 @@ function actBegin() {
   if (A.kind === 'job' && !jobBegin(A)) return;          // at the machine: fit parts, then inspect or repair (the job loop, below)
   if ((A.kind === 'ixTea' || A.kind === 'ixLounge') && teaHere(A)) teaBegin(A);   // 13:00 in the Tea corner: tea and biscuits (playtest 1)
   if (typeof washBegin === 'function') washBegin(A);     // no hygiene farming (FX6): a shower's cooldown, a basin's only what a toilet took
-  if (A.def.need && NEED_GOAL && NEED_GOAL.need === A.def.need) needGoalClear();   // on your way to fixing it: the marker's done its job
+  if (A.def.need && NEED_GOAL && NEED_GOAL.need === A.def.need) { const p98 = NEED_GOAL.prev98; needGoalClear(); if (p98) need98Back(p98); }   // on your way to fixing it: the marker's done its job (0.99.98: and the arrow a button's arrow replaced comes back)
   if (A.kind === 'sit' || A.kind === 'eat') sitBump(A);   // sitting down near people: a little social (playtest 1)
   const p = player.obj.position, s = A.spot || { x: p.x, z: p.z, y: 0, face: player.face };
   A.body = new FullPerson(PLAYER_SPEC, 'you'); A.x = p.x; A.z = p.z; A.y = 0; A.face = player.face;
@@ -15169,11 +15206,11 @@ function floatsTick() {
 // Section 19 may ask deviceLocked() too, for the other ways in (its screen is theirs).
 const deviceLocked = () => typeof introOn === 'function' && introOn() && typeof introFlag === 'function' && (!introFlag('intro.device') || typeof dev97Late === 'function' && dev97Late());   // (0.99.97, DEV97_LATE_ON) or his hand-over hasn't opened it for you yet
 const deviceLockedTap = () => { sndFx('no'); if (typeof introFlag === 'function' && introFlag('intro.device')) toast('Your device', 'One moment: Zeke is still handing it over.'); else toast('No device yet', 'Torres hands you your device at your bunk, Bunk 1 on Deck 4.'); };   // section 27
-let DEV_LOCK_SHOWN = false;
+let DEV_LOCK_SHOWN = false, DEV_LOCK_HAND = false;
 function deviceLockLook() {
-  const b = document.getElementById('devBtn'), on = deviceLocked(); if (!b || on === DEV_LOCK_SHOWN) return;
-  DEV_LOCK_SHOWN = on; const s = b.querySelector('span'); if (s) s.textContent = on ? 'No device yet' : 'Device';
-  b.style.opacity = on ? '.6' : ''; b.setAttribute('aria-label', on ? 'No device yet' : 'Your device: the time and your needs');
+  const b = document.getElementById('devBtn'), on = deviceLocked(), hand = on && DEVHAND98_ON && typeof introFlag === 'function' && !!introFlag('intro.device'); if (!b || on === DEV_LOCK_SHOWN && hand === DEV_LOCK_HAND) return;   // (0.99.98) hand: it is given, Zeke is still handing it over
+  DEV_LOCK_SHOWN = on; DEV_LOCK_HAND = hand; const s = b.querySelector('span'); if (s) s.textContent = hand ? 'One moment' : on ? 'No device yet' : 'Device';
+  b.style.opacity = on ? '.6' : ''; b.setAttribute('aria-label', hand ? 'Your device: one moment, Zeke is still handing it over' : on ? 'No device yet' : 'Your device: the time and your needs');
 }
 { const b = document.getElementById('devBtn'); if (b) b.addEventListener('click', e => { if (deviceLocked()) { e.stopImmediatePropagation(); deviceLockedTap(); } }, true); }
 // the needs strip (0.28.32, the user's "needs should be cleanly displayed", approved design): under the Device button,
@@ -16237,7 +16274,7 @@ function needGoalTick() {
     NEED_GOAL = null; return;
   }
   // (review) yours is done once you are asleep, or doing the thing at the place it points to (lying in your bunk for energy), or a timed meeting's arrow is due
-  if (man97 && (sleeping || ACT && ACT.phase === 'do' && (NEED_GOAL.need === 'energy' && ACT.kind === 'lie' || !!ACT.placeId && !!IX_GOAL && ACT.placeId === IX_GOAL.place) || TP997.nd1 && tp997NeedYield())) { needGoalClear(); return; }
+  if (man97 && (sleeping || ACT && ACT.phase === 'do' && (NEED_GOAL.need === 'energy' && ACT.kind === 'lie' || !!ACT.placeId && !!IX_GOAL && ACT.placeId === IX_GOAL.place) || TP997.nd1 && tp997NeedYield())) { const p98 = NEED_GOAL.prev98; needGoalClear(); need98Back(p98); return; }
   if (man97) return;
   if (TP997.nd1 && tp997NeedHold()) return;              // 0.99.7 (TP1): stood aside for a timed meeting's arrow, back after it (Onboarding engineer slot)
   if (NEED_GOAL && (SHIP.player.needs[NEED_GOAL.need] >= WARN_REARM || NEED_GOAL.need === 'energy' && ACT && ACT.kind === 'lie')) { needGoalClear(); return; }   // (FX3) lying in your bunk is the fix for energy (no need on the act)
@@ -43750,6 +43787,8 @@ const LINES = JSON.parse([
   '{"text":"Open your Schedule tracker (the glowing button) and tap any line: an arrow leads you there. You also get a heads-up 15 minutes before each thing; change that in Settings on your device.","id":"kzeg12"}]',
   ',"tip.d1.trk97.2":[',
   '{"text":"Ship traditions are optional: join if you like. Work is the one thing you are expected at. Your first shift is this morning: the Works bay on Deck 5 by 08:50.","id":"ovq9d4"}]',
+  ',"tip.d1.trk98.1":[',
+  '{"text":"Open your Schedule tracker (the glowing button) and tap any line: an arrow leads you there. You also get a heads-up before each thing; you can set how early in Settings on your device.","id":"1vu6ysb"}]',
   ',"tip.d2.trk97":[',
   '{"text":"Reminder: your Schedule tracker shows everything happening on the ship. Tap a line and an arrow takes you there.","id":"11zbfdv"}]',
   ',"tip.device":[',
@@ -43798,6 +43837,10 @@ const LINES = JSON.parse([
   '{"text":"Next one. Follow the arrow.","id":"19gh8gx"}]',
   ',"tip.round.take":[',
   '{"text":"Your first round is on the job board. Take it, and follow the arrow.","id":"14nn6ln"}]',
+  ',"tip.shower98":[',
+  '{"text":"A quiet moment: a good time for a shower. It keeps your Hygiene up, and the crew notice. The showers are in the washrooms on Deck 4.","id":"pvzi42"}]',
+  ',"tip.shower98.button":[',
+  '{"text":"Go to the showers","id":"1vltqt9"}]',
   ',"tip.tiles.card":[',
   '{"text":"Step: one square diagonally forward. Jump: hop over their tile to take it. Launch: from your hold onto your bottom two rows. Dock: 3 or more of a mark touching side by side. First to {n}.","id":"2fai12"}]',
   ',"tip.tiles.tut.1":[',
@@ -43846,6 +43889,10 @@ const LINES = JSON.parse([
   '{"text":"One call home a day: the relay gives everyone aboard one call each ship day. The booths are yours again tomorrow.","id":"zsavrf"}]',
   ',"tip.tp997.tracker":[',
   '{"text":"The Schedule tracker, the target button under your needs, lists what\'s on now and next, and a few places. Tap one for an arrow; tap it again to stop.","id":"16jdnvn"}]',
+  ',"tip.wash98":[',
+  '{"text":"First thing, though: use the washrooms before you dress. They are just along the corridor from your bunk.","id":"i70a1"}]',
+  ',"tip.wash98.button":[',
+  '{"text":"Go to the washrooms","id":"1i0hxpw"}]',
   ',"tool.due.logger":[',
   '{"text":"Your logger\'s due a check. Bench, when you can.","id":"osomse"}]',
   ',"tool.due.pipekit":[',
@@ -58925,7 +58972,7 @@ function introArrowTick() {
   const id = introArrowWant(Math.floor(shipNow())), les = id === 'board' && typeof boardLesson === 'function' && boardLesson();
   const g = les ? { ...INTRO_ARROWS.board, label: 'Your ' + boardLessonName(les) + ': take it at the board' } : id && INTRO_ARROWS[id];   // (FX15, patch 0.92.5 #22) named: "Your shadow job: take it at the board"
   if (les) INTRO_ARROW_LABELS.add(g.label);              // ours, to clear
-  const cur = typeof IX_GOAL !== 'undefined' ? IX_GOAL : null, ours = cur && (INTRO_ARROW_LABELS.has(cur.label) && !cur.trk || cur.label === INTRO_BED_GOAL && id === 'call' || cur.label === 'Zeke Torres' || TP997.nd1 && !!NEED_GOAL && cur.label === NEED_GOAL.label && SHIP.time.day <= 7);   // (playtest patch 1: a first-time arrow over his own, the wardrobe's while he waits)   // 0.72.5 (playtest 2, item 3): the call-home arrow takes over from the first night's bunk arrow (up since the goodnight), which comes back once you're at the booths
+  const cur = typeof IX_GOAL !== 'undefined' ? IX_GOAL : null, ours = cur && (INTRO_ARROW_LABELS.has(cur.label) && !cur.trk || cur.label === INTRO_BED_GOAL && id === 'call' || cur.label === 'Zeke Torres' || TP997.nd1 && !!NEED_GOAL && cur.label === NEED_GOAL.label && SHIP.time.day <= 7 && !(NEED_GOAL.by98 && shipNow() < NEED_GOAL.by98));   // (0.99.98) not over an arrow a button of yours put up, for its first NEED98_STAND minutes   // (playtest patch 1: a first-time arrow over his own, the wardrobe's while he waits)   // 0.72.5 (playtest 2, item 3): the call-home arrow takes over from the first night's bunk arrow (up since the goodnight), which comes back once you're at the booths
   if (!g) { if (INTRO_UI.arrow) introArrowClear(); return; }
   if (cur && !ours && !((id === 'clockout' || id === 'beam') && introHoldNudges())) return;   // someone else's arrow is up: ours waits for it (not the end of training day's: the beam wins, the patch #19)
   if (!cur || cur.label !== g.label || g.place && cur.place !== g.place) setGoal(g);   // (FX5: the call's booth, if another's taken it)
@@ -59455,6 +59502,7 @@ function clothesFrame() {
   if (h && h.at === 'washer' && !h.done && now >= h.until) { h.done = true; toast('Laundry', clothesText('laundry.done', {}, 'Your washing\'s done. Collect it from the laundry on Deck 4.') + ' It\'s in ' + washerName(h.washer) + '.'); }
   if (C.changed < SHIP.time.day && C.clean > 0 && SHIP.time.min >= (P5_NIGHT && typeof p5nClothes === 'function' && p5nClothes() ? p5nClothes().wake : 6 * 60) && SHIP.time.min < clothesLateAt() && deckDef.num === 4 && typeof ixTip === 'function' && !ACT)
     ixTip('clothes', clothesText('tip.clothes', {}, 'Fresh clothes every morning from your wardrobe, by the door in Bunk 1 (by 10:00 you\'re in yesterday\'s clothes). When they run out, do your laundry when you can.'));   // once (the device's tips)
+  if (WASH98_ON) wash98Tick();                           // (0.99.98) Day 1: the washrooms card behind that tip, the shower card in the evening
   // (the "Yesterday's clothes" pop-up, once a day, is cut: the user, 0.92.3 notes, item B; the green tips say it, clothesDirtyTip)
   const stale = clothesYesterday();                     // the writers' clothes.remark lines are gated on this flag (crew notice)
   if (stale !== CLOTHES_STALE && typeof flagSet === 'function') { CLOTHES_STALE = stale; flagSet('clothes.stale', stale ? true : null); }
@@ -59495,7 +59543,7 @@ const ARR94_TRK_TIP = 'Your Schedule tracker is the target button under your nee
 if (ARR94_TRK_ON) {
   TEACH.unshift(['t:d1trk', c => c.d === 1 && c.min >= 6 * 60 && c.min < (TRK95_ON ? 8 * 60 + 20 : 9 * 60) && !sleeping && typeof introOn === 'function' && introOn() && !!trkBtn && !trkBtn.hidden && !!trkBtn.offsetWidth
     && (c.min >= 7 * 60 + 45 || c.n.hunger > 60 && !SHIP.player.tray && !(ACT && ACT.kind === 'eat')),
-    () => { if (!(TRK95_ON && TIPS97_ON)) SHIP.device.tipsSeen['t:997trk'] = true; return TRK95_ON && TIPS97_ON ? introText('tip.d1.trk97.1', TRK97_D1[0]) : TRK95_ON ? introText('tip.d1.trk.1', TRK95_D1[0]) : introText('tip.d1.tracker', ARR94_TRK_TIP); }, { sure: true }]);
+    () => { if (!(TRK95_ON && TIPS97_ON)) SHIP.device.tipsSeen['t:997trk'] = true; return TRK95_ON && TIPS97_ON ? (TIPSET98_ON ? introText('tip.d1.trk98.1', TRK98_D1) : introText('tip.d1.trk97.1', TRK97_D1[0])) : TRK95_ON ? introText('tip.d1.trk.1', TRK95_D1[0]) : introText('tip.d1.tracker', ARR94_TRK_TIP); }, { sure: true }]);
   const st = document.createElement('style'); st.textContent = '.trkbtn.trkglow{animation:devglow 1.6s ease-in-out infinite}'; document.head.appendChild(st);
 }
 // (0.99.95, TRK95_ON) the words, should the writers' tip.n0.trk.* and tip.d1.trk.* not be there. Each card at most 200 characters.
@@ -59509,6 +59557,7 @@ const TRK95_D1 = ['Your Schedule tracker is the target button under your needs. 
 const TRK97_N0 = ['Your Schedule tracker (the glowing button) shows what is on around the ship. Most of it is just for fun, like Sunrise stretch tomorrow at 06:30 in the garden on Deck 3. Join in if you like.'];
 const TRK97_D1 = ['Open your Schedule tracker (the glowing button) and tap any line: an arrow leads you there. You also get a heads-up 15 minutes before each thing; change that in Settings on your device.',
   'Ship traditions are optional: join if you like. Work is the one thing you are expected at. Your first shift is this morning: the Works bay on Deck 5 by 08:50.'];
+const TRK98_D1 = 'Open your Schedule tracker (the glowing button) and tap any line: an arrow leads you there. You also get a heads-up before each thing; you can set how early in Settings on your device.';
 const TRK97_D2 = 'Reminder: your Schedule tracker shows everything happening on the ship. Tap a line and an arrow takes you there.';
 const NEED97_TIP = 'Tap Needs to open the list, then tap a need: an arrow leads you to where you can fix it.';
 const DEVJOB97_TIP = 'This one takes a while. Good time to open your device and see what it can do.';
@@ -59615,7 +59664,7 @@ if (DLG97_ON) setInterval(() => { try { dlg97Tick(); } catch (e) { /* never in t
 let NEED97_MAN = false;
 function need97Tap(k) {
   const name = (typeof NEED_LABEL !== 'undefined' && NEED_LABEL[k]) || 'Needs';
-  if (NEED_GOAL && NEED_GOAL.need === k && NEED_GOAL.manual) { needGoalClear(); toast(name, 'Arrow put away.'); return; }
+  if (NEED_GOAL && NEED_GOAL.need === k && NEED_GOAL.manual) { const p98 = NEED_GOAL.prev98; needGoalClear(); need98Back(p98); toast(name, 'Arrow put away.'); return; }
   if (typeof IX_GOAL !== 'undefined' && IX_GOAL && !(NEED_GOAL && IX_GOAL.label === NEED_GOAL.label) && typeof clearGoal === 'function') clearGoal();
   if (NEED_GOAL) needGoalClear();
   let ok = false; NEED97_MAN = true; try { ok = needGoal(k); } finally { NEED97_MAN = false; }
@@ -59625,6 +59674,47 @@ function need97Tap(k) {
   else toast(name, k === 'hygiene' ? 'You washed not long ago. A shower would do nothing yet.' : k === 'social' ? 'Your call home is done for today. Talk to people, or join whatever is on.' : 'Nothing to point you to for that just now.');
 }
 if (NEED97_ON) { const st = document.createElement('style'); st.textContent = '#needStrip.open .ns{min-height:27px;align-items:center}'; document.head.appendChild(st); }   // (review) rows big enough to tap
+// (0.99.98, NEEDBTN98_ON and WASH98_ON) need98Go(k): the arrow to the nearest place that fixes need k, asked for by a button (the
+// low-need message's, a tip card's). Like need97Tap's, it is yours by choice (NEED_GOAL.manual: needGoalTick keeps it till you start
+// on it), and it remembers a direct arrow that was up (NEED_GOAL.prev98) so need98Back can put it back after. Not saved: a reload
+// in between loses the arrow and what it remembered.
+const NEED98_SAY = { bathroom: 'Go to the restroom', hunger: 'Go to the mess', energy: 'Go to your bunk', hygiene: 'Go to the showers', fitness: 'Go to the gym', social: 'Go to the call booths', leisure: 'Find a seat to unwind' };
+const need98Label = k => k === 'hunger' && SHIP.player.tray ? 'Find a seat' : NEED98_SAY[k] || 'Show me where';
+const need98Can = k => !!NEED_FIX[k] && !(k === 'hygiene' && typeof washCooling === 'function' && washCooling()) && !(k === 'social' && TP998_BOOTH_ON && typeof homeCalledToday === 'function' && homeCalledToday()) && !(k === 'energy' && P5_NIGHT && (p5nIn() || p5nSoon()));
+function need98First(k, was) {                           // counts a new low spell (was: WARN_SAID before this message); true for the first NEED98_TIMES
+  const S = SHIP.guide && SHIP.guide.seen; if (!S) return false;
+  const id = 'need98:' + k; if (!was) S[id] = Math.min(99, (S[id] || 0) + 1);
+  return (S[id] || 0) <= NEED98_TIMES;
+}
+function need98Back(prev) {                              // the arrow you had before the button's, if nothing has taken its place and its time has not passed
+  if (!prev || !prev.deck || typeof IX_GOAL === 'undefined' || IX_GOAL || typeof setGoal !== 'function') return false;
+  if (prev.trkTo != null && shipNow() >= prev.trkTo) return false;
+  setGoal(prev); return true;
+}
+function need98Go(k) {
+  const name = (typeof NEED_LABEL !== 'undefined' && NEED_LABEL[k]) || 'Needs', ours = () => !!(NEED_GOAL && typeof IX_GOAL !== 'undefined' && IX_GOAL && IX_GOAL.label === NEED_GOAL.label);
+  if (ours() && NEED_GOAL.need === k && NEED_GOAL.manual) { toast(name, 'Follow the arrow: ' + NEED_GOAL.label + '.'); return true; }
+  if (TP997.nd1 && tp997NeedYield() || typeof introEscorting === 'function' && typeof introOn === 'function' && introOn() && introEscorting(introStep())) { const g = typeof goalNow === 'function' ? goalNow() : null; toast(name, 'Your arrow is busy just now' + (g && g.label ? ': ' + g.label : '') + '. Try again after that.'); return false; }   // week 1: something timed is due (needGoalTick would take the arrow straight back), or Zeke is leading you (his arrow would)
+  const prev = typeof IX_GOAL !== 'undefined' && IX_GOAL && !ours() ? { ...IX_GOAL } : NEED_GOAL && NEED_GOAL.prev98 || null;
+  if (prev && IX_GOAL && !ours() && typeof clearGoal === 'function') clearGoal();
+  if (NEED_GOAL) needGoalClear();
+  let ok = false; NEED97_MAN = true; try { ok = needGoal(k); } finally { NEED97_MAN = false; }
+  if (ok && !ours()) { NEED_GOAL = null; ok = false; }
+  if (ok) { NEED_GOAL.manual = true; NEED_GOAL.at97 = performance.now(); if (prev) NEED_GOAL.prev98 = prev; NEED_GOAL.by98 = shipNow() + NEED98_STAND; toast(name, 'Follow the arrow: ' + NEED_GOAL.label + '.' + (prev ? ' The arrow you had comes back after.' : '')); return true; }
+  need98Back(prev);                                      // nothing to point at: the arrow you had stays
+  toast(name, k === 'hygiene' ? 'You washed not long ago. A shower would do nothing yet.' : k === 'social' ? 'Your call home is done for today. Talk to people, or join whatever is on.' : 'Nothing to point you to for that just now.');
+  return false;
+}
+// (0.99.98, WASH98_ON) Day 1's two cards with a button (clothesFrame asks once a frame; the day's test comes first, so other days cost nothing)
+const WASH98_TIP = 'First thing, though: use the washrooms before you dress. They are just along the corridor from your bunk.';
+const SHOWER98_TIP = 'A quiet moment: a good time for a shower. It keeps your Hygiene up, and the crew notice. The showers are in the washrooms on Deck 4.';
+function wash98Tick() {
+  const D = SHIP.device, T = SHIP.time; if (T.day !== 1 || !D || sleeping || typeof tipShow !== 'function') return;
+  if (!D.tipsSeen['t:wash98'] && T.min < 10 * 60) { if (D.tipsSeen.clothes) tipShow('t:wash98', introText('tip.wash98', WASH98_TIP), { label: introText('tip.wash98.button', 'Go to the washrooms'), fn: () => need98Go('bathroom') }); return; }
+  if (D.tipsSeen['t:shower98'] || T.min < 19 * 60 || TIP_Q.length || ACT || typeof DIALOGUE !== 'undefined' && DIALOGUE || POP.busy || typeof DEV !== 'undefined' && DEV.open || SHIP.player.tray) return;
+  if (typeof workingNow === 'function' && workingNow() || typeof introHoldNudges === 'function' && introHoldNudges() || typeof washCooling === 'function' && washCooling() || typeof goalNow === 'function' && goalNow()) return;
+  tipShow('t:shower98', introText('tip.shower98', SHOWER98_TIP), { label: introText('tip.shower98.button', 'Go to the showers'), fn: () => need98Go('hygiene') });
+}
 if (NEED97_ON) TEACH.push(['t:need97', c => c.d >= 1 && !sleeping && Object.values(c.n).some(v => v < 50), () => introTapWords(introText('tip.need97', NEED97_TIP))]);
 // (0.99.94, ARR94_SIT_ON) the arrival dinner's sit-down from further off: section 15's dinnerTick asks this when you stand idle beyond
 // its 3 m. True once the table step is yours (or the Chief's), you're in the mess hall within ARR94_SIT_NEAR m of your table's tile and
