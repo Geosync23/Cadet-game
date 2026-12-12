@@ -1,0 +1,20 @@
+{
+    "logs": [
+        {
+            "outputFile": "app.starshipcadet.app-release-4:/values_values.arsc.flat",
+            "map": [
+                {
+                    "source": "/tmp/claude-0/s/159500384578/scratchpad/r/android/app/src/main/res/values/styles.xml",
+                    "from": {
+                        "startLines": "2,3",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,92",
+                        "endLines": "2,8",
+                        "endColumns": "36,12",
+                        "endOffsets": "87,419"
+                    }
+                }
+            ]
+        }
+    ]
+}
