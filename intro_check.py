@@ -1072,7 +1072,7 @@ with sync_playwright() as pw:
             if x[5] is None or x[5] > 3: fail(f'after the lift ride Deck {x[0]} -> {x[1]} Torres is not beside you: {x}')
         if len(rides) < 2: fail(f'expected two lift rides on the evening (Deck 5 -> 4 -> 3): {rides}')
         print('  the arrow at the Deck 5 lift, Deck 4 to go:', sorted(set(liftArrow))[:3])
-        if not any(x.startswith('Tap the lift: Deck 4') for x in liftArrow): fail(f'at the Deck 5 lift with Torres, the arrow should point at the lift panel for Deck 4 (the user\'s: "an arrow pointing to the control panel"): {sorted(set(liftArrow))[:3]}')
+        if not any(x.replace('To the lift', 'Tap the lift').startswith('Tap the lift: Deck 4') for x in liftArrow): fail(f'at the Deck 5 lift with Torres, the arrow should point at the lift panel for Deck 4 (the user\'s: "an arrow pointing to the control panel"): {sorted(set(liftArrow))[:3]}')
         print(f"  the walk to the lift: {pre['n'] * ps:.0f} s with him on Deck 5 ({pre['n']} looks), paused {pre['pause'] * ps:.1f} s, longest standing still {pre['still'] * ps:.1f} s")
         if pre['pause']: fail('Torres paused for his lines before the lift (the user on 0.60.5: walk-and-talk until the lift)')
         wl = [i for i, x in enumerate(said) if any(x in L['core'] + L['extra'] for p, L in sp if p in walkp)]

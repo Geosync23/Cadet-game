@@ -17894,6 +17894,7 @@ function ixLiftPanel() {
 // the arrow's label, on the lead arrow of the tour, and under a slow finger (lift101At, in this seat's slot). DOORNAV101_ON: the goal
 // arrow points at the next doorway on your walk to the goal, then at the goal (dn101Aim, in this seat's slot). Off: as 0.99.100.
 const LIFTTAP101_ON = true;
+const TOLIFT101_ON = true;   // (0.99.101, the user) over a doorway on the way to the lift the label says "To the lift: Deck N", and "Tap the lift" only at the panel itself
 const DOORNAV101_ON = true;
 const LIFT101_PIN = { x: 0, y: 0, t: -1e9, on: false, panel: false };   // the "Tap the lift" arrow on screen this frame: over a panel, over a doorway on the way, or at the screen's edge
 const IX_LPIN = { x: 0, y: 0, t: -1e9, hit: null };
@@ -17939,7 +17940,7 @@ function ixFrame() {
   if (!w0) { el.hidden = true; return; }
   const w = DOORNAV101_ON ? dn101Aim(g, w0, here) : w0;   // (0.99.101) the next doorway on your way there, then the goal itself; the label keeps the goal's own words
   const gw = g.label ? g.label.replace(new RegExp(',? (on )?Deck ' + g.deck + '$'), '') : '';   // "Food, Deck 3": the deck said once
-  const label = here ? g.label : 'Tap the lift: ' + (g.deck === 7 ? 'the rec deck' : 'Deck ' + g.deck) + (gw ? ' · ' + gw : '');   // the panel you tap to choose a deck (FX3, the user's: "an arrow pointing to the control panel")
+  const label = here ? g.label : (TOLIFT101_ON && DOORNAV101_ON && w !== w0 ? 'To the lift: ' : 'Tap the lift: ') + (g.deck === 7 ? 'the rec deck' : 'Deck ' + g.deck) + (gw ? ' · ' + gw : '');   // the panel you tap to choose a deck (FX3, the user's: "an arrow pointing to the control panel")
   ixV.set(w.x, w.y != null ? w.y : 1.2, w.z).project(camera);   // a goal with a height (the beam's name spot, the patch #19)
   // the arrow keeps inside a frame clear of the HUD at the top and the toast at the bottom
   const W2 = innerWidth / 2, H2 = innerHeight / 2, sx = (ixV.x + 1) * W2, sy = (1 - ixV.y) * H2, L0 = 30, R0 = innerWidth - 30, T0 = 130, B0 = innerHeight - 110;

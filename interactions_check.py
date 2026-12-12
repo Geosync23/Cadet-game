@@ -183,9 +183,9 @@ with sync_playwright() as pw:
     check(sv is None and g.ev("(() => { const s = { player: {} }; for (const f of SAVE_EXTRA) try { f(s); } catch (e) {} return 'track' in s.player; })()"), 'the save keeps tracking off')
     g.ev("SHIP.player.track = myJob().id"); g.step(3); s = st()
     g.ev("goToDeck(4)"); g.step(3); s = st()
-    check(s['goal'] and s['goal'].startswith('Tap the lift: Deck 5'), f'another deck: the lift panel ({s["goal"]})')   # (FX3: was "Take the lift to Deck 5")
+    check(s['goal'] and s['goal'].replace('To the lift', 'Tap the lift').startswith('Tap the lift: Deck 5'), f'another deck: the lift panel ({s["goal"]})')   # (FX3: was "Take the lift to Deck 5")
     g.ev("SHIP.player.carry = [" + json.dumps(job[1]) + "]"); g.step(40); s = st()
-    check(s['goal'] and s['goal'].startswith('Tap the lift: Deck 3') and 'epair' in s['goal'], f'parts in hand: to the machine ({s["goal"]})')
+    check(s['goal'] and s['goal'].replace('To the lift', 'Tap the lift').startswith('Tap the lift: Deck 3') and 'epair' in s['goal'], f'parts in hand: to the machine ({s["goal"]})')
     g.ev("goToDeck(3)"); g.step(3); s = st()
     check(s['goal'] and s['goal'].startswith('Repair the'), f'on its deck: repair it ({s["goal"]})')
     g.ev("(() => { const m = machineById(myJob().machine), sp = placeSpot(panelPlace(m.id)); player.obj.position.copy(cellPos(...sp.walk)); player.stop(); })()"); g.step(45)
@@ -465,7 +465,7 @@ with sync_playwright() as pw:
                     g.step(10)
                     if g.ev("!document.getElementById('lift').hidden"): opened = True; break
             print(f"   Deck {deck}, {spot}: {lp['label']} | {round(near, 1)} px from a panel you can see | picker {opened}")
-            check(not lp['hidden'] and lp['label'].startswith(f'Tap the lift: Deck {goal}') and 'job board' in lp['label'], f"Deck {deck} {spot}: the label names the lift, the deck and the goal ({lp['label']})")
+            check(not lp['hidden'] and lp['label'].replace('To the lift', 'Tap the lift').startswith(f'Tap the lift: Deck {goal}') and 'job board' in lp['label'], f"Deck {deck} {spot}: the label names the lift, the deck and the goal ({lp['label']})")
             check(near < 3, f"Deck {deck} {spot}: the arrow points at a lift panel you can see, not the landing ({near:.1f} px)")
             check(opened, f'Deck {deck} {spot}: tapping where the arrow points opens the deck picker')
             if opened and (deck, spot) == (4, 'landing'):

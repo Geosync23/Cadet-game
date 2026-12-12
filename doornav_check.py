@@ -130,9 +130,9 @@ def part_a(g):
     check(b['door'] is None or (b['atGoal'] and b['goalOn']), f"within a few steps of the goal, in view: straight at it (planned doorway {b['door']}, on the goal {b['atGoal']})")
     # another deck: the doorway, then the lift panel
     g.ev(GOAL5); place(g, (7, 2)); g.settle(); a = g.ev(ARROW)
-    check(a['doors'] == ['h,8,4'] and a['atDoor'] and a['lab'].startswith('Tap the lift: Deck 5'), f"a goal on Deck 5 from Bunk 1: the bunk room's doorway first ({a['doors']}), the label \"{a['lab']}\"")
+    check(a['doors'] == ['h,8,4'] and a['atDoor'] and a['lab'].replace('To the lift', 'Tap the lift').startswith('Tap the lift: Deck 5'), f"a goal on Deck 5 from Bunk 1: the bunk room's doorway first ({a['doors']}), the label \"{a['lab']}\"")
     place(g, (9, 5)); g.settle(); b = g.ev(ARROW)
-    check(b['door'] is None and b['atGoal'] and b['lab'] == a['lab'], f"out in the corridor: straight at the lift panel ({'at the edge' if b['edge'] else 'a pin'} {b['at']})")
+    check(b['door'] is None and b['atGoal'] and b['lab'].startswith('Tap the lift: Deck 5') and b['lab'] == a['lab'].replace('To the lift', 'Tap the lift'), f"out in the corridor: straight at the lift panel ({'at the edge' if b['edge'] else 'a pin'} {b['at']})")
     # no way there: a cabin locked to you
     room = g.ev("""(() => { const rooms = new Set(); for (const e of EDGES.values()) if (e.type === 'closed' && edgeBlocks(e, player)) for (const c of edgeTiles(e.key)) { const r = roomAt(...c); if (r && !ROOMS[r].hall) rooms.add(r); }
       const me = player.here(); for (const r of rooms) { const t = (ROOM_TILES[r] || [])[0]; if (t && !findPath(me, t, null, player)) return r; } return null; })()""")
