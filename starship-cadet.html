@@ -17438,7 +17438,7 @@ function putFrame() {
   // a tap on the pin is read as the deck reads one (section 11): pressed on the pin, released near the same spot soon after,
   // wherever the pin has bobbed to by then (RV8: acting on 'click' lost a tap when the bobbing pin moved between press and release)
   let pinDown = null;
-  for (const e of [g.children[0], g.children[1], g.children[2]]) e.addEventListener('pointerdown', ev => { if (!g.classList.contains('tap') && !g.classList.contains('lead')) return; ev.stopPropagation();   // children[0] and 'lead': FR2 (F5), the arrow of whoever is leading you (never set with FRP_LEAD_ON off)
+  for (const e of [g.children[0], g.children[1], g.children[2]]) e.addEventListener('pointerdown', ev => { if (!g.classList.contains('tap') && !g.classList.contains('lead') && !g.classList.contains('walk97')) return; ev.stopPropagation();   // children[0] and 'lead': FR2 (F5), the arrow of whoever is leading you (never set with FRP_LEAD_ON off)
     pinDown = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, t: performance.now() }; });
   addEventListener('pointerup', ev => { const d = pinDown; if (!d || ev.pointerId !== d.id) return; pinDown = null;
     if (Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < HOLD_PX && performance.now() - d.t <= HOLD_MS) { tapUpAt = ev.timeStamp; ixGoalTap(); } }, true);   // tapUpAt: the browser's own click after it is swallowed, as after a deck tap
@@ -17693,6 +17693,7 @@ const ixGoalItem = g => ITEMS.find(i => g.item instanceof RegExp ? g.item.test(i
 // fresh-eyes 38 (2026-10-22): the pin over an item takes a tap, which does what tapping the item does (the job board: walk up and open it)
 function ixGoalTap() {
   if (FRP_LEAD_ON && frpLeadArrowTap()) return true;     // FR2 (F5): the arrow of whoever is leading you: toward them
+  if (ARROW97_WALK_ON && arrow97Walk()) return true;     // (0.99.97) the arrow at the screen's edge, any goal: walk there
   const g = goalNow(), it = g && g.item && typeof deckDef !== 'undefined' && deckDef && deckDef.num === g.deck ? ixGoalItem(g) : null; if (!it) return false;
   const p = it.hit.getWorldPosition(new THREE.Vector3());
   if (typeof playerTap === 'function' && playerTap(it, p.clone(), p)) return true;
@@ -17812,6 +17813,7 @@ function ixFrame() {
   arr.style.display = on ? 'none' : ''; pin.style.display = on ? '' : 'none';
   if (FRP_LEAD_ON) { const ld = frpLeadGoalIs(g) && (!here || Math.hypot(w.x - player.obj.position.x, w.z - player.obj.position.z) > FRP_LEAD_NEAR); if (el.classList.contains('lead') !== ld) el.classList.toggle('lead', ld); }   // FR2 (F5): beside them the pin lets the tap through to them
   const tp = on && here && !!w.it; if (el.classList.contains('tap') !== tp) el.classList.toggle('tap', tp);   // the pin over an item takes a tap (fresh-eyes 38)
+  if (ARROW97_WALK_ON && el.classList.contains('walk97') === on) el.classList.toggle('walk97', !on);   // (0.99.97) at the screen's edge the arrow takes a tap: walk there (arrow97Walk)
   if (!on) arr.style.transform = 'rotate(' + Math.atan2(dy, dx).toFixed(3) + 'rad)';
   lab.style.top = on ? '6px' : y > H2 ? '-50px' : '24px';
   lab.style.transform = 'translateX(' + (x > innerWidth - 140 ? '-100%' : x < 140 ? '0' : '-50%') + ')';
@@ -57890,6 +57892,11 @@ const BEAM97_LABEL_ON = true, BEAM97_BOARD_ON = true, BEAM97_BAR_ON = true;
 // (0.99.97, the user: "the face that's closest to the objective should be colored red, the way a compass needle is red for north")
 // ARROW97_RED_ON: the point of the arrow at the screen's edge, the end nearest what it points at, is red; the rest as before.
 const ARROW97_RED_ON = true;
+// (0.99.97, the user: "tap it once, the character will then walk to that place automatically") ARROW97_WALK_ON: one tap on the arrow
+// at the screen's edge (or its label there) walks you to what it points at, whatever the goal; on another deck, to the lift's panel,
+// which opens its deck list with the tracked deck marked (you still choose to ride). A tap on the floor cancels, as for any walk.
+// Off: only the arrow of whoever is leading you takes a tap (FRP_LEAD_ON), as before. All the older paths are kept.
+const ARROW97_WALK_ON = true;
 const ARR94_SIT_NEAR = 9;                                  // m from your table's tile: anywhere in that end of the mess hall
 const INTRO_STEPS = [
   { id: 'manifest', day: 0, at: 17 * 60 + 15, who: null, mode: 'free', where: 'the shuttle manifest',
@@ -59828,6 +59835,26 @@ function frpLeadArrowTap() {
   const w = deckDef.num === g.deck ? ixGoalWorld(g) : ixLiftPanel() || { x: LIFT_AT[0], z: LIFT_AT[1] };
   return !!w && frpLeadGo(w.x, w.z);
 }
+// (0.99.97, the user; ARROW97_WALK_ON) a tap on the arrow at the screen's edge (15b's ixGoalTap asks; 'walk97' is on #ixGoal only
+// while the goal is off the screen): walk to what it points at. A thing: the tile in front of it; anyone, a place or a room: beside
+// it (frpLeadGo). On another deck: into the lift and its deck list (enterLift), where the tracked deck is marked. Only a walk:
+// nothing is used or started on arrival. True when the tap was the arrow's (so nothing else takes it)
+function arrow97Walk() {
+  const el = document.getElementById('ixGoal'); if (!el || el.hidden || !el.classList.contains('walk97')) return false;
+  const g = goalNow(); if (!g || typeof deckDef === 'undefined' || !deckDef) return false;
+  if (ride || FREEZE.frozen || queueHeld()) return true;   // as a tap on the deck: nothing mid-ride or frozen; in the line, asked first
+  if (!liftEl.hidden) closeLiftPanel();
+  if (deckDef.num !== g.deck) { enterLift(); return true; }
+  const w = ixGoalWorld(g); if (!w) return true;
+  if (w.it) {
+    const it = w.it, to = nearestOpen(w.x + Math.sin(it.front || 0) * ((it.depth || 0) / 2 + .55), w.z + Math.cos(it.front || 0) * ((it.depth || 0) / 2 + .55), player);
+    if (to && (K(to) === K(player.here()) || playerGo(to, () => { player.face = Math.atan2(w.x - player.obj.position.x, w.z - player.obj.position.z); }))) return true;
+  }
+  frpLeadGo(w.x, w.z); return true;
+}
+if (ARROW97_WALK_ON) { const st = document.createElement('style');
+  st.textContent = '#ixGoal.walk97 .ixarr,#ixGoal.walk97 .ixlab{pointer-events:auto;cursor:pointer}';
+  document.head.appendChild(st); }
 // (0.99.97, ARROW97_RED_ON) the edge arrow's red point: a small red triangle over the tip of the gold one (it turns with the arrow)
 if (ARROW97_RED_ON) { const st = document.createElement('style');
   st.textContent = '#ixGoal .ixarr::before{content:"";position:absolute;z-index:1;left:21px;top:14.5px;border-style:solid;border-width:3.5px 0 3.5px 6px;border-color:transparent transparent transparent #e0453a}';
