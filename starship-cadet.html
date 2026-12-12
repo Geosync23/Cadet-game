@@ -57807,14 +57807,19 @@ const ARR94_MEAL_ON = true;
 // (Zeke included, a conversation panel up or not) opens no card, no chat and no toast, so the cabin scenes, the device hand-over and
 // the dinner cannot be cut into; a tap on Zeke from across the room still walks you over to him. It lifts when the Chief's welcome
 // ends (you are told to eat), or you have a tray or are in the line, or the evening went another way (the Chief missed, his
-// goodnight done, the intro over, a later day).
+// goodnight done, any step missed, a reload during her welcome, the intro over, a later day), and stays lifted (soc:free, saved).
 // LIFT96_HIT_ON: the lift car's control panels take a tap a little wider than before (.8 m across, was .5) (the tap box only: nothing drawn changes).
 const SOC96_ON = true, LIFT96_HIT_ON = true;
 function soc96Locked() {
   if (!SOC96_ON || typeof introOn !== 'function' || !introOn()) return false;
   const I = SHIP.intro; if (!I || !I.step || SHIP.time.day !== 0) return false;
-  if (I.done['chief:end'] !== undefined || I.done.free !== undefined || I.missed.includes('chief')) return false;
-  const P = SHIP.player; if (P && P.tray || typeof ACT !== 'undefined' && ACT && (ACT.kind === 'queue' || ACT.kind === 'eat')) return false;
+  if (I.done['soc:free'] !== undefined) return false;   // lifted once, lifted for good (saved)
+  const P = SHIP.player, D = I.done;
+  const lift = D['chief:end'] !== undefined || D.free !== undefined || I.missed.length > 0   // told to eat; his goodnight; or you went your own way (any step missed: the scenes are no longer being played to you)
+    || D['chief:met'] !== undefined && !(typeof INTRO_UI !== 'undefined' && INTRO_UI.chiefD)   // (review) her welcome was on when the game was closed: no panel now, and nothing else would end it
+    || D['ate:last'] !== undefined || D['ate:sat'] !== undefined || D['ate:meal'] !== undefined   // (review) you have been for a meal already
+    || !!(P && P.tray) || typeof ACT !== 'undefined' && !!ACT && (ACT.kind === 'queue' || ACT.kind === 'eat');
+  if (lift) { D['soc:free'] = Math.floor(shipNow()); return false; }
   return true;
 }
 const TRK95_ON = true;
