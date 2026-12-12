@@ -1,0 +1,212 @@
+{
+ "dinner/a-today": {
+  "gl": 313,
+  "calls": 171,
+  "tris": 584350,
+  "crew": 67,
+  "pr": 2,
+  "map": 2048,
+  "room": "Mess hall",
+  "people_meshes": 23,
+  "label": "Today's shadows",
+  "size": [
+   1170,
+   2532
+  ]
+ },
+ "dinner/b-halfsize": {
+  "gl": 313,
+  "calls": 171,
+  "tris": 584350,
+  "crew": 67,
+  "pr": 2,
+  "map": 1024,
+  "room": "Mess hall",
+  "people_meshes": 23,
+  "label": "Half-size shadow picture",
+  "size": [
+   1170,
+   2532
+  ]
+ },
+ "dinner/c-plain": {
+  "gl": 313,
+  "calls": 171,
+  "tris": 584350,
+  "crew": 67,
+  "pr": 2,
+  "map": 2048,
+  "room": "Mess hall",
+  "people_meshes": 23,
+  "label": "Plain edges instead of soft",
+  "size": [
+   1170,
+   2532
+  ]
+ },
+ "dinner/d-everysecond": {
+  "gl": 313,
+  "calls": 171,
+  "tris": 584350,
+  "crew": 67,
+  "pr": 2,
+  "map": 2048,
+  "room": "Mess hall",
+  "people_meshes": 23,
+  "label": "Redrawn every second picture (the same in a still)",
+  "size": [
+   1170,
+   2532
+  ]
+ },
+ "dinner/e-peoplenone": {
+  "gl": 306,
+  "calls": 171,
+  "tris": 584350,
+  "crew": 67,
+  "pr": 2,
+  "map": 2048,
+  "room": "Mess hall",
+  "people_meshes": 23,
+  "label": "People cast no shadow",
+  "size": [
+   1170,
+   2532
+  ]
+ },
+ "dinner/f-patches": {
+  "gl": 351,
+  "calls": 216,
+  "tris": 585250,
+  "crew": 67,
+  "pr": 2,
+  "map": 2048,
+  "room": "Mess hall",
+  "people_meshes": 23,
+  "label": "People: a soft dark patch instead",
+  "size": [
+   1170,
+   2532
+  ]
+ },
+ "dinner/g-off": {
+  "gl": 171,
+  "calls": 171,
+  "tris": 584350,
+  "crew": 67,
+  "pr": 2,
+  "map": 2048,
+  "room": "Mess hall",
+  "people_meshes": 23,
+  "label": "No shadows",
+  "size": [
+   1170,
+   2532
+  ]
+ },
+ "quiet/a-today": {
+  "gl": 258,
+  "calls": 181,
+  "tris": 164087,
+  "crew": 11,
+  "pr": 2,
+  "map": 2048,
+  "room": "Junior common room",
+  "people_meshes": 21,
+  "label": "Today's shadows",
+  "size": [
+   1170,
+   2532
+  ]
+ },
+ "quiet/b-halfsize": {
+  "gl": 258,
+  "calls": 181,
+  "tris": 164087,
+  "crew": 11,
+  "pr": 2,
+  "map": 1024,
+  "room": "Junior common room",
+  "people_meshes": 21,
+  "label": "Half-size shadow picture",
+  "size": [
+   1170,
+   2532
+  ]
+ },
+ "quiet/c-plain": {
+  "gl": 258,
+  "calls": 181,
+  "tris": 164087,
+  "crew": 11,
+  "pr": 2,
+  "map": 2048,
+  "room": "Junior common room",
+  "people_meshes": 21,
+  "label": "Plain edges instead of soft",
+  "size": [
+   1170,
+   2532
+  ]
+ },
+ "quiet/d-everysecond": {
+  "gl": 258,
+  "calls": 181,
+  "tris": 164087,
+  "crew": 11,
+  "pr": 2,
+  "map": 2048,
+  "room": "Junior common room",
+  "people_meshes": 21,
+  "label": "Redrawn every second picture (the same in a still)",
+  "size": [
+   1170,
+   2532
+  ]
+ },
+ "quiet/e-peoplenone": {
+  "gl": 256,
+  "calls": 181,
+  "tris": 164087,
+  "crew": 11,
+  "pr": 2,
+  "map": 2048,
+  "room": "Junior common room",
+  "people_meshes": 21,
+  "label": "People cast no shadow",
+  "size": [
+   1170,
+   2532
+  ]
+ },
+ "quiet/f-patches": {
+  "gl": 265,
+  "calls": 190,
+  "tris": 164267,
+  "crew": 11,
+  "pr": 2,
+  "map": 2048,
+  "room": "Junior common room",
+  "people_meshes": 21,
+  "label": "People: a soft dark patch instead",
+  "size": [
+   1170,
+   2532
+  ]
+ },
+ "quiet/g-off": {
+  "gl": 181,
+  "calls": 181,
+  "tris": 164087,
+  "crew": 11,
+  "pr": 2,
+  "map": 2048,
+  "room": "Junior common room",
+  "people_meshes": 21,
+  "label": "No shadows",
+  "size": [
+   1170,
+   2532
+  ]
+ }
+}
