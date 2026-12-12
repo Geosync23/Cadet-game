@@ -116,11 +116,11 @@
 - Ready room | The Captain will see you in her ready room, Deck 1. Please be prompt.
 
 == career.mail.notice
-- Your last day | The Wren is letting you go. The Tern leaves tomorrow. I'm sorry.
+- Your last day | The Keelson is letting you go. The Tern leaves tomorrow. I'm sorry.
 
 == career.card
-- The Wren sails on | Your time on the Wren is over, {me}. Thank you for it.
-- The Wren sails on | A scrubber hums. Nobody thanks the air. Thank you, {me}.
+- The Keelson sails on | Your time on the Keelson is over, {me}. Thank you for it.
+- The Keelson sails on | A scrubber hums. Nobody thanks the air. Thank you, {me}.
 
 // Crew who know you a little: the everyday lines. Friends (the ten voices) and the story crew have their own.
 == worried.chief
@@ -139,7 +139,7 @@
 == farewell.eve
 ? tier>=acquaintance
 - I heard you're leaving tomorrow. I'm sorry. Look after yourself.
-- Tomorrow, is it? The Wren won't be the same. Safe trip.
+- Tomorrow, is it? The Keelson won't be the same. Safe trip.
 ? tier>=colleague
 - Leaving tomorrow. I'm sorry it went this way. You were good company.   #warm
 

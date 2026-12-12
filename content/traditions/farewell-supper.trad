@@ -21,7 +21,7 @@ ties: galley meal=dinner dish=favourite
 ties: decor longTables
 
 == mail
-- Sunday's shuttle takes {names} away from the Wren. Farewell supper tomorrow, {time}, in the mess. Come and say goodbye properly.
+- Sunday's shuttle takes {names} away from the Keelson. Farewell supper tomorrow, {time}, in the mess. Come and say goodbye properly.
 
 == ask
 - Farewell supper for {first} tonight. I'm not ready.   #warm
@@ -29,7 +29,7 @@ ties: decor longTables
 - I've written {first} a card. It's mostly jokes. Some of it isn't.   #warm
 
 == here
-- To {names}. The Wren won't be the same.   #warm
+- To {names}. The Keelson won't be the same.   #warm
 - Remember the night the lift stuck? {first} sang the whole time.   #funny
 - Write to us. Properly, not just one line.   #warm
 - Save a seat for {first}. It's still theirs tonight.

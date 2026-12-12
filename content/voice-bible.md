@@ -1,6 +1,6 @@
 # The voice bible
 
-**Kept by the head writer.** How the Wren sounds. Read it with `content/README.md` (the file format), `content/facts.md`
+**Kept by the head writer.** How the Keelson sounds. Read it with `content/README.md` (the file format), `content/facts.md`
 (the canon) and the voice card of whoever you're writing. When this page and the README disagree on format, the README
 wins; on tone, this page wins.
 
@@ -12,7 +12,7 @@ are the reference for everyone else's; don't change a story voice without the he
 
 ## 1. The one-paragraph version
 
-The Wren is a good place to work, full of competent people who like each other more than they say. Most of what they say
+The Keelson is a good place to work, full of competent people who like each other more than they say. Most of what they say
 is **light**: small talk, work talk, gentle teasing, a running joke. As you get to know someone, they **show you more of
 themselves**, and now and then, when you've earned it, you find out what they're carrying. Those moments are small and
 real (homesickness, a parent getting older, an exam, doubting yourself), never melodrama. **Warmth over wit.** Nobody is
@@ -22,7 +22,7 @@ cruel, nobody is stupid, nobody flirts with you, nobody dies on screen.
 
 1. **Generally light, cozy and funny.** Roughly: of every ten lines, six are plain and friendly, three are funny, one is
    warm. Serious lines are rare (at most one a ship day reaches you, ship-wide).
-2. **Warmth over wit.** A joke that makes someone smaller isn't a Wren joke. Teasing is how friends say they like you;
+2. **Warmth over wit.** A joke that makes someone smaller isn't a Keelson joke. Teasing is how friends say they like you;
    it's never about looks, bodies, background, accents or being new.
 3. **Serious moments are earned.** Only behind friend tier, an arc beat, a moment or a goodbye (`lines_check` enforces
    it). They're about ordinary things: homesickness, a failed exam, a parent getting older, doubting yourself, a
@@ -72,7 +72,7 @@ Every line kind has a ladder. Write for each step. (Tiers: stranger 0, acquainta
 | **Friend** | nickname, they seek you out | their struggle, hinted then told; their past | "Mum's sent the three messages again. I haven't opened them. I know what they say." |
 | **Close friend** | your person aboard | the secret; how it turns out; what you mean to them | "First month here I nearly left. Glad I didn't. You're part of why I stay glad." |
 
-- **Strangers aren't cold.** The Wren is friendly; a stranger is just someone who hasn't learnt your name yet.
+- **Strangers aren't cold.** The Keelson is friendly; a stranger is just someone who hasn't learnt your name yet.
 - **The nick** (from their card) appears from the tier the card says. Don't write a nickname into a line: use `{nick}`.
 - **Warmth:** `warmth:cold` means you haven't been around; they notice, kindly ("There you are. Thought the lift ate
   you."), never sulk or guilt you.

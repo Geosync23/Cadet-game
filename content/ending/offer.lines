@@ -80,7 +80,7 @@
 ? flag:end.now.unsure
 - Still thinking? That's allowed. Or have you decided?
 == ending.ui.choice.stay
-- I'm staying on the Wren.
+- I'm staying on the Keelson.
 == ending.ui.choice.go
 - I'm taking the post.
 == ending.ui.choice.unsure

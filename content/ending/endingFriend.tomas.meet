@@ -11,7 +11,7 @@ tomas > you: I think you should go. I mean, I don't want you to. But I think you
 tomas: I left home because I was scared of staying the same forever. I can't tell anyone not to go somewhere.
 ? choice
 * You'd really be all right?   flavour:listen
-  tomas: I'd write. Every week. Like I do to my brother. I'd make the Wren sound more exciting than it is.   [laugh]
+  tomas: I'd write. Every week. Like I do to my brother. I'd make the Keelson sound more exciting than it is.   [laugh]
 * What if I stay?   flavour:share
   tomas: Then I get my bunkmate. And the star map stays two people's. That's fine too. That's better, sort of.
 tomas: Whatever you do, I'm marking it on the map. In pencil. Then you can always find your way back.

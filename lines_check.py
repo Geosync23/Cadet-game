@@ -78,7 +78,7 @@ US = {'color': 'colour', 'favorite': 'favourite', 'favor': 'favour', 'center': '
       'apologize': 'apologise', 'recognize': 'recognise', 'traveled': 'travelled', 'cozy': 'cosy', 'defense': 'defence',
       'labor': 'labour', 'humor': 'humour', 'flavor': 'flavour', 'meter': 'metre', 'pajamas': 'pyjamas', 'cookie': 'biscuit'}
 # capitalised words that aren't people (ship words, places, days, the Veyli...): names checks skip them
-SHIP_WORDS = set('''I I'm I'll I've I'd OK Wren CSV Works Watch Survey Comms Helm Command Galley Infirmary Store Garden Deck Decks
+SHIP_WORDS = set('''I I'm I'll I've I'd OK Keelson CSV Works Watch Survey Comms Helm Command Galley Infirmary Store Garden Deck Decks
 Bridge Captain Commander Chief Chef Doctor Dr Envoy Cadet Officer Lieutenant Ensign Veyli Tiles Hesper Dock Mail Monday Tuesday
 Wednesday Thursday Friday Saturday Sunday Sowing Greening Harvest Lanterns Board Mess Lounge Gym Shuttle Tern Coil Oi Ta
 Mum Dad Gran Grandad Grandma Grandpa Nan Uncle Auntie Aunt Morning Evening Afternoon Night Hey Hi Hello Good Right Well

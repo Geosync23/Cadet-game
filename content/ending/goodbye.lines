@@ -21,7 +21,7 @@
 - Walk to the Tern
 // your cabin's things packed (the cabin touches boxed: their tap texts)
 == ending.tap.boxed
-- Packed and labelled. The label says "Wren" and then, in smaller writing, "headquarters".
+- Packed and labelled. The label says "Keelson" and then, in small writing, "headquarters".
 - Boxed up. It takes less room than it did on the shelf. It took more room than this in you.   #warm
 - Your keepsakes, wrapped in a Works orange scarf. Far too long. Perfect for wrapping.   #warm
 
@@ -48,11 +48,11 @@
 == ending.goodbye.pell.1
 - Oi oi. Last time I'll say that to your face. Here. From the tin.
 == ending.goodbye.pell.2
-- A screw from the Wren. Every ship gets one. Start your own tin, spanner.   #warm
+- A screw from the Keelson. Every ship gets one. Start your own tin, spanner.   #warm
 == ending.goodbye.pell.3
 - Right. Go on. Before I do something embarrassing. I'm doing it anyway.   #funny
 == ending.goodbye.tomas.1
-- I've marked you on the map. Under the Wren. "Bunkmate." In pencil.   #warm
+- I've marked you on the map. Under the Keelson. "Bunkmate." In pencil.   #warm
 == ending.goodbye.tomas.2
 - I'll write every week. I'll make it sound more exciting than it is.   #funny
 == ending.goodbye.tomas.3
@@ -82,7 +82,7 @@
 // a close friend without their own lines (the engine fills {hi}, {nick} and the rest from their voice card)
 == ending.goodbye.friend
 - {hi}, {nick}. This is me not crying. Look after yourself. Write.   #warm
-- {bye}, {nick}. The Wren's better for you having been on her.   #warm
+- {bye}, {nick}. The Keelson's better for you having been on her.   #warm
 - Go on, then. Go and be brilliant. We'll tell everyone we knew you first.   #warm
 - {thanks}. For all of it. You know what I mean. Off you go.   #warm
 - I brought you nothing, because you'd have to carry it. I brought me. Bye.   #funny
@@ -114,7 +114,7 @@
 == ending.goodbye.marrow.2
 - The Admiral asked me to see you off. He's bad at goodbyes. He's sulking in the ready room.   #funny
 == ending.goodbye.marrow.3
-- There's always a place for you on the Wren. Mind the step at headquarters. Everyone trips.   #warm
+- Always a place for you on the Keelson. Mind the step at headquarters. Everyone trips.   #warm
 
 // ---- the crowd (about 60 in the bay; bubbles, 60 at most) as you walk the aisle, and the cheer as you go up
 == ending.goodbye.crowd

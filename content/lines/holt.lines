@@ -26,7 +26,7 @@
 
 == life
 ? tier>=acquaintance
-- Border patrol, before the Wren. Long nights. This ship's easier. Mostly.
+- Border patrol, before the Keelson. Long nights. This ship's easier. Mostly.
 ? tier>=colleague
 - Mensah keeps count of the times he's made me laugh. His count's wrong. It's lower.   #funny
 
@@ -189,7 +189,7 @@
 ? tier>=colleague !beat:holt.3
 - I don't trust easily. The Veyli least of all. Mensah says that's my problem. He's right.
 ? beat:holt.3
-- I wrote to Rook. About the Wren. Short letter. She'll laugh at it.
+- I wrote to Rook. About the Keelson. Short letter. She'll laugh at it.
 ? beat:holt.5
 - Tea with the Envoy, every tenth day. Don't make a thing of it. Mensah has.   #funny
 
@@ -403,9 +403,9 @@
 
 == letter
 - New ship. Walked every deck. Took four hours. The long way. Tell Mensah one of his jokes landed here. Once.   #funny
-- They keep the doors wrong here. I've said. Politely. Hm. Hello to the Wren. Eat something.
+- They keep the doors wrong here. I've said. Politely. Hm. Hello to the Keelson. Eat something.
 ? tier>=friend
-- Still check under my bunk. Old habit. Then I think of the Wren and sleep fine. Hm. Write, if you like.
+- Still check under my bunk. Old habit. Then I think of the Keelson and sleep fine. Hm. Write, if you like.
 
 // Writer 5, batch 6: seasons and traditions (the game's ids: running Mon, quiz Thu, works-tea and jam Fri, film and
 // observatory-night Sat, market (the swap meet) Sun, harvest (harvest morning), hull-lights, founding (day 100),
@@ -465,7 +465,7 @@
 - Hm. Well played.
 - Adequate. More than.   #warm
 
-// W3, Wren talks (RA's talk panel): when they give a talk
+// W3, Keelson talks (RA's talk panel): when they give a talk
 == talk.open
 - Sit. This is {title}. It's a true story. Hm.
 == talk.answer

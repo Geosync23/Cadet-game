@@ -4,10 +4,10 @@
 // end.go (EN1); the crew learn it from mail.ending.settled.slow.stay | .go (ui.lines) and from each other.
 title: The Captain's question
 from: Captain Odile Marrow
-gist: On Sunday evening the Captain came to find you and asked: stay aboard the Wren, or go to headquarters.
+gist: On Sunday evening the Captain came to find you and asked: stay aboard the Keelson, or go to headquarters.
 == lines
 marrow: There you are. I said Sunday evening. It's Sunday evening. I'm sorry. I did warn you.   [gesture]
-marrow > you: I won't make a speech of it. Stay with the Wren, or go to headquarters? Either is a good answer.
+marrow > you: I won't make a speech of it. Stay with the Keelson, or go to headquarters? Either is a good answer.
 marrow: This one's for keeps. Take a breath first. I'll wait.   [listen]
 ? choice
 * I'm staying.   flavour:share flag:end.stay

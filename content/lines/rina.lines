@@ -515,7 +515,7 @@
 == feel
 ? leaving:soon
 - Packing. Journals first, then everything else. The journals are most of it.   #funny
-- Ten days. The notebook stays here. The Wren's board, the Wren's count.
+- Ten days. The notebook stays here. The Keelson's board, the Keelson's count.
 ? leaving:soon tier>=friend
 - I'm fine about going. I'm fine. Drink some water. You look worse than me.   #funny
 
@@ -529,7 +529,7 @@
 
 == letter
 - New infirmary. Nobody drinks water here either. I've made a sign. Say hello to Nandakumar. Tell her the sign's hers really.   #funny
-- Found a Tiles board on the new ship. Nine games, nine wins. New notebook. The Wren's count stays the Wren's.   #funny
+- Found a Tiles board on the new ship. Nine games, nine wins. New notebook. The Keelson's count stays the Keelson's.   #funny
 ? tier>=friend
 - My sister says my letters sound happy. I've told her she's wrong. She isn't. Don't tell her. How's Bunk 2? Is Pell still asleep on the chairs?
 ? tier>=friend beat:rina.4

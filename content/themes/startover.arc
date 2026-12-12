@@ -5,10 +5,10 @@
 
 == beat 1
 tone: light
-hint: Before the Wren? Oh, this and that. You know. Things.
+hint: Before the Keelson? Oh, this and that. You know. Things.
 mem: vague
-them: Before the Wren? Oh, this and that. Here and there. Very boring. Next question.   [laugh]
-them: The Wren's the interesting bit. Ask me about the Wren.
+them: Before the Keelson? Oh, this and that. Here and there. Very boring. Next question.   [laugh]
+them: The Keelson's the interesting bit. Ask me about the Keelson.
 ? choice
 * All right. What do you like best here?   flavour:listen mem:best
   them: Nobody here knew me before. I like that. I get to be whoever I am now.
@@ -20,7 +20,7 @@ them: Next question. Anything but before.
 tone: heartfelt
 hint: You never pushed about before. I'd like to tell you. If that's all right.
 mem: before
-them: Before the Wren, I was somebody I didn't like much. Not a bad person. Just not me.   [sigh]
+them: Before the Keelson, I was somebody I didn't like much. Not a bad person. Just not me.   [sigh]
 them: Wrong job, wrong place, wrong reasons. I stayed too long because leaving was frightening.
 them: Then one day I just signed up. Packed a bag. Walked up the ramp. Never looked back. Well. I look back a bit.
 ? choice

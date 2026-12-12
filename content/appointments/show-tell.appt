@@ -2,7 +2,7 @@
 // SW2, 0.92.6 item 9 (the user: yes). Show and tell: the officer's cabin visit gets a reason. When an officer friend
 // invites you to their cabin (as today), they show you the thing they care about. Four hosts: Zeke (cabin 4-14 "the one
 // with the music": one record from the cabinet, and he argues with it; never quote a real song), Raman (2-H: holding
-// the model Wren's bridge section), Sato (2-V: her tea, explained at length, and the comet she's tracking; she has named
+// the model Keelson's bridge section), Sato (2-V: her tea, explained at length, and the comet she's tracking; she has named
 // three and "the third doesn't count"), Halloran (4-13: a scone from his rest-day baking, which Brennan inspects).
 title: Show and tell
 starts: invite
@@ -40,7 +40,7 @@ torres-zeke: Five people aboard say they know every song in that cabinet. We all
 torres-zeke: Right, onward. One more song. Then you're allowed to leave. Maybe.
 
 == scene raman
-raman: Come in. Gently, if you would. This is her. The Wren, one to five hundred.   [gesture]
+raman: Come in. Gently, if you would. This is her. The Keelson, one to five hundred.   [gesture]
 raman: Every panel is right. It took me four years. The bridge section lifts out. Here.
 raman: Hold it with both hands. That's where I sit. Third window from the left.   [nod]
 ? choice

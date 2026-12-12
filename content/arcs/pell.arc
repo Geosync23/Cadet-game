@@ -70,9 +70,9 @@ when: beat:pell.7
 hint: Walk with me? I've just been on the booths. Big call.
 mem: call
 keepsake: a tiny music box made from spare screws, that plays four notes
-learn: Pell passed Calder's practical and he's staying on the Wren. He's helping his mum mend her shop's press by message.
+learn: Pell passed Calder's practical and he's staying on the Keelson. He's helping his mum mend her shop's press by message.
 them: I called Mum. A proper call, not a message. The relay held the whole way. Can you believe it?
-them: I told her I'm staying. Here. On the Wren.
+them: I told her I'm staying. Here. On the Keelson.
 them: And I'm walking her through fixing the shop's old press. By message. One step a week. Like a proper apprentice.   [laugh]
 them: She said: eat, sleep, call. Then she laughed. Then I laughed. Then we both cried a bit. Don't tell anyone that bit.
 them: Can I tell you a secret? First month here, I nearly left. Bag packed. I'm glad every day I didn't.

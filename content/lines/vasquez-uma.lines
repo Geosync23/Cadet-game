@@ -105,9 +105,9 @@
 ? leaving:you tier>=acquaintance
 - I'm off soon! Holt says say goodbye properly. So: goodbye. Properly.
 ? leaving:you tier>=friend
-- You made the Wren feel less far from home. That's a lot. Thank you.   #warm
+- You made the Keelson feel less far from home. That's a lot. Thank you.   #warm
 
 == letter
 - New ship! Mum says the fish are cheerful. Even the orange one. I'm cheerful too. Mostly.
 ? tier>=friend
-- Wrote a poem about the Wren. Nobody's seeing it. Holt's in it. Don't tell him. Hello.
+- Wrote a poem about the Keelson. Nobody's seeing it. Holt's in it. Don't tell him. Hello.

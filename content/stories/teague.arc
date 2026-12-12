@@ -90,7 +90,7 @@ where: calm
 when: beat:teague.3 day:18-20
 hint: I need an editor. Five minutes. You're it. No pay.
 mem: lastpanel
-them: The Wren strip. Three months of it. Every panel's done but one. The last one.   [gesture]
+them: The Keelson strip. Three months of it. Every panel's done but one. The last one.   [gesture]
 them: I've drawn it six ways. All rubbish. Seven, with the one where the cloud cries. I don't count that one.
 them: You pick. New hands see a place properly. Old hands just see the kettle.
 them: So. What goes in the last panel?
@@ -100,7 +100,7 @@ them: So. What goes in the last panel?
 * The whole tea corner, on a Friday.   flavour:cheer mem:tea
   them: The whole lot. Calder, the mug rack, Halloran halfway through a joke. Big panel. I'll draw small.
   + them: The whole lot. Calder, the mug rack, Halloran halfway through a joke. I'll draw very small. Ha. That's the one.
-* The Wren from outside. Small, and all lit up.   flavour:listen mem:wren
+* The Keelson from outside. Small, and all lit up.   flavour:listen mem:wren
   them: From outside. Like from the Tern's window. Yeah. That's how I'll see her on Sunday.
 them: Done, then. The strip's finished. Huh. I thought I'd like that more.   [sigh]
 
@@ -118,13 +118,13 @@ title: Theo's send-off
 invite: Last day | The Tern goes at three tomorrow. Shuttle bay, half two. Pens packed last. Come and wave. Properly, with the whole arm. Theo
 hint: Shuttle bay, half two. Don't be late. I'm never late for leaving.
 mem: framed
-keepsake: the last page of the Wren strip, signed, with you in it
+keepsake: the last page of the Keelson strip, signed, with you in it
 them: There you are. Good. I had a speech. I drew it instead. Easier.   [gesture]
 them > you: Here. The last page. Careful, the ink's two hours old.
 them: Last panel's the one you picked. Look.
 if mem:moment.teague.beam | them: Last panel. You at the beam, your name in big letters. Biggest letters I've got.
 if mem:moment.teague.tea | them: Last panel. The tea corner on a Friday. Halloran mid-joke. Calder not laughing. Nearly.
-if mem:moment.teague.wren | them: Last panel. The Wren from outside, every window lit. You're in the third one along.
+if mem:moment.teague.wren | them: Last panel. The Keelson from outside, every window lit. You're in the third one along.
 them: Finished it. Don't frame it.   [nod]
 them: Frame it.   [laugh]
 if here:pell | pell: He drew me with a sandwich. Every panel. Every single one.   [laugh]
@@ -151,10 +151,10 @@ where: visit
 when: beat=teague.4
 hint: Left you something on your bunk. Mind the ink.
 mem: page
-keepsake: the last page of the Wren strip, signed, with you in it
+keepsake: the last page of the Keelson strip, signed, with you in it
 mail: 4320 | From the Heron | Day three, new ship. New kid: me. Wrong spanner: mine. Their Chief isn't a cloud. More of a hedge. A friendly one. I keep drawing a tidy cloud in the corner of every page anyway. Tell Calder. Don't tell her. Tell her. T.
 them: You weren't at the bay. Fine. Drew you anyway.
-them: That's the last page of the Wren strip. The last panel's yours. You'll know which.
+them: That's the last page of the Keelson strip. The last panel's yours. You'll know which.
 them: Frame it. Don't argue. I can't hear you from out here.
 them: Playlist's with O'Neill. Under protest. Fifteen songs. You know the rest.
 them: Laters. T.

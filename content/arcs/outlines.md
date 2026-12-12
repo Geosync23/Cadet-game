@@ -91,7 +91,7 @@ The arc is the other side of him, so it opens only after `week1.done`.
 | 2 "The list" | colleague, 10+ days known | the Works board | light (with a sting) | The Engine Specialist list goes up. His name isn't on it, for the second time. He laughs it off a bit too fast ("Right, onward."). Light on the surface; the hint is in the silence after. One choice. | `mem:moment.torres.list` |
 | 3 "Restless" | friend | the engine overlook, evening | heartfelt | He asks if he was any good as your trainer. Calder once called him "restless". He wonders if that means he can't be trusted with the reactor; if teaching you was a step back. | memory by reply; practical: "Ask Calder what she meant" sets `flag:torres.askCalder` |
 | 4 "Dad" | friend, 2+ days after 3 | the engine overlook, or after his call at the booths | serious | His father taught him that coils have moods. Forty years an engine man. On the last call he called Zeke by his uncle's name. Third time this month. Told plainly; Torres stays himself (he talks about the coils to get through it). | `mem:moment.torres.dad` |
-| 5 "Properly" | friend, 2+ days after 4 | the Works bay after shift | heartfelt | He's been to see Calder (whether or not you suggested it). She said: "Restless isn't a fault. Unfinished is." He's going to finish things: the scarf, the application, a letter to his dad about the Wren's coils. Asks you what you'd want to hear in a letter if you'd forgotten nearly everything else. | `mem:moment.torres.letter`; Mail from him later: the letter's last line |
+| 5 "Properly" | friend, 2+ days after 4 | the Works bay after shift | heartfelt | He's been to see Calder (whether or not you suggested it). She said: "Restless isn't a fault. Unfinished is." He's going to finish things: the scarf, the application, a letter to his dad about the Keelson's coils. Asks you what you'd want to hear in a letter if you'd forgotten nearly everything else. | `mem:moment.torres.letter`; Mail from him later: the letter's last line |
 | 6 "Finished" | close | your bunk (a visit) or the overlook | resolution | The scarf, finished, far too long (keepsake). He's put his name forward again, and Calder signed it. His dad had a good day: knew him, asked about the coils, said "she's sulking, give her a minute." Bittersweet, warm. | keepsake; `flag:torres.applied`; `mem:moment.torres.finished` |
 
 **Calls back:** your arrival (`mem:intro.arrival`), the shadow shift (`mem:intro.shadowShift`): "You held the spanner
@@ -155,7 +155,7 @@ anything and is scared of.
 | 5 "The practical" | colleague or friend | the machine shop, after shift | light | Calder's put his name down for the certification practical. He's thrilled and terrified. Asks you to time him stripping a pump ("Slower. No, faster. No, don't tell me."). | `mem:moment.pell.practical`; practical reply: a favour (help him practise: a personal job in the machine shop) |
 | 6 "Three messages" | friend | the junior common room, late, or your bunk room | heartfelt | He opens his mum's messages with you there. Eat, sleep, call, as always, and a fourth: her hands are getting stiff; she wants him home to run the shop. He's scared of letting her down either way: staying or going. | memory by reply |
 | 7 "Passed" | friend, 2+ days after 6 | the Works bay | light | The practical. He passes. Calder says "Good. Clean work." and he nearly cries at the board. Celebration at the tea corner; he feeds everyone. (If you helped him practise, he says so to everyone.) | `mem:moment.pell.passed`; `flag:pell.certified` |
-| 8 "Call" | close | the call-home booths, then the bow lounge | resolution | He called his mum. Told her he's staying, and that he'll walk her through fixing the shop's old press by message, one step a week, like a proper apprentice. She said: eat, sleep, call. He laughs. Then the secret: he nearly left the Wren in his first month, and he's glad every day he didn't. | keepsake (the four-note music box) |
+| 8 "Call" | close | the call-home booths, then the bow lounge | resolution | He called his mum. Told her he's staying, and that he'll walk her through fixing the shop's old press by message, one step a week, like a proper apprentice. She said: eat, sleep, call. He laughs. Then the secret: he nearly left the Keelson in his first month, and he's glad every day he didn't. | keepsake (the four-note music box) |
 
 **Hooks:** a favour from a moment's practical reply (built: the favour API); `flag:pell.certified` read by his and
 Calder's lines.  **Agreed** (social B, shape notes below).
@@ -168,20 +168,20 @@ two days without news; gran home and cheating again; gran's love to "the friend 
 **What's left:** she wants to be a ship's doctor and quietly thinks she'd be good at it. She hasn't sat the qualifying
 exam. She keeps finding reasons (the infirmary's busy; next quarter; her sister keeps sending dates, which makes it
 worse). Underneath: if she fails, she'll have proved her sister right, and after the hard year at home that brought her
-to the Wren, she can't face being the one who didn't make it.
+to the Keelson, she can't face being the one who didn't make it.
 
 | Beat | Tier, gate | Where | Tone | What happens | Leaves |
 | --- | --- | --- | --- | --- | --- |
 | 5 "Quiz me" | colleague or friend | the junior common room (the Tiles table) | light | She's using her journals as a pillow again, and you catch her reading them instead. "Quiz me. And if you say 'easy' I'll beat you at Tiles for a month." You quiz her. She's brilliant. She bets you a game she can't name three bones. She names eleven. | `mem:moment.rina.quiz`; she may invite you to quiz her again (an invitation) |
 | 6 "Next quarter" | friend | the infirmary after hours, or the garden | heartfelt | Her sister's sent another exam date. Rina's said "next quarter" four quarters running. It comes out sideways: if she fails, her sister was right, and she's not doing that again. She doesn't say "scared". She says "I'd rather not." | memory by reply; cheer fits her (her card) |
-| 7 "Cheat if you have to" | close | the call-home booths, then wherever you are | resolution | She's booked it. Nandakumar will sit with her for it. Gran's message: "Cheat if you have to." Then, plainly, once: the hard year at home, the one where everything went wrong at once and she was the one holding it together, and how the Wren's routine helped more than she expected. Later Mail: she passed the first part. "Don't make a fuss. Fine. A small fuss." | keepsake (gran's cheating Tiles piece); `flag:rina.exam` |
+| 7 "Cheat if you have to" | close | the call-home booths, then wherever you are | resolution | She's booked it. Nandakumar will sit with her for it. Gran's message: "Cheat if you have to." Then, plainly, once: the hard year at home, the one where everything went wrong at once and she was the one holding it together, and how the Keelson's routine helped more than she expected. Later Mail: she passed the first part. "Don't make a fuss. Fine. A small fuss." | keepsake (gran's cheating Tiles piece); `flag:rina.exam` |
 
 **Hooks:** Mail after a moment (built); Nandakumar's matching line (writer-command).  **Agreed** (social B, shape notes below).
 
 ## 6. Chef Auda Brennan (`arc:brennan`): "Seventy-five covers"
 
 **The heart of it:** she ran a restaurant on Port Halloran until a fire (nobody was hurt; she made sure). She came to
-the Wren because a galley's order comforts her. Now an old friend, **Nell Arrowby** (new canon), offers her a restaurant
+the Keelson because a galley's order comforts her. Now an old friend, **Nell Arrowby** (new canon), offers her a restaurant
 on Hesper Dock. And her mother's soup, which she's never got right in space, because the garden doesn't grow **blue
 sage** (new canon).
 
@@ -270,7 +270,7 @@ job on Deck 5 or 4. She's grateful you didn't make a fuss.
 | 1 "Lovely lift" | colleague | calm | light | She's wobbly from the lift, both hands on the rail the whole way. Cruz was in it, eyes shut: "Lovely lift." Then Keane got in at Four: "Lovely lift." Nobody said anything else. | `mem:moment.kovac.ladder` |
 | 2 "The lift club" | colleague | the tea corner, knitting | light | She tells you, so quietly you nearly miss it: she's afraid of the lift. Then she guesses about Cruz and Keane, and is delighted, and then horrified that she's delighted. "We're a club. Oh no. We're a club." | `mem:moment.kovac.club` |
 | 3 "A whole night" | friend | the garden, or the junior common room | heartfelt | Why: when she was small, a lift on Marra Station stuck between floors with her in it, alone, a whole night. Nobody came till morning; she counted the bolts in the ceiling (there were 112). She's fine. She just doesn't like the counting. Practical reply: "We could service the lift together. You'd see how it works." | memory by reply; practical: sets `flag:kovac.liftjob` (a personal job: the lift's brakes, with Calder's OK) |
-| 4 "Four, please" | close | the lift | resolution | You service the lift's brakes together (or, if you didn't, she does it with Calder). She knows every bolt now. She steps in and says "Four, please" (your first words on the Wren, from your arrival). Then she tells Cruz and Keane, and the lift club rides together, and for the first time nobody holds the rail. Very brave, all three. | keepsake (a perfect scarf in Works orange and garden green) |
+| 4 "Four, please" | close | the lift | resolution | You service the lift's brakes together (or, if you didn't, she does it with Calder). She knows every bolt now. She steps in and says "Four, please" (your first words on the Keelson, from your arrival). Then she tells Cruz and Keane, and the lift club rides together, and for the first time nobody holds the rail. Very brave, all three. | keepsake (a perfect scarf in Works orange and garden green) |
 
 **Hooks:** a personal job on the lift (systems engineer: a favour job on the lift's brakes; a light one), the
 `kovac.liftjob` flag; Cruz and Keane get matching lines (writer-commons for Cruz, writer-works for Keane).

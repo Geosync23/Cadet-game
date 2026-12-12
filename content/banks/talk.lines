@@ -25,7 +25,7 @@
 - Oh, {hi}. Good to see you again.
 - {hi}. Still finding your way? You're doing well.
 - {hi}, {nick}. Busy day?
-- Hey, it's you. How's the Wren treating you?
+- Hey, it's you. How's the Keelson treating you?
 - {hi}. Found the good tea yet? Lounge, top shelf.
 ? tier=colleague
 - {hi}, {nick}. Same time tomorrow?
@@ -39,7 +39,7 @@
 - Oh good, it's you. {hi}.
 - {hi}! Come and find me later. I've got news.
 - {nick}! I was hoping I'd see you.   #warm
-- {hi}. You look well. The Wren suits you.
+- {hi}. You look well. The Keelson suits you.
 - There's my favourite new hand. {hi}.   #funny
 ? tier=close
 - {hi}, {nick}. Always good to see your face.   #warm
@@ -237,7 +237,7 @@
 - You don't notice the little things till you're gone.
 - My street had a bakery on the corner. I could find it blindfold.
 - It's funny. I wanted to leave so much. Now I talk about it all the time.   #funny
-- The Wren's home too, now. Both at once. Is that odd?
+- The Keelson's home too, now. Both at once. Is that odd?
 - I'll go back on leave one day. It'll all be smaller.
 == talk.home.ask
 - Where's home for you, then? What's it like?
@@ -247,7 +247,7 @@
 == talk.home.reply.share
 - I miss it. More than I thought I would.
 == talk.home.reply.cheer
-- Better bakeries than the Wren?
+- Better bakeries than the Keelson?
 == talk.home.ans.listen
 - The noise, oddly. Doors, voices, rain. The ship's too polite.
 - The people, mostly. And the bread. Mostly the bread.   #funny
@@ -300,7 +300,7 @@
 - Everyone here's good at what they do. Makes you want to keep up.
 - Some days it's all small jobs. I like those, secretly.
 - The trick is to ask. Nobody minds. They just like being asked.
-- I made a mistake last month. Fixed it. Nobody shouted. That's the Wren.
+- I made a mistake last month. Fixed it. Nobody shouted. That's the Keelson.
 - One day I'll run the place. Or a bit of it. A corner.   #funny
 == talk.work.ask
 - How's Works treating you? Calder working you hard?
@@ -388,7 +388,7 @@
 - {trad}'s coming up. It's one of my favourites.
 - I never miss {trad}. Well, almost never.
 == talk.tradition.more
-- That's the thing about the Wren. There's always something on.
+- That's the thing about the Keelson. There's always something on.
 - You don't have to go to everything. Pick the ones you like.
 - My first week, I went to all of them. I was so tired.   #funny
 - Best way to meet people, honestly. Just turn up.
@@ -436,17 +436,17 @@
 - Same bunk room, first week. Never looked back.   #warm
 - We both got lost on Deck 2 once. Bonded over it.   #funny
 == talk.crew.ans.share
-- Kind's the Wren's whole thing. You'll fit right in.   #warm
+- Kind's the Keelson's whole thing. You'll fit right in.   #warm
 - Good. Keep going. Everyone here's worth knowing.
 == talk.crew.ans.cheer
 - An honour. I'll try to be worth it.   #funny
 - Ha! I'll share you round. You'll have ten by Friday.   #funny
 
-// ---------------------------------------------------------------- topic: ship (the Wren herself)
+// ---------------------------------------------------------------- topic: ship (the Keelson herself)
 == talk.ship.open
 - I love this old ship. Don't tell her, she'll get big-headed.   #funny
 - Have you been up to the observatory yet? You must.
-- Listen. You hear that hum? That's the Wren, thinking.
+- Listen. You hear that hum? That's the Keelson, thinking.
 == talk.ship.more
 - She creaks at night. You stop hearing it after a week.
 - There's a window on Deck 3 where the stars just pour past.
@@ -454,7 +454,7 @@
 - I still find corners I've never seen. After all this time.
 - She's old, but she's kind. Like a good boot.   #funny
 == talk.ship.ask
-- What do you think of her so far? The Wren?
+- What do you think of her so far? The Keelson?
 - Found a favourite spot aboard yet?
 == talk.ship.reply.listen
 - Where's your favourite spot?
@@ -482,7 +482,7 @@
 - First, though, I want to finish this scarf. Long-term goal.   #funny
 - I keep a list. It's mostly food I want to try.   #funny
 - Small steps, my gran said. She was usually right.
-- I'm in no rush. The Wren's a good place to be for now.
+- I'm in no rush. The Keelson's a good place to be for now.
 == talk.plans.ask
 - What about you? Where do you see yourself in a year?
 - Got any plans, big or small?

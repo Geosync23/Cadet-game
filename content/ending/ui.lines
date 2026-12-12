@@ -35,7 +35,7 @@
 - The Captain is waiting on your answer: by Saturday 20:00.
 // the record of your answer (Mail, the evening you tell her; .change when you change your mind)
 == mail.ending.answer.stay
-- Your answer | Thank you for telling me in person. I've written to headquarters to say you're staying with the Wren. Selfishly, I'm glad. Captain Odile Marrow
+- Your answer | Thank you for telling me in person. I've written to headquarters to say you're staying with the Keelson. Selfishly, I'm glad. Captain Odile Marrow
 == mail.ending.answer.go
 - Your answer | Thank you for telling me in person. I've written to headquarters to say yes. The Tern leaves on Monday at 10:00, the morning after the crossing back. We'll see you off properly. Captain Odile Marrow
 == mail.ending.answer.unsure
@@ -79,21 +79,21 @@
 == ending.status.go
 - Tomorrow 10:00: the Tern leaves. The shuttle bay at 09:30.
 == ending.status.stay
-- The Wren is back on her course.
+- The Keelson is back on her course.
 == ending.notice.stay
-- The Wren is back on her course.
+- The Keelson is back on her course.
 == ending.tracked.go
 - Tomorrow: breakfast, then the shuttle bay at 09:30
 == mail.ending.go
 - Tomorrow | The Tern leaves at 10:00 from the Deck 5 shuttle bay, to meet the Concord courier. The day shift is released from 09:30 to see you off. Breakfast first. That is not a suggestion. Vance
 == ending.record.stay
-- Offered a post at Concord headquarters, Day 32. Stayed with the Wren.
+- Offered a post at Concord headquarters, Day 32. Stayed with the Keelson.
 == ending.record.go
 - Offered a post at Concord headquarters, Day 32. Took it, and left on the Tern, Day 36.
 
 // ---- the endgame: the Works app (stay)
 == ending.works.next
-- The Wren is home. Live in it.
+- The Keelson is home. Live in it.
 == ending.works.last.title
 - The last page
 == ending.works.last.body.1
@@ -103,9 +103,9 @@
 
 // ---- the end page (go): a full-screen panel over the shuttle bay as the Tern pulls away. Labels for its rows.
 == ending.endpage.title
-- The Tern pulls away from the Wren
+- The Tern pulls away from the Keelson
 == ending.endpage.sub
-- Your time aboard the CSV Wren
+- Your time aboard the CSV Keelson
 == ending.endpage.days
 - Days aboard
 == ending.endpage.ranks
@@ -135,7 +135,7 @@
 == ending.endpage.zeke.line
 - "Bag all right? Right, onward. Up you go. Get a window seat. Every time."
 == ending.endpage.close
-- The Wren goes on without you, and keeps a seat for you at breakfast.
+- The Keelson goes on without you, and keeps a seat for you at breakfast.
 // the two buttons (the user, 2026-10-26: no way back from the end page; Keep this ending, or Start a new game)
 == ending.endpage.btn.keep
 - Keep this ending

@@ -70,7 +70,7 @@
 - Party in the bow lounge at seven. The whole ship's going.
 - All clear! The lounge is open again, and there's a party in it.   #funny
 == event.ionStorm.gather.party.here
-- To the Wren, and everyone who kept her lit.   #warm
+- To the Keelson, and everyone who kept her lit.   #warm
 - I haven't sat down since Friday. This chair is the best chair.   #funny
 - Talent night's moved to next week. Tonight's for doing nothing.
 == event.ionStorm.gather.party.thanks
@@ -79,11 +79,11 @@
 // ---- afterglow, Sunday 22:00 to Monday Day 15 (the debrief Mail at 18:00 keeps today's words)
 == event.ionStorm.status.afterglow
 - The storm's over. Putting the ship back together.
-// Lap of the Wren moves to Monday Day 15 at 20:30, led by Tomas (the user's answer): its words that day
+// Lap of the Keelson moves to Monday Day 15 at 20:30, led by Tomas (the user's answer): its words that day
 == event.ionStorm.trad.lap-of-the-wren.mail
-- Lap of the Wren tomorrow night instead of Sunday, 20:30 round the promenade. Tomas leads. A slow walk to stretch the legs after the storm.
+- Lap of the Keelson tomorrow night instead of Sunday, 20:30 round the promenade. Tomas leads. A slow walk to stretch the legs after the storm.
 == event.ionStorm.trad.lap-of-the-wren.ask
-- Lap of the Wren tonight. Monday, for once. My legs need it after that storm.
+- Lap of the Keelson tonight. Monday, for once. My legs need it after that storm.
 - Tomas is leading the lap tonight. He's promised to walk slowly. He won't.   #funny
 == event.ionStorm.trad.lap-of-the-wren.thanks
 - You fall in with the walkers behind Tomas. After three days indoors, the long way round feels like a holiday.   #warm

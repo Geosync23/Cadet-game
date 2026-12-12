@@ -6,7 +6,7 @@
 // ship-wide events, so it doesn't mention the Line (the lead's call).
 title: First Light Cocoa
 from: Dev Raman
-gist: First Light Cocoa: Dev Raman showed everyone where the Wren has been and where she's heading, the old hands gave their first-day tips, and you said what you've noticed.
+gist: First Light Cocoa: Dev Raman showed everyone where the Keelson has been and where she's heading, the old hands gave their first-day tips, and you said what you've noticed.
 == lines
 raman: Lights down, please. Thank you. Right. Mugs up, everyone got one?   [gesture]
 raman: Out there, port side. That smudge is the Pale Shoals. We left them six weeks ago.
@@ -25,7 +25,7 @@ raman > you: {me}. Your turn. What have you noticed?   [listen]
 * She never stops. Even at night you can feel her going.   rel:raman+1 flavour:share mem:firstlight.going
   raman: That's the drive. Zeke'll tell you it's coil three. It's always coil three.   [laugh]
 * Everyone says hello. Even the ones who look busy.   rel:raman+1,tomas+1 flavour:warm mem:firstlight.hello
-  raman: That's the Wren. Small ship, long way from anywhere. We look after each other.
+  raman: That's the Keelson. Small ship, long way from anywhere. We look after each other.
 * The cocoa's better than the coffee.   rel:raman+1 flavour:funny mem:firstlight.cocoa
   raman: Don't let Brennan hear you. Actually, do. She'll be thrilled.   [laugh]
 raman: Right. To the next season, and the new faces in it. Drink up, it's going cold.   [gesture]

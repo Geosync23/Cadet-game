@@ -119,13 +119,13 @@ if !flag:halloran.jokes.done here:kovac-zainab | kovac-zainab: Um. Why was the s
 if !flag:halloran.jokes.done here:torres-zeke | torres-zeke: What do you call a coil that tells jokes? Current comedy. Shocking, I know. Right, onward.
 them: Oh, dear me. Oh, they're terrible. Stop. No, don't stop.   [laugh]
 them: I can't. I can't breathe. Groaning means breathing, and I'm doing both.   [laugh]
-them: Right. Fair's fair. Number two hundred and eighty-nine. How does the Wren say hello?
+them: Right. Fair's fair. Number two hundred and eighty-nine. How does the Keelson say hello?
 them: Hull-o.   [gesture]
 them: Listen to that. The whole table, like one long note. Dad would be beside himself.
 ? choice
 * (A long, loud groan)   flavour:cheer mem:biggroan
   them: That's the one. Mum'll hear that on Coriel without the recording.
-* Here's one for your mum. What's a ship full of groaning? The Wren at breakfast.   flavour:share mem:yourjoke
+* Here's one for your mum. What's a ship full of groaning? The Keelson at breakfast.   flavour:share mem:yourjoke
   them: Ha! That's dreadful. That's perfect. Mum'll tell that one to the neighbours for a month.
 * Let's send it to her now, while it's warm.   flavour:practical mem:sent
   them: Now? Yes. Off it goes. Coriel's a long way, but it'll get there groaning.

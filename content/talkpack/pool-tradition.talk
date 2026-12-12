@@ -4,7 +4,7 @@ topic: tradition
 // topic does). Named traditions need trad: or came: conditions; only quiz and observatory night are named, and gently.
 
 == something-on
-them: That's the thing about the Wren. There's always something on.
+them: That's the thing about the Keelson. There's always something on.
 them: You don't have to go to everything. Pick the ones you like.
 ask: Have you been to anything yet? Which one?
 listen: Which one do you never miss?
@@ -21,7 +21,7 @@ them: My first week, I went to everything. I was so tired.   #funny
 them: Fell asleep at the third one. Someone put a blanket on me.
 ask: How are you finding the ship's evenings?
 listen: Who put the blanket on you?
-  them: Never found out. That's the Wren for you.   #warm
+  them: Never found out. That's the Keelson for you.   #warm
 listen2: Lovely, but tiring. Who put the blanket on?
 share: Busy. Good busy. A lot to take in.
   them: Pace yourself. They'll all come round again.
@@ -39,7 +39,7 @@ listen2: Either, really. What happens at it?
 share: Smaller, mostly. A few faces I know.
   them: Then come with me. That's one face you know.   #warm
 cheer: A crowd. More people to blame if I'm bad.
-  them: Excellent tactic. Very Wren.   #funny
+  them: Excellent tactic. Very Keelson.   #funny
 
 == meet-people
 when: tier>=acquaintance

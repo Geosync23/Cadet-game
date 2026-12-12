@@ -46,7 +46,7 @@
 - What will you do with your evenings, now there's no exam to read for?
 - Ordinary days, from here on. You'll find they're not that ordinary.
 ? endgame:early tier=colleague
-- Somebody said you turned down headquarters for the Wren's porridge. I believe it.   #funny
+- Somebody said you turned down headquarters for the Keelson's porridge. I believe it.   #funny
 ? endgame:early tier>=friend
 - I'd have written to you. Every week. Badly. I'm glad I don't have to.   #warm
 ? endgame:early tier>=friend
@@ -76,7 +76,7 @@
 ? endgame:early tier>=close
 - I'm not good at this. So: thank you for staying. There. Done. Never again.   #warm
 ? endgame tier>=close
-- You're part of the Wren now, the bit people mean when they say "the Wren". You know that?   #warm
+- You're part of the Keelson now, the bit people mean when they say her name. You know?   #warm
 - You'd have been good out there. You're better here. Don't tell anyone I said so.   #warm
 ? endgame tier>=close time:evening
 - Same time tomorrow? Same seat? Good. I like that we can say that.   #warm

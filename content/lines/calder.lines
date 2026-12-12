@@ -84,7 +84,7 @@
 
 == life
 ? tier>=acquaintance
-- Every machine on the Wren has a serial number. I know them. Ask me one.
+- Every machine on the Keelson has a serial number. I know them. Ask me one.
 ? tier>=colleague
 - Torres has good hands. I've told him. Once. That's plenty.
 - Nobody thanks the air. That's how you know it's working. Remember that one.
@@ -390,17 +390,17 @@
 
 == goodbye
 ? leaving:you tier>=acquaintance
-- I'm leaving the Wren. The board's in good hands. Do the jobs on it.
+- I'm leaving the Keelson. The board's in good hands. Do the jobs on it.
 ? leaving:you tier>=colleague
 - You do clean work, {me}. Keep doing it. That's all.
 ? leaving:you tier>=friend
 - I keep a list of every tech I've certified. You'll be on it one day. Note's written.   #warm
 
 == letter
-- New ship. Their fans are loud and nobody's noticed. I've noticed. Keep the Wren's board short.
+- New ship. Their fans are loud and nobody's noticed. I've noticed. Keep the Keelson's board short.
 - The board here is longer than ours. I've started on it. Tell Torres to be patient. He won't be.   #funny
 ? tier>=friend
-- Nobody thanks the air. I've been thinking about the Wren's, though. Still working, I expect. That's you lot. Carry on.   #warm
+- Nobody thanks the air. I've been thinking about the Keelson's, though. Still working, I expect. That's you lot. Carry on.   #warm
 
 // Writer 5, batch 6: seasons and traditions (the game's ids: running Mon, quiz Thu, works-tea and jam Fri, film and
 // observatory-night Sat, market (the swap meet) Sun, harvest (harvest morning), hull-lights, founding (day 100),
@@ -662,7 +662,7 @@
 ? rep:known
 - The rec dec is Maeve's round. Take a job down there and she'll time you. Ignore her.   #funny
 
-// W3, Wren talks (RA's talk panel): when they give a talk
+// W3, Keelson talks (RA's talk panel): when they give a talk
 == talk.open
 - Evening. This will take twenty-five minutes. I've timed it. {title}.
 == talk.answer

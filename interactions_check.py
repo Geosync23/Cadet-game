@@ -1115,7 +1115,7 @@ with sync_playwright() as pw:
         check(g.ev("DEV.open && DEV.app === 'tracked'"), 'the Tracked app opens')
         check(all(any(t in x for x in titles) for t in ['The job board', 'Your bunk', 'The call booths']), f'the fixed places are listed ({titles})')
         check(job is None or g.ev("myJob().title") in titles[0], f'your job comes first ({titles[:1]})')
-        check(any(any(t in x for x in titles) for t in ['Dinner', 'Gym club', 'Lap of the Wren']), f"the evening's items are listed ({titles})")
+        check(any(any(t in x for x in titles) for t in ['Dinner', 'Gym club', 'Lap of the Keelson']), f"the evening's items are listed ({titles})")
         check(job is None or rows[0][1], 'your job, taken at the board, shows as Tracking')
         tap('Your bunk'); g.step(3)
         s = st()

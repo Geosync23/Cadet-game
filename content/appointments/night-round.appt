@@ -2,7 +2,7 @@
 // SW2, 0.92.6 item 9 (the user: yes). The night round: Kofi Mensah (night Watch, Holt's deputy) walks the whole ship once
 // a night and says good night to every deck by name (canon: mensah.lines). At friend tier he asks if you'd like to come,
 // on a night before your day off. You walk it with him, lift to lift, deck by deck (it can use the walking gathering
-// the Lap of the Wren has), and at each deck he tells you one thing only the night shift knows. The rec deck is closed
+// the Lap of the Keelson has), and at each deck he tells you one thing only the night shift knows. The rec deck is closed
 // overnight (it lies under Deck 4's officers' corridor), so he says good night to it from the lift. Never the bridge's
 // inside: he stops at the bridge lobby. The `== stops` lines are said in order, one per deck, as you arrive.
 title: The night round

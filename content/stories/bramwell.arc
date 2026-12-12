@@ -28,7 +28,7 @@ them: This is my plant. It's from home. It didn't like the Tern much. Neither di
   + them: Twice? Oh, that's brilliant. Not for you. For me. So I can get lost loads and still be fine.
 * The lift's always that loud. You stop hearing it.   flavour:cheer mem:loudlift
   them: Good. I thought it was cross with me.
-them: Right. Kitbag, plant, Basil. All here. Hello, Wren.
+them: Right. Kitbag, plant, Basil. All here. Hello, Keelson.
 
 == beat 2
 // DAY: 22 (after Name on the beam, 17:05)
@@ -93,9 +93,9 @@ title: Basil's welcome dinner
 invite: My dinner! | The Works lot are having dinner with me tomorrow, {at} in the mess. A welcome, Halloran says. Do I bring biscuits? Zeke says no. Pell says yes. Cruz says bring the plant. Basil
 hint: My welcome dinner! You're coming? Bring nothing. That's the rule, isn't it?
 mem: everybody
-keepsake: a little clay pot he painted, with the Wren on it
+keepsake: a little clay pot he painted, with the Keelson on it
 them: Is that my mug? With my name on? Spelt right and everything. Brilliant.   [gesture]
-if here:cruz-tove | cruz-tove: Mm. Here. Less love, more light. That's all it wanted. It's a Wren plant now.
+if here:cruz-tove | cruz-tove: Mm. Here. Less love, more light. That's all it wanted. It's a Keelson plant now.
 if !here:cruz-tove | them: Tove Cruz left it by my mug this morning. With a note: less love, more light.
 them: My plant. Look at it. It was yellow on Sunday. It's green!   [laugh]
 if here:pell | pell: Somebody give the plant a mug. It's earned one.   [laugh]
@@ -104,7 +104,7 @@ if here:halloran-emeka | halloran-emeka: Here. I've cleared a space on the mug-r
 if here:halloran-emeka | halloran-emeka: Everybody's now. That's how we do it here.
 if !here:halloran-emeka | them: Halloran's cleared a space for it on the mug-rack shelf in Works. Everybody's, he says. That's how it's done here.
 them: Everybody's. Oh. It's the first thing of mine that lives here. The rest is still in my kitbag.
-them > you: This is for you. I painted two pots on the Tern. One for the plant, one for whoever helped. It's the Wren. Badly.
+them > you: This is for you. I painted two pots on the Tern. One for the plant, one for whoever helped. It's the Keelson. Badly.
 ? choice
 * Next year you'll be clearing that shelf for someone.   flavour:listen mem:nextyear
   them: Me? Clearing the shelf? For someone newer than me? Oh. I'd like that.
@@ -124,9 +124,9 @@ where: calm
 when: beat=bramwell.3
 hint: Have you seen the shelf? My plant's on it! Well. It's a plant. But still.
 mem: shelfplant
-keepsake: a little clay pot he painted, with the Wren on it
+keepsake: a little clay pot he painted, with the Keelson on it
 mail: 600 | My dinner | You missed a good one! Pell wanted the plant to have a mug. Zeke said coil three was jealous. Halloran put it on the shelf and said it belongs to everyone now. See you at breakfast? I've got questions. Obviously. B.
 them: My plant's on the mug-rack shelf in Works. Tove Cruz brought it back this morning. Green as anything.
 them: Cruz said it wanted less love and more light, then walked off. I think that's a lot of talking, for Cruz.   [laugh]
 them: My welcome dinner was brilliant. Halloran made room on the shelf for it. It's everyone's shelf, he said.
-them > you: Here. I painted it on the Tern. It's the Wren. It was for whoever helped. You answered all my questions.
+them > you: Here. I painted it on the Tern. It's the Keelson. It was for whoever helped. You answered all my questions.

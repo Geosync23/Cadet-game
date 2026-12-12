@@ -15,7 +15,7 @@
 - You didn't have to help yesterday. You just did. That's you, isn't it.   #warm
 
 ? cue:favour.you !cue:favour.you@me
-- I hear you helped someone out yesterday. That's the Wren way.   #warm
+- I hear you helped someone out yesterday. That's the Keelson way.   #warm
 - Word gets round on a ship this size. Good word, about you.
 - I hear you did someone a favour. It comes back round. It always does.
 ? cue:favour.you !cue:favour.you@me tier>=friend

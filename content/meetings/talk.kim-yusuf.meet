@@ -1,5 +1,5 @@
 @meeting talk.kim-yusuf
-// SW2, 0.92.6 item 13 (FX17's word list): a small Wren talk, 19:00-19:40 on the auditorium stage (a ring of eight
+// SW2, 0.92.6 item 13 (FX17's word list): a small Keelson talk, 19:00-19:40 on the auditorium stage (a ring of eight
 // chairs, house dark, the stars behind, tea from the kettle). Day 43, Monday (his day off), in Brennan's place (she
 // cooks dinner on Mondays; FX17's planner). Yusuf Kim, Survey assistant: his old maps of Marra Station (rebuilt twice).
 title: Corridors that aren't there any more
@@ -16,7 +16,7 @@ kim-yusuf: Questions? Small ones are fine. Small ones are my favourite.
 ? choice
 * Which map is the oldest?   rel:kim-yusuf+2 flavour:listen mem:talk.kim-yusuf.asked
   kim-yusuf: This one. The ink's brown now. Someone drew a cat in the corner. I like them already.   [nod]
-* Will you draw the Wren one day?   rel:kim-yusuf+2 flavour:share mem:talk.kim-yusuf.asked
+* Will you draw the Keelson one day?   rel:kim-yusuf+2 flavour:share mem:talk.kim-yusuf.asked
   kim-yusuf: Oh. I hadn't thought. Yes. Then in fifty years someone can say it's all wrong.   [laugh]
 * (Just listen)
   kim-yusuf: No questions? That's fine. Come and look at the maps after. Edges only.

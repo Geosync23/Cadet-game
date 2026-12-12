@@ -57,6 +57,6 @@
 - Good to see you at the all-hands. The Captain looks round the room. She noticed.   #warm
 
 ? cue:tradition.rec-wren-talk !cue:tradition.rec-wren-talk.you
-- Good Wren talk last night. I learned a thing. I've already forgotten it, but I learned it.   #funny
+- Good Keelson talk last night. I learned a thing. I've forgotten it, but I learned it.   #funny
 ? cue:tradition.rec-wren-talk.you tier>=acquaintance
 - You were at the talk last night! Did you ask anything? I always think of mine after.

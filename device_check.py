@@ -14,7 +14,7 @@
 #   the Schedule lists only what really happens (0.35.18): every ship item and tradition for a week has people there
 #   deviceChoose (0.35.23): a question with buttons for section 13's New game; Not now and the × give -1; refused while
 #   a meeting is up, cancelled by a meeting drawn over it (0.35.25)
-#   Pillar 4 pages (0.35.22): the season, reputation in the Record, keepsakes in the Wallet, Left the Wren in the Roster
+#   Pillar 4 pages (0.35.22): the season, reputation in the Record, keepsakes in the Wallet, Left the Keelson in the Roster
 #   the arrival (0.35.21): locked until handed over, the first switch-on, Settling in with Go there and the end button
 #   days off (0.35.17): section 14's playerShiftOn shows Day off in Schedule, the strip and the Calendar
 #   never opens by itself (0.35.15): a ship day of reminders, tips, notices, an address, a dialogue, an invitation
@@ -534,7 +534,7 @@ def run(path):
               deviceDialogue(null); out.push(p.hidden); return out; })()""")
             check(cm == [False, True, True, 'q-1', True, True, 'next', True], f'deviceChoose and meetings share the panel safely: {cm}')
             # Pillar 4 pages (0.35.22): the season on Home and the Calendar (section 18's seasonOf), reputation in the Record
-            # (section 20's repView, words only), keepsakes in the Wallet (keepsakes), "Left the Wren" in the Roster
+            # (section 20's repView, words only), keepsakes in the Wallet (keepsakes), "Left the Keelson" in the Roster
             # (movedOn; they leave the lists). Stand-ins without them; with them, section 20's own state is set and put back
             p4 = g.ev("""(() => { const out = {}, has = n => { try { return eval('typeof ' + n) === 'function'; } catch (e) { return false; } };
               const own = { season: has('seasonOf'), rep: has('repView'), keep: has('keepsakes'), moved: has('movedOn') };
@@ -551,7 +551,7 @@ def run(path):
               deviceShow('calendar'); out.cal = document.getElementById('devBody').textContent.includes('Season: ' + sn);
               deviceShow('record'); const r = document.getElementById('devBody').textContent; out.rep = r.includes('Reputation') && (own.rep || r.includes('They know your name') && r.includes('Known for: fixing fans'));
               deviceShow('wallet'); out.keep = document.getElementById('devBody').textContent.includes('A brass compass');
-              deviceShow('roster'); const ro = document.getElementById('devBody').textContent; out.left = ro.includes('Left the Wren') && !rosterPeople().some(x => x.p.id === 'pell');
+              deviceShow('roster'); const ro = document.getElementById('devBody').textContent; out.left = ro.includes('Left the Keelson') && !rosterPeople().some(x => x.p.id === 'pell');
               if (keepSoc) { const k = JSON.parse(keepSoc); if (own.keep) { if (k.k) SHIP.social.keepsakes = k.k; else delete SHIP.social.keepsakes; } if (own.moved) { if (k.m) SHIP.social.moved = k.m; else delete SHIP.social.moved; } }
               for (const n of ['seasonOf', 'repView', 'keepsakes', 'movedOn', 'movedOff']) if (Object.prototype.hasOwnProperty.call(window, n)) delete window[n];
               // 0.35.24 (reviewer 2): rows with missing fields don't break the pages
@@ -563,7 +563,7 @@ def run(path):
               for (const n of ['keepsakes', 'movedOn']) if (Object.prototype.hasOwnProperty.call(window, n)) delete window[n];
               deviceShow('home'); out.own = own; return out; })()""")
             print('  pillar 4 pages:', p4)
-            check(all(p4.get(k) for k in ['home', 'cal', 'rep', 'keep', 'left', 'keepBad', 'movedBad']), f'season on Home and Calendar, reputation, keepsakes, Left the Wren: {p4}')
+            check(all(p4.get(k) for k in ['home', 'cal', 'rep', 'keep', 'left', 'keepBad', 'movedBad']), f'season on Home and Calendar, reputation, keepsakes, Left the Keelson: {p4}')
             if name == 'phone':
                 # the top-left place and clock (0.35.34, 0.35.36, reviewer 2b): at widths 320-600 and landscape phones, every weekday
                 # on days 1-365 and every room name aboard: the clock on one line, nothing under the buttons, above the Device button
@@ -575,7 +575,7 @@ def run(path):
                   for (const d of days) { SHIP.time.day = d; updateClock(); if (R(clock).height > 20 || clock.scrollWidth > clock.clientWidth + 1 || hits()) { bad.push('day ' + d + ': ' + clock.textContent); break; } }
                   SHIP.time.day = keep.day; updateClock();
                   const names = new Set(); for (const n of (typeof DECK_ORDER !== 'undefined' ? DECK_ORDER : Object.keys(DECKS).map(Number))) for (const k in DECKS[n].rooms || {}) { const r = DECKS[n].rooms[k]; if (r && r.name) names.add(r.name + '|' + n); }
-                  for (const x of names) { const [nm, n] = x.split('|'); document.getElementById('room').textContent = nm; document.getElementById('deck').textContent = (typeof deckWord === 'function' ? deckWord(+n) : 'Deck ' + n) + ', CSV Wren';
+                  for (const x of names) { const [nm, n] = x.split('|'); document.getElementById('room').textContent = nm; document.getElementById('deck').textContent = (typeof deckWord === 'function' ? deckWord(+n) : 'Deck ' + n) + ', CSV Keelson';
                     if (hits()) { bad.push(nm); if (bad.length > 3) break; } }
                   document.getElementById('room').textContent = keep.room; document.getElementById('deck').textContent = keep.deck;
                   return { n: names.size, bad, clock: clock.textContent }; })()"""

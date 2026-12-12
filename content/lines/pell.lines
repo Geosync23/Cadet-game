@@ -145,7 +145,7 @@
 
 == life
 ? tier>=acquaintance
-- I nearly didn't come to the Wren. Best decision I nearly didn't make.
+- I nearly didn't come to the Keelson. Best decision I nearly didn't make.
 ? tier>=colleague
 - Found both secret biscuit tins aboard. Told nobody. I'm a vault. A hungry vault.   #funny
 
@@ -213,7 +213,7 @@
 ? told:heard.moment.rina
 - Rina rates you. She won't say. She's stopped counting your losses out loud. Huge.   #funny
 ? told:heard.moment.tomas
-- Tomas reckons you're the best bunkmate on the Wren. After the star map. Close second.   #warm
+- Tomas reckons you're the best bunkmate on the Keelson. After the star map. Close second.   #warm
 
 == visit
 - Oi oi. Brought snacks. Don't ask from where. Shove up.   #funny
@@ -294,7 +294,7 @@
 ? aff:brennan:friend
 - Brennan's the best. She feeds me. That's not why. Well. It's a bit why.   #funny
 ? aff:calder:friend
-- Calder? Toughest chief on the Wren. Fairest, too. I'd fix anything she asked.   #warm
+- Calder? Toughest chief on the Keelson. Fairest, too. I'd fix anything she asked.   #warm
 
 == smalltalk
 - Is that toast? Someone's got toast.   #funny
@@ -384,7 +384,7 @@
 ? cue:repair.you@dept
 - That was on the board for ages. I was saving it. For you. Obviously.   #funny
 - Look at you, clearing the board. I'll have nothing to do. Lovely. Nap.   #funny
-- Good job. Want a screw from my tin? To remember it by. From the Wren pile.   #warm
+- Good job. Want a screw from my tin? To remember it by. From the Keelson pile.   #warm
 ? cue:repair.you tier>=friend
 - Mate. That was good work. I'm not even joking. Bit proud, me.   #warm
 - You're getting better than me. Don't tell anyone. Don't tell Rina.   #funny
@@ -537,7 +537,7 @@
 ? leaving:you tier>=acquaintance
 - Off to a new ship, me. Mind the Deck 5 panel. Kick it gently. Like a friend.
 ? leaving:you tier>=colleague
-- Take a screw from the tin. The Wren pile. So there's a bit of Bunk 2 in your toolbox.   #warm
+- Take a screw from the tin. The Keelson pile. So there's a bit of Bunk 2 in your toolbox.   #warm
 ? leaving:you tier>=friend
 - You're a good one, {nick}. Eat. Sleep. Write. That's three messages. Answer them.   #warm
 
@@ -545,7 +545,7 @@
 - New ship's all right. Their biscuits are hidden badly. Found the tin on day two. Told nobody. Some things don't change. Hello to Bunk 2.   #funny
 - The bay here hums in a different key. I'm getting used to it. Tell Calder their job board's longer than ours. She'll pretend she doesn't care.
 ? tier>=friend
-- Built a music box out of this ship's spares. Three notes. Wound it up and thought of the Wren. Eat something. Sleep. Write back.   #warm
+- Built a music box out of this ship's spares. Three notes. Wound it up and thought of the Keelson. Eat something. Sleep. Write back.   #warm
 
 // Writer 5, batch 6: seasons and traditions (the game's ids: running Mon, quiz Thu, works-tea and jam Fri, film and
 // observatory-night Sat, market (the swap meet) Sun, harvest (harvest morning), hull-lights, founding (day 100),

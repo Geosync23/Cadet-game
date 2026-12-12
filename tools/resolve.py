@@ -12,7 +12,7 @@ for p in ['starship-cadet.html','DEV_NOTES.md','deck_check.py','cadet_test.py']:
             j+=1;theirs=[]
             while not L[j].startswith('>>>>>>>'): theirs.append(L[j]);j+=1
             blk=ours+theirs
-            if all('STARSHIP CADET: CSV Wren' in x for x in blk):
+            if all('STARSHIP CADET: CSV Keelson' in x for x in blk):
                 out.append(re.sub(r'build \S+','build '+BUILD,ours[0]))
             elif all('GAME_BUILD' in x for x in blk):
                 out.append(re.sub(r"'[0-9.]+'","'"+BUILD+"'",ours[0]))

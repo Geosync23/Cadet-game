@@ -196,7 +196,7 @@
 
 == goodbye
 ? leaving:you tier>=acquaintance
-- I'm leaving, I'm afraid. I hope the Wren keeps finding you well.
+- I'm leaving, I'm afraid. I hope the Keelson keeps finding you well.
 ? leaving:you tier>=friend
 - I'll write. On paper. It will take six weeks. I'll mean every word of it.   #warm
 

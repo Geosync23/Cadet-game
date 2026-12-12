@@ -12,8 +12,8 @@ pron: they
 // NEVER: bitter at you (the envy is about them, not you, and they say so); guilt-trips; genders you.
 // The job is checking forms at the freight office ("the office"; Steve the stapler); the boatyard is down by the water
 //   at home (from beat 2); the old boatwright is "Wick" (they / them, from beat 4); the first boat is a small rowing
-//   boat Jo names the Little Wren (beat 6). Jo waters Gran's marrow after her fall: only behind beat:home.gran.5.
-// RUNNING: "kid"; Steve the stapler; sawdust everywhere; the Little Wren.
+//   boat Jo names the Little Keelson (beat 6). Jo waters Gran's marrow after her fall: only behind beat:home.gran.5.
+// RUNNING: "kid"; Steve the stapler; sawdust everywhere; the Little Keelson.
 
 // ---- the arc ----
 == beat 1
@@ -76,7 +76,7 @@ them: Kid. Wick's offered me an apprenticeship. A proper one. Four years. The mo
 them: I'd have to quit. Actually quit. With a letter. I've written the letter. It's in my pocket. It's been there a week.
 them: Mum says do what makes me happy. Gran says "about time". I needed someone who'd just listen.
 them: What if I'm too old? What if I'm no good at it? What if I quit and it's just... a different desk?
-them: Then I thought: what would I tell you? Go. I'd tell you go. I did tell you go. When the letter came for the Wren.
+them: Then I thought: what would I tell you? Go. I'd tell you go. I did tell you go. When the letter came for the Keelson.
 them: That's not fair, kid. You didn't even say anything and you've won.   [laugh]
 them: Right. I'm handing it in tomorrow. Before I lose my nerve. I'll bring sandwiches. Like a proper apprentice.
 
@@ -86,11 +86,11 @@ when: beat:home.jo.5
 mem: launch
 flag: home.jo.launched
 keepsake: a curl of wood from Jo's first boat
-learn: Jo left the freight office to apprentice at the boatyard at home. Their first boat is called the Little Wren.
-mail: 2880 | From Jo | A small envelope in the post bag. Inside, one curl of pale wood and a note: "From the Little Wren. First plank. Don't lose it, kid. Jo."
+learn: Jo left the freight office to apprentice at the boatyard at home. Their first boat is called the Little Keelson.
+mail: 2880 | From Jo | A small envelope in the post bag. Inside, one curl of pale wood and a note: "From the Little Keelson. First plank. Don't lose it, kid. Jo."
 them: Kid. She floats. My first boat. In the water this morning. Wick let me push her off. She floats!   [laugh]
 them: Mum cried. Gran stood on the jetty and shouted "Go on!" at a rowing boat. Everyone stared.
-them: I named her. Don't laugh. The Little Wren. After your ship. Because you went first, and I followed. Sort of. Slowly.
+them: I named her. Don't laugh. The Little Keelson. After your ship. Because you went first, and I followed. Sort of. Slowly.
 them: It's painted on. In gold. Slightly wonky gold. Wick says wonky is how you know a person made it.
 them: I've sent you a bit of her. A curl from the first plank. It's in the post bag. Don't lose it.
 them: Thanks, kid. For going first. That's the whole of it. Thanks.
@@ -291,24 +291,24 @@ them: I make two. One for me. One for Wick. Wick never asks. Wick always eats it
 them: We eat on the slipway with our feet over the water. Best lunch spot going.
 them: Bye, kid.
 
-// after beat 6: the Little Wren
+// after beat 6: the Little Keelson
 --
 when: beat=home.jo.6
-them: Kid. I rowed the Little Wren out to the buoy and back. On my own. The whole way.
+them: Kid. I rowed the Little Keelson out to the buoy and back. On my own. The whole way.
 them: Halfway, I stopped and just sat. Water all round. Sky all round. Thought: this must be what it's like for you.
 them: Bit smaller. Bit wetter.
 them: A gull landed on the front. Sat there like it owned her. I let it. It looked tired.
 them: Rowed back with a passenger. Wick laughed. Wick never laughs. Bye, kid.   [laugh]
 --
 when: beat=home.jo.6
-them: It's Jo. Someone wants to buy a boat. Like the Little Wren. Wick says I can build it. Mostly me.
+them: It's Jo. Someone wants to buy a boat. Like the Little Keelson. Wick says I can build it. Mostly me.
 them: An order. A real one. My name on the paper. I didn't even check the form. That's growth.
 them: I'm scared. The good kind. The kind before you jump in the sea in spring.
 them: Wick says I'll ruin four planks at least. Wick's put four spare planks by my bench.
 them: Bye, kid.
 --
 when: beat=home.jo.6
-them: Kid. Mum came out in the Little Wren. Gran wouldn't. Gran stood on the jetty and gave orders.
+them: Kid. Mum came out in the Little Keelson. Gran wouldn't. Gran stood on the jetty and gave orders.
 them: Mum rowed. In circles. For an hour. She says it's like the number nine, only wetter.
 them: Gran shouted "Left! No, your other left!" The whole harbour heard.   [laugh]
 them: We got back in the end. Mum wants to go again. Gran wants another turn shouting.

@@ -1,5 +1,5 @@
 @tradition gerald-clinic
-// Gerald clinic (FX14, 0.92.5 item 16; SW1's pitch): every cactus on the Wren is called Gerald, and they all came from Tove
+// Gerald clinic (FX14, 0.92.5 item 16; SW1's pitch): every cactus on the Keelson is called Gerald, and they all came from Tove
 // Cruz's cuttings. Every other Sunday she holds a clinic at the garden's potting bench end. Behind WEEKEND_ON.
 k: 465
 title: Gerald clinic
@@ -33,5 +33,5 @@ from: cruz-tove
 
 == chatter
 - My Gerald passed the clinic. Cruz said "mm". That's a pass.   #funny
-- There are more cacti called Gerald on the Wren than people now. Probably.   #funny
+- There are more cacti called Gerald on the Keelson than people now. Probably.   #funny
 - I didn't have a Gerald. Now I've got one. It's on my shelf, looking pleased.   #warm

@@ -2314,8 +2314,8 @@ def legacy_parts(GAME, ON, fails):
         # (CP5) frames alone decide: every pop-up shows at once (the game's test hook, LEAD31-2: no arrows' queue on real
         # time), and the message stays until the check puts it away (no 5.6 s real-time hide): it flaked about half the runs
         p.js("window.cadetPopupsNow = true")
-        p.ev("toast('Deck 4, CSV Wren', 'opening'); clearTimeout(toastTimer)"); p.press('x'); p.step(12)
-        check(p.ev("document.getElementById('tt').textContent") == 'Deck 4, CSV Wren', 'marks: "Controller connected" replaced the message showing')
+        p.ev("toast('Deck 4, CSV Keelson', 'opening'); clearTimeout(toastTimer)"); p.press('x'); p.step(12)
+        check(p.ev("document.getElementById('tt').textContent") == 'Deck 4, CSV Keelson', 'marks: "Controller connected" replaced the message showing')
         # (CTT3) put away as its 5.6 s would: with the arrows on, a message within 2.5 s (real time) of the last one waits in
         # their queue, and the check's frames take far less real time than a player's
         p.ev("toastEl.classList.remove('show'); typeof TOAST_AT !== 'undefined' && (TOAST_AT = -1e9); typeof GUIDE !== 'undefined' && GUIDE.tq && (GUIDE.tq.length = 0)"); p.step(2)

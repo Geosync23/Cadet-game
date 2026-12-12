@@ -108,7 +108,7 @@ hint: Stay for the tea. All of it. Near the front.
 mem: welldone
 flag: calder.welldone
 // W5 (lead 47, 2026-10-31): when her career speech at the tea (end.story, the flag it sets) has just played, no second
-// "Four weeks", and SW4's one bridge line turns from the Wren's chief before her to Fenn.
+// "Four weeks", and SW4's one bridge line turns from the Keelson's chief before her to Fenn.
 if here:pell !flag:end.story | calder: Four weeks. Mugs down a minute. Not you, Pell. You can hold yours.
 if !here:pell !flag:end.story | calder: Four weeks. Mugs down a minute.
 if here:pell flag:end.story | calder: Mugs down a minute. Not you, Pell. You can hold yours.

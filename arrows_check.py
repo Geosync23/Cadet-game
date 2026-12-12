@@ -559,7 +559,7 @@ TRACE = r"""(() => { const g = goalNow(), n = shipNow(), due = GUIDE.list.filter
 END_PICK = r"""(() => {
   const want = window.__want, dlg = document.getElementById('devDlg');
   if (DEV.choose && dlg && !dlg.hidden) {                // her question on the phone: the run's answer, by its words
-    const lab = endText('ending.ui.choice.' + want, want === 'stay' ? 'I\'m staying on the Wren.' : 'I\'m taking the post.'), b = [...dlg.querySelectorAll('button.act')].find(x => x.textContent.trim() === lab.trim());
+    const lab = endText('ending.ui.choice.' + want, want === 'stay' ? 'I\'m staying on the Keelson.' : 'I\'m taking the post.'), b = [...dlg.querySelectorAll('button.act')].find(x => x.textContent.trim() === lab.trim());
     if (b) { b.click(); return 'answer: ' + want; } }
   if (DIALOGUE && dlg && !dlg.hidden) {                  // her search's and the address's choices: Stay first, Go second
     const v = dialogueView(); if (v && v.choices && /endingSearch|crossingBackAddress\.ask|endingAsk/.test(DIALOGUE.id || '')) {
@@ -762,7 +762,7 @@ def part_step6(ctx, path, way):
     BEAT_MAIL = re.compile(r'briefing|Tier 4|coil swap|night shift|your nights|badge|new quarters|your quarters|your result|Engine Specialist|mentor|Basil|Calder.s question', re.I)   # Step 6's beats, by the Mail's subject
     for t, kind, txt in log:
         parts = txt.split(' | ')
-        if kind != 'mail' or len(parts) < 2 or not BEAT_MAIL.search(parts[1]) or parts[0] in ('Stores', 'The Wren'): continue
+        if kind != 'mail' or len(parts) < 2 or not BEAT_MAIL.search(parts[1]) or parts[0] in ('Stores', 'The Keelson'): continue
         said = [x for x in log if x[1] != 'mail' and t - 180 <= x[0] <= t]
         check(said, f"{tag}: Day {t // 1440 + 1} {hhmm(t)}: Mail '{txt[:80]}' with nothing said in person or by notice before it")
     mine = {t[2] for t in f.trace if t[1] and re.match(S6_RX, t[1])}

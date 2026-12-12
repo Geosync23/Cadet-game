@@ -415,3 +415,18 @@ share: You. I'd trust you with it.
   them: Then we've a deal. Your thing, my coils. Both looked after. Properly.   #warm
 cheer: Whoever brings the most biscuits.
   them: Pell, then. That's a worrying answer. Let's keep thinking.   #funny
+
+// (0.99.99, the user 2026-12-12) the ship's name, as a Works hand tells it
+== the-keelson
+topic: ship
+when: tier>=acquaintance
+them: First thing my old fitter taught me: a keelson's the timber over the keel. Binds it all.
+them: So that's her name. The part that holds the rest together. Works likes that. Properly.
+ask: What holds you together, on a long day?
+listen: Why did she teach you that first?
+  them: She said it every time I dropped a spanner. So I heard it a lot.   #funny
+listen2: Tea, mostly. Why teach you that first?
+share: The people here. Already.
+  them: Good answer. Right answer, honestly. Right, onward.   #warm
+cheer: Pudding.
+  them: Structural pudding! I'm telling the Chief. She'll want it in the manual.   #funny

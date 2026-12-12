@@ -7,12 +7,12 @@
 // choice comes after it. Head writer W2.
 title: Your commission
 from: Captain Odile Marrow
-gist: The Captain commissioned you as an Officer of the Wren. The framed commission is on your cabin shelf.
+gist: The Captain commissioned you as an Officer of the Keelson. The framed commission is on your cabin shelf.
 == lines
 vance: Attention, please. The Captain.   [nod]
 marrow: Thank you, Teo. Sit, everyone, if there are chairs. There never are.   [laugh]
 marrow > you: Cadet. Chief Calder tells me you're ready. The Chief doesn't say that often.
-marrow: By the Survey Service, I commission you an Officer of the Wren. With all that comes with it.
+marrow: By the Survey Service, I commission you an Officer of the Keelson. With all that comes with it.
 marrow: Hold still. Pins are not my strong point.   [gesture] {pin}
 marrow > you: There. Now, my question. What should an officer never forget?
 ? choice

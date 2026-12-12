@@ -54,7 +54,7 @@
 - They ask for company. A very old way of asking. The Speaker will be glad we answered it.
 // the notice when you sit down to breakfast
 == event.veyliVessel.notice.breakfast
-- Something's happening: a Veyli ship has called the Wren.
+- Something's happening: a Veyli ship has called the Keelson.
 
 // ---- Saturday 08:00, the Captain's address (a banner on every deck, one line every few seconds, kept in Mail).
 // marrow, called in on her day off. 08:30 the turn's notice.
@@ -68,7 +68,7 @@
 == event.veyliVessel.mail.address.sat
 - A Veyli ship asks for company | A small Veyli ship has lost its coolant pump and is drifting, a day off our course. They've called us, not for help but for company: the Envoy says that's the word. We turn toward them at 08:30 and hold station off their bow until they're under way. Works will tell you what's needed. Last week their Speaker was our guest. Tonight we keep company.
 == event.veyliVessel.notice.turn
-- The Wren is turning toward the Veyli ship.
+- The Keelson is turning toward the Veyli ship.
 
 // ---- Saturday 10:00, the sheet (the scene is vesselSheet.meet). Calder's parts list, from Calder, after she's told you.
 == event.veyliVessel.mail.partslist
@@ -226,7 +226,7 @@
 == event.veyliVessel.record.chain
 - Passed crates in the parts chain.
 
-// ---- Sunday evening, as built, with Taavek: the Sunday table, Lap of the Wren, the Sunday story
+// ---- Sunday evening, as built, with Taavek: the Sunday table, Lap of the Keelson, the Sunday story
 == event.veyliVessel.talk.sundayTable
 - brennan: Coffee for our guest. Strong, love? Course it is.
 - taavek: Very bitter. Very good. Another, please. Yes.
@@ -401,7 +401,7 @@
 - Listen to it. Not a wobble. That's a happy part, that is.
 // the new part on the bench (VB2's prop)
 == event.veyliVessel.tap.newpart
-- The new round one: twelve blades, Wren metal, true. A tiny Veyli mark on the hub.
+- The new round one: twelve blades, Keelson metal, true. A tiny Veyli mark on the hub.
 
 // ---- Monday 15:00, Taavek goes home: vesselHome.meet; the notice at 14:45, the ring on Calder
 == event.veyliVessel.notice.home
@@ -450,17 +450,17 @@
 
 // ---- Tuesday 09:00, the turn back; 09:15, the Captain's address (the banner, kept in Mail), the thanks read by Saruth
 == event.veyliVessel.notice.turnBack
-- The Veyli ship is under way. The Wren is turning back onto her course.
+- The Veyli ship is under way. The Keelson is turning back onto her course.
 == event.veyliVessel.address.tue
 - marrow: This is the Captain. Our neighbours are under way, and so are we.
 - marrow: They sent a message for the whole ship. The Envoy will read it. Envoy?
-- saruth: They say: the Wren kept company well. Their engine is warm.
+- saruth: They say: the Keelson kept company well. Their engine is warm.
 - saruth: They will remember the ship, and the hands. So will the Speaker, when I write.
 - marrow: Thank you, Works, and the chain. And {me}, who met their engineer.
 - marrow: Back on our course. Back to it. Marrow out.
 // from the Captain
 == event.veyliVessel.mail.address.tue
-- Company kept | The Veyli ship is under way. The Envoy read their message to us: "The Wren kept company well. Our engine is warm. We will remember the ship, and the hands." Thank you, Works, for the part; thank you, everyone on the chain; and thank you, {me}, who met their engineer at the foot of the ramp.
+- Company kept | The Veyli ship is under way. The Envoy read their message to us: "The Keelson kept company well. Our engine is warm. We will remember the ship, and the hands." Thank you, Works, for the part; thank you, everyone on the chain; and thank you, {me}, who met their engineer at the foot of the ramp.
 
 // ---- Tuesday 09:30, your commendation (from the Captain; question C1: two of its jobs, or one job and a meeting)
 == event.veyliVessel.mail.commendation

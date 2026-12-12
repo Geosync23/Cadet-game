@@ -1,9 +1,9 @@
 @tradition rec-chiefs-talk
 // W3 (rec writer; lead 18: fields from plans/rec-traditions-plan.html FINAL and the brief; RA owns the format).
-// Wren talks, the chiefs': every 2 weeks on a Thursday 19:00-19:45 (days 18, 32, 46...), in the auditorium seats (house
+// Keelson talks, the chiefs': every 2 weeks on a Thursday 19:00-19:45 (days 18, 32, 46...), in the auditorium seats (house
 // lights half up, the speaker on a stool, no lectern; 20 to 40, a gathering). FOR RA: plus the one-off Monday on Day 8
 // (Dr. Sato, 'What lives between the stars', talk.sato, after the creature leaves at 18:40); the format has no one-off
-// day (year day 8 would repeat every year). The rota: 8 sato talk.sato; 18 calder talk.calder ('The Wren's first refit',
+// day (year day 8 would repeat every year). The rota: 8 sato talk.sato; 18 calder talk.calder ('The Keelson's first refit',
 // ends 19:45 before Echo Signal at 20:30); 32 holt; 46 ferreira (talks to come). The speaker is the host (the rota).
 k: 495
 title: Chief's talk
@@ -15,7 +15,7 @@ where: 7 room Auditorium: rec:seat
 hold: none
 who: officers 35%, juniors 30%, everyone 25%
 anim: everyone talk
-from: The Wren talks
+from: The Keelson talks
 flag: rec.on
 
 == mail

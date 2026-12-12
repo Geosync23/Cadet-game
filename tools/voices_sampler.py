@@ -183,7 +183,7 @@ PAGE = '''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wren Voices Sampler</title>
+<title>Keelson Voices Sampler</title>
 <style>
 :root{--bg:#f6f3ec;--panel:#fffdf8;--ink:#1f2a30;--muted:#5d6b70;--line:#e2dccf;--accent:#1f7a6e;--accent-ink:#ffffff;--chip:#e9f3f1;--chip-ink:#1d5c53;
 --funny:#f6e7c1;--funny-ink:#6b4c00;--warm:#f7dcd3;--warm-ink:#7a2e17;--serious:#dde3f3;--serious-ink:#29386b;--cond:#efece6;--cond-ink:#5d5a52}
@@ -242,7 +242,7 @@ ul{margin:4px 0;padding-left:18px}
 </head>
 <body>
 <div class="top">
-<h1>The Wren's voices: a sampler</h1>
+<h1>The Keelson's voices: a sampler</h1>
 <p class="sub">How the ten main characters talk, before the bulk of the dialogue is written. Each one shows their voice card, what they
 call you as you get to know them, and a sample of their own lines. Your name in these samples is "{{ME}}".</p>
 <div class="ask"><b>What we'd like from you:</b> for each person, does this sound like them? Keep, change or cut any line or detail.

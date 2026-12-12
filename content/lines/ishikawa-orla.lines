@@ -173,7 +173,7 @@
 
 == goodbye
 ? leaving:you tier>=acquaintance
-- I'm leaving soon. I'll think of the Wren's windows. Take care.
+- I'm leaving soon. I'll think of the Keelson's windows. Take care.
 ? leaving:you tier>=friend
 - You always asked how things went. Nobody else did. Thank you for that.   #warm
 

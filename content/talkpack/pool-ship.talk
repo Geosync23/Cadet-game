@@ -1,11 +1,11 @@
 @talks pool
 topic: ship
-// TW1, the Talk a while pack: shared pool, topic ship (the Wren herself). Facts from content/facts.md, sections 1-2.
+// TW1, the Talk a while pack: shared pool, topic ship (the Keelson herself). Facts from content/facts.md, sections 1-2.
 
 == hum
-them: Listen. You hear that hum? That's the Wren, thinking.
+them: Listen. You hear that hum? That's the Keelson, thinking.
 them: You stop hearing it after a week. Then you miss it on leave.
-ask: What do you think of her so far? The Wren?
+ask: What do you think of her so far? The Keelson?
 listen: Does she ever go quiet?
   them: Almost never. If she does, Works is already running.   #funny
 listen2: She's growing on me. Does she ever go quiet?
@@ -67,7 +67,7 @@ cheer: Myself. Reflected in the door.
 
 == creaks
 when: tier>=acquaintance
-them: She creaks at night, the Wren. Little ticks and settles.
+them: She creaks at night, the Keelson. Little ticks and settles.
 them: Old ships talk. She's just telling us she's fine.
 ask: Do the night noises bother you?
 listen: How old is she?
@@ -81,7 +81,7 @@ cheer: Only when they sound like footsteps.
 == portraits
 when: tier>=acquaintance !who:marrow
 them: Have you looked at the portrait gallery on Deck 2?
-them: Every captain the Wren's had. All very serious.
+them: Every captain the Keelson's had. All very serious.
 ask: Do you ever wonder about the people who were here before us?
 listen: Which captain do you like best?
   them: Varga. Started the gallery. Looks like they're about to laugh.
@@ -106,7 +106,7 @@ cheer: Whether anyone's looking back at us.
 
 == kind-ship
 when: tier>=colleague !who:brennan
-them: She's old, but she's kind, the Wren. Like a good boot.   #funny
+them: She's old, but she's kind, the Keelson. Like a good boot.   #funny
 them: She's had seventy-odd people at a time in her for years. You feel it.
 ask: What makes a ship good, do you think? Not the engines.
 listen: Has she always been like this?
@@ -121,7 +121,7 @@ cheer: A good mess. Everything else follows.
 when: tier>=friend !who:tomas|marrow|brennan !thread:leaving
 them: Sometimes I wonder how I'll feel the day I leave her. Silly.
 them: Not soon. Not planning to. Just, one day. Everyone does.
-ask: Do you think you'll stay on the Wren a long time?
+ask: Do you think you'll stay on the Keelson a long time?
 listen: What would you miss most?
   them: The people. Then the hum. Then the toast, honestly.   #warm
 listen2: I think so. What would you miss most?
@@ -129,3 +129,16 @@ share: I hope so. I'd like to.
   them: Good. I'd like that too. Selfishly.   #warm
 cheer: They'll have to carry me off.
   them: I'll help carry. Slowly. Very slowly.   #funny
+
+// (0.99.99, the user 2026-12-12: "dialogue just sprinkled in, not too much, about the origin of its name") what a keelson is
+== her-name
+them: Know what a keelson is? The timber bolted over a ship's keel. It ties the frame to it.
+them: Nobody ever sees it. Take it out and all you have is a pile of ribs.
+ask: Would you rather be the bit people see, or the bit that holds?
+listen: Why name a ship after that?
+  them: Survey ships aren't pretty. They hold together. Somebody at the yard knew that.   #warm
+listen2: Not sure yet. Why name a ship after that?
+share: The bit that holds. I'd like that.
+  them: Then you're on the right ship. We're all keelson here.   #warm
+cheer: The bit people see. With a brass plate.
+  them: A brass plate! Deck 1 has one. You'd have to share it with a trunk head.   #funny

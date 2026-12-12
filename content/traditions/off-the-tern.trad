@@ -17,7 +17,7 @@ where: 5 pool @gather-shuttle-bay
 hold: none
 who: dept-of-honoree 40%, bunk-of-honoree 40%, everyone 5%
 anim: talk
-from: The Wren
+from: The Keelson
 
 == mail
 - The Tern brings {names} aboard tomorrow at 17:40. Come down to the shuttle bay and say hello.
@@ -27,7 +27,7 @@ from: The Wren
 - {first} lands at twenty to six. I want to be there when the ramp opens.   #warm
 
 == here
-- There's the ramp. Welcome to the Wren, {first}!   #warm
+- There's the ramp. Welcome to the Keelson, {first}!   #warm
 - Remember your first time down that ramp? Legs like jelly.   #funny
 - Wave, everyone. Make it look like we do this every day.   #funny
 

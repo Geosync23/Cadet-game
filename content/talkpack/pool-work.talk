@@ -43,7 +43,7 @@ cheer: Which panel sticks on Deck 5.
 == mistake
 when: tier>=acquaintance !thread:notgood
 them: I made a mistake last month. A proper one.
-them: I owned up, fixed it, and nobody shouted. That's the Wren.
+them: I owned up, fixed it, and nobody shouted. That's the Keelson.
 ask: Have you made one yet? Everyone does.
 listen: What happened?
   them: Put a cover on backwards. It hummed for a week. Very loudly.   #funny
@@ -88,7 +88,7 @@ listen: Do you ever wish they would?
   them: Sometimes. Then I remember that's how you know it's working.
 listen2: A little. Do you ever wish they would?
 share: No. I like knowing I did it.
-  them: That's the Wren's way. You'll fit right in.   #warm
+  them: That's the Keelson's way. You'll fit right in.   #warm
 cheer: I notice. I say thank you to the air.
   them: Ha! The air's grateful. Probably.   #funny
 

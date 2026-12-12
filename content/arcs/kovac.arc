@@ -65,7 +65,7 @@ where: calm
 hint: Walk with me? Just to the lift. Well. Into it.
 mem: fourplease
 keepsake: a perfect scarf in Works orange and garden green
-learn: Zainab Kovac was stuck in a lift as a child. She serviced the Wren's lift brakes, and now she rides it.
+learn: Zainab Kovac was stuck in a lift as a child. She serviced the Keelson's lift brakes, and now she rides it.
 them: The lift's brakes were serviced last week. I was there for every bolt. All of them. I know where they go.
 them: So. I'm going to ride it. Now. With you, if you'll come.
 them: Four, please.   [nod]

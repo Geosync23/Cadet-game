@@ -254,9 +254,9 @@ cheer: Dinner. Every time.
 == she-or-it
 topic: ship
 when: tier>=colleague
-them: My sister and I argued about the Wren. She says a ship's an "it". I say "she".
+them: My sister and I argued about the Keelson. She says a ship's an "it". I say "she".
 them: Two days. By message. She sent me a diagram. I sent her the Captain's address.   #funny
-ask: The Wren. "She" or "it"? Choose carefully. I'm keeping score.
+ask: The Keelson. "She" or "it"? Choose carefully. I'm keeping score.
 listen: Who won?
   them: Me. She went quiet. Quiet means I won. She'll say she was busy. She wasn't.   #funny
 listen2: Still deciding. Who won?
@@ -404,8 +404,8 @@ ask: Where do you think you'll be, in a few years? Honest answer. I'll write it 
 listen: What's day one going to look like?
   them: A clean floor. A full biscuit tin. And somebody's wrist to count. Yours. That's the plan.   #warm
 listen2: Still learning. What will day one look like?
-share: Still on the Wren, I hope.
-  them: Good. Me too. Mostly. The Wren's all right. Don't tell her I said so. Ships hear things.
+share: Still on the Keelson, I hope.
+  them: Good. Me too. Mostly. The Keelson's all right. Don't tell her I said. Ships hear things.
 cheer: In your infirmary. Arguing.
   them: Fine. I knew it. You'd argue. You'd lose. You'd stay anyway. That's the job.   #warm
 

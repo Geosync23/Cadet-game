@@ -1575,7 +1575,7 @@ M20 = r"""(() => { const out = {};
  const A = arrState(); out.after = [SHIP.machines['2-array-1'].cond >= 90, W.use.m20 || 0, A.star === S[0].opts.options[1].label, A.day];
  // your logged star among the three
  SHIP.works.side.cabin = SHIP.works.side.cabin || {}; const sd = starsData(); if (sd) { sd.n = 3; sd.last = 20; }
- out.yours = arrStars({ key: 81 }).map(o => o.label).includes(worksText('star.name', 'Wren {n}', { n: 3 }));
+ out.yours = arrStars({ key: 81 }).map(o => o.label).includes(worksText('star.name', 'Keelson {n}', { n: 3 }));
  // the weeks: one a week after the lesson, a full sweep from 2 uses, Mori's word from 4
  W = reset(18 * 1440 + 300); W.tr.m20 = 19; W.use.m20 = 0; (W.op[19] = ['m20']); const weeks = [];
  for (let t = 19 * 1440 + 300; t <= 40 * 1440; t += 60) { setShipNow(t); machinesNow(); worksCareerTick(t);

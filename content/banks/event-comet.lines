@@ -63,7 +63,7 @@
 == event.comet.gather.cometCaptain.here
 - Tea's poured. The comet's on its way. Find yourself a window.
 == event.comet.gather.cometCaptain.thanks
-- The Captain pours you a cup from the tin marked NOT FOR BRIEFINGS. The comet runs the length of the Wren in front of you.
+- The Captain pours you a cup from the tin marked NOT FOR BRIEFINGS. The comet runs the length of the Keelson in front of you.
 // a Cadet at the Captain's tea is sent down, kindly (Vance); the arrow's label
 == event.comet.turn.cadet
 - The best seat's downstairs tonight, cadet. The bow lounge. Go on, you'll miss the head.
@@ -105,8 +105,8 @@
 - sato: There. Left of the strut. That smudge is a mountain of ice, falling past us.
 - holt: It's very bright.
 - mensah: That's the whole point of it, Chief.
-- sato: The fuzz round the head is the coma. Bigger than the Wren. Much bigger.
-- sato: Don't tell the Wren.
+- sato: The fuzz round the head is the coma. Bigger than the Keelson. Much bigger.
+- sato: Don't tell the Keelson.
 - farouk-olu: On my birthday. I'm counting it as mine.
 - sato: Two tails. The white one's dust. The blue one is ions.
 - sato: Blown back by the same wind that gave us the storm. So yes. The storm says hello.

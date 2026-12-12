@@ -1,10 +1,10 @@
 @tradition big-jigsaw
 // The big jigsaw (FX11, 0.92.5 item 16 T4; SW1's weekend pitch, the user's yes 2026-10-24): all Sunday afternoon a huge
-// jigsaw of the Wren sits on the observation room's conference table on Deck 1; people drift in and out and add a few
+// jigsaw of the Keelson sits on the observation room's conference table on Deck 1; people drift in and out and add a few
 // pieces, Commander Vance always on the edges. The puzzle is decor (DECK_DRESS bigJigsaw) on the table, the seats are
 // the table's own (common-room), so Deck 1 is as before other days. A turn is 20 minutes and counts as your puzzles
 // hobby (the weekend slot in section 18). Still picture: the week-by-week fill is the large version, not built (ask first).
-// Behind WEEKEND_ON. Host Dev Raman (lead 34, 2026-10-24: Vance works Sundays; Raman is off and builds a model of the Wren,
+// Behind WEEKEND_ON. Host Dev Raman (lead 34, 2026-10-24: Vance works Sundays; Raman is off and builds a model of the Keelson,
 // the jigsaw's picture); Vance drops in after his shift.
 k: 468
 title: The big jigsaw
@@ -21,12 +21,12 @@ from: raman
 ties: decor bigJigsaw
 
 == mail
-- The jigsaw is out tomorrow from {time}, the Observation room: the Wren, in a thousand pieces. Come and find a bit of her. The Commander asks that the edges be left for him.
+- The jigsaw is out tomorrow from {time}, the Observation room: the Keelson, in a thousand pieces. Come and find a bit of her. The Commander asks that the edges be left for him.
 
 == ask
 - The big jigsaw's out this afternoon, up on Deck 1. Bring good eyes.
 - Jigsaw on Deck 1 after lunch. I'm doing the stars. Wish me luck.   #funny
-- Raman's put the jigsaw out. It's the Wren. He knows where every hull plate goes.
+- Raman's put the jigsaw out. It's the Keelson. He knows where every hull plate goes.
 
 == here
 - Is this sky, or more sky? It's all sky.   #funny
