@@ -17785,6 +17785,7 @@ const ixGoalItem = g => ITEMS.find(i => g.item instanceof RegExp ? g.item.test(i
 // fresh-eyes 38 (2026-10-22): the pin over an item takes a tap, which does what tapping the item does (the job board: walk up and open it)
 function ixGoalTap() {
   if (LIFTTAP101_ON && lift101Lead()) return true;       // (0.99.101) the lead arrow says "Tap the lift": the lift, not a walk to stand beside its panel
+  if (DOORNAV101_ON && dn101EdgeTap()) return true;      // (0.99.101) the arrow is at a doorway off the screen while the goal itself is in view: a tap on it is a tap at the goal's own pin
   if (FRP_LEAD_ON && frpLeadArrowTap()) return true;     // FR2 (F5): the arrow of whoever is leading you: toward them
   if (ARROW97_WALK_ON && arrow97Walk()) return true;     // (0.99.97) the arrow at the screen's edge, any goal: walk there
   const g = goalNow(), it = g && g.item && typeof deckDef !== 'undefined' && deckDef && deckDef.num === g.deck ? ixGoalItem(g) : null; if (!it) return false;
@@ -17930,6 +17931,7 @@ function ixFrame() {
   if (LIFTTAP101_ON && !here) { LIFT101_PIN.x = x; LIFT101_PIN.y = y; LIFT101_PIN.t = performance.now(); LIFT101_PIN.on = on; LIFT101_PIN.panel = on && !!w.hit; }   // (0.99.101) wherever that arrow is drawn, for lift101At
   arr.style.display = on ? 'none' : ''; pin.style.display = on ? '' : 'none';
   if (DOORNAV101_ON && el.classList.contains('via101') !== (w !== w0)) el.classList.toggle('via101', w !== w0);   // (0.99.101) over a doorway on the way (tipClear reads it)
+  if (DOORNAV101_ON && on && here && w !== w0) { DN101.px = x; DN101.py = y; DN101.pt = performance.now(); }   // its pin, for dn101PinTap
   if (FRP_LEAD_ON) { const ld = frpLeadGoalIs(g) && (!here || Math.hypot(w0.x - player.obj.position.x, w0.z - player.obj.position.z) > FRP_LEAD_NEAR); if (el.classList.contains('lead') !== ld) el.classList.toggle('lead', ld); }   // FR2 (F5): beside them the pin lets the tap through to them
   const tp = on && here && !!w.it; if (el.classList.contains('tap') !== tp) el.classList.toggle('tap', tp);   // the pin over an item takes a tap (fresh-eyes 38)
   if (ARROW97_WALK_ON && el.classList.contains('walk97') === on) el.classList.toggle('walk97', !on);   // (0.99.97) at the screen's edge the arrow takes a tap: walk there (arrow97Walk)
@@ -18646,7 +18648,7 @@ function lift101Lead() {                                 // the lead arrow (its 
 // second) a door starts or stops letting you through; otherwise a frame costs a Map lookup. Hysteresis: a doorway counts as passed
 // once you stand beyond it and leads again only once you are back out and a tile clear of it; a new plan keeps the doorway it was pointing at unless the
 // other way is more than DN101_KEEP steps shorter. The label keeps the goal's words. Nothing drawn is added; nothing saved; no R().
-const DN101 = { key: '', me: '', full: null, idx: new Map(), doors: [], next: 0, stamp: '', stampAt: -1e9, plans: 0, w0: null, w: null, at: -1e9 };
+const DN101 = { key: '', me: '', full: null, idx: new Map(), doors: [], next: 0, stamp: '', stampAt: -1e9, plans: 0, w0: null, w: null, at: -1e9, px: 0, py: 0, pt: -1e9, busy: false };
 const DN101_SHORT = 4, DN101_KEEP = 1, DN101_Y = 1.2, _d1 = new THREE.Vector3();
 const dn101Door = e => !!e && (e.type === 'door' || e.type === 'closed' || e.type === 'hatch' || !!e.service);
 function dn101Stamp() { let s = ''; for (const e of EDGES.values()) if (dn101Door(e)) s += edgeBlocks(e, player) ? '0' : '1'; return s; }
@@ -18685,6 +18687,28 @@ function dn101Plan(g, w, here, me, gk) {
 }
 function dn101Aim(g, w, here) { const r = dn101Aim0(g, w, here); DN101.w0 = w; DN101.w = r; DN101.at = performance.now(); return r; }   // ixFrame's only (one plan is kept: a second caller would plan every frame)
 function dn101Like(w) { const S = DN101; return w && S.w0 && S.w && Math.abs(performance.now() - S.at) < 250 && Math.abs(S.w0.x - w.x) < .01 && Math.abs(S.w0.z - w.z) < .01 ? S.w : w; }   // for another arrow at the same point (section 25's Dev arrow): where the game's arrow is drawn this frame
+// a tap on the pin over a doorway (its triangle, above the point) is a tap where the goal's own pin would be: your job's stop, the
+// thing it points at, as before 0.99.101 (interactions_check's taps at the pin); with the goal off the screen, a walk to it
+function dn101PinTap(cx, cy) {
+  const S = DN101; if (S.busy || !S.w0 || performance.now() - S.pt > 500 || Math.abs(cx - S.px) >= 22 || cy - S.py <= -44 || cy - S.py >= 14) return false;
+  const g = goalNow(), w = S.w0; if (!g || g.deck !== deckDef.num) return false;
+  if (dn101GoalTap()) return true;
+  const to = nearestOpen(w.x, w.z, player); if (to) playerGo(typeof tapBeside === 'function' ? tapBeside(to) : to);
+  return true;
+}
+function dn101GoalTap() {                                // the goal itself is on screen: the deck's tap where its own pin would be (true: done)
+  const S = DN101, w = S.w0; if (S.busy || !w) return false;
+  _d1.set(w.x, w.y != null ? w.y : 1.2, w.z).project(camera);
+  const sx = (_d1.x + 1) * innerWidth / 2, sy = (1 - _d1.y) * innerHeight / 2;
+  if (!(sx >= 30 && sx <= innerWidth - 30 && sy >= 130 && sy <= innerHeight - 110)) return false;
+  S.busy = true; IX_PIN.x = sx; IX_PIN.y = sy; IX_PIN.t = performance.now();
+  try { tap(sx, sy); } finally { S.busy = false; }
+  return true;
+}
+function dn101EdgeTap() {                                // the edge arrow toward a doorway that is off the screen, the goal itself in view (through a cut-away wall): as its own pin
+  const el = document.getElementById('ixGoal'), g = goalNow();
+  return !!el && !el.hidden && el.classList.contains('via101') && !!g && g.deck === deckDef.num && Math.abs(performance.now() - DN101.at) < 500 && dn101GoalTap();
+}
 function dn101Aim0(g, w, here) {
   const S = DN101; if (!DOORNAV101_ON || !w || typeof player === 'undefined' || typeof findPath !== 'function' || typeof EDGES === 'undefined') return w;
   const me = player.here(), mk = K(me), now = performance.now();
@@ -75962,6 +75986,7 @@ function tap(cx, cy) {
   // someone near the tap on screen, and the tap is on the arrow's pin or beside them, not on them, with your job's stop
   // under it: the job. A tap on the person themselves, away from the pin, still talks to them
   if (LIFTTAP101_ON ? lift101Tap(cx, cy) : typeof lift100Tap === 'function' && lift100Tap(cx, cy)) return;   // (0.99.100) the arrow says "Tap the lift": the panel under the finger, or under the pin and its label, first; (0.99.101) lift101Tap: cut-away walls, the whole label, a fair target on a phone
+  if (DOORNAV101_ON && dn101PinTap(cx, cy)) return;      // (0.99.101) the pin over a doorway on the way: a tap on it is a tap on the goal's own pin
   const near = typeof jobSpotTap === 'function' && crewAtScreen(cx, cy);
   const atPin = typeof IX_PIN !== 'undefined' && performance.now() - IX_PIN.t < 500 && Math.hypot(IX_PIN.x - cx, IX_PIN.y - cy) < CREW_PIN_PX;
   const onThem = near && [.5, 1, 1.4].some(hy => { _cp.set(near.x, near.y + hy, near.z).project(camera); return Math.hypot((_cp.x + 1) / 2 * innerWidth - cx, (1 - _cp.y) / 2 * innerHeight - cy) < CREW_ON_PX; });

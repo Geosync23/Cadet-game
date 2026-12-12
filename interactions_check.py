@@ -451,7 +451,7 @@ with sync_playwright() as pw:
     for deck, goal in ((5, 4), (3, 5), (4, 5)):
         for spot in ('inside', 'landing'):
             g.ev(f"goToDeck({deck})"); g.step(3)
-            g.ev("(w => { const t = w === 'inside' ? ROOM_TILES['@'][Math.floor(ROOM_TILES['@'].length / 2)] : null; if (t) player.obj.position.copy(cellPos(...t)); else player.obj.position.set(LIFT_AT[0] + 3, 0, LIFT_AT[1]); player.stop(); SHIP.player.track = null; })('" + spot + "')")
+            g.ev("(w => { const t = w === 'inside' ? ROOM_TILES['@'][Math.floor(ROOM_TILES['@'].length / 2)] : null; if (t) player.obj.position.copy(cellPos(...t)); else { const far = cellAt(LIFT_AT[0] + 3, LIFT_AT[1]), hall = r => !!r && !!ROOMS[r] && !!ROOMS[r].hall; player.obj.position.set(LIFT_AT[0] + (hall(roomAt(...far)) ? 3 : 2), 0, LIFT_AT[1]); } player.stop(); SHIP.player.track = null; })('" + spot + "')")   # (0.99.101) the landing itself: 3 m east of the car's middle is inside Guest cabin 4-04 on Deck 4, and from a room the arrow now leads to its doorway first (DOORNAV101_ON)
             g.ev(f"setGoal({{ deck: {goal}, item: /job board/i, room: 'w', label: 'The job board' }})"); g.step(90)
             lp = g.ev(LP)
             near = min((((p[0] - lp['at'][0]) ** 2 + (p[1] - lp['at'][1]) ** 2) ** .5 for p in lp['panels']), default=999) if lp['at'] else 999
