@@ -212,3 +212,6 @@
 - Tap {name} to watch the Last Light with her
 == join.lastLightGlass.notice
 - The Last Light: stand at the bow glass with Dr. Sato and watch the Concord's last beacon go by. Leisure and social up.
+// 0.99.101 (LIGHT101_ON): the gathering round the chart table in the Chart room on Deck 2, after dinner (19:30-20:00); the tip is the one above
+== join.lastLightGlass101.notice
+- The Last Light: stand at the chart table with Dr. Sato and watch the Concord's last beacon go by. Leisure and social up.

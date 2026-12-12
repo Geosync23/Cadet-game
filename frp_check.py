@@ -170,6 +170,12 @@ def part_lead(ctx, src):                                # F5: the arrival: a tap
             ok(math.hypot(q1[0] - q0[0], q1[1] - q0[1]) > .5, f'on: a tap on his arrow ({r[2]}) walks you toward him')
         ok(not pg.errors, tag + f'no page errors {pg.errors[:2]}')
 
+# 0.99.101 (LIGHT101_ON): the Last Light's gathering is in the Chart room on Deck 2 at 19:30 (it was the bow lounge on
+# Deck 3 at 14:00); the parts below read the build's switch for the deck and the start
+def light_at(src):
+    on = re.search(r'^const LIGHT101_ON = true;', src, flags=re.M) is not None
+    return (2, 19 * 60 + 30) if on else (3, 14 * 60)
+
 def part_thanks(ctx, src):                              # F9: no form thank-you Mail after a one-off, or from the Captain
     pg = page(ctx, switched(src, 'FRP_THANKS_ON'), 'thanksF'); jump(pg, 2, 9 * 60)
     t = pg.ev("TRADITIONS.map(t => [t.id, frpThanksOk({ ev: t })])"); yes = [a for a, b in t if b]; no = [a for a, b in t if not b]
@@ -179,7 +185,8 @@ def part_thanks(ctx, src):                              # F9: no form thank-you 
     ok(pg.ev("frpThanksOk({ ev: { id: 'birthday', when: { birthday: true } } }) === false && frpThanksOk({ ev: { id: 'lastLightGlass' } }) === false"), 'on: none after a birthday or an event\'s gathering')
     for on in (False, True):                             # live: the Last Light with Dr. Sato
         pg = page(ctx, switched(src, 'FRP_THANKS_ON', on=on), 'thanks' + str(int(on))); tag = 'on: ' if on else 'off: '
-        jump(pg, 4, 14 * 60 + 9); pg.ev("goToDeck(3)"); pg.step(20)
+        ldeck, lt0 = light_at(src)
+        jump(pg, 4, lt0 + 9); pg.ev(f"goToDeck({ldeck})"); pg.step(20)
         for k in range(20):
             r = pg.ev("(() => { const a = DECK_CREW.find(x => x.p && /Sato/.test(x.p.name)); if (!a) return null; const gl = nearestOpen(a.x, a.z, player); player.obj.position.copy(cellPos(...gl)); player.stop(); return tradJoinTap(a); })()")
             if r: break
@@ -269,19 +276,20 @@ def part_label(ctx, src):                               # F7: the arrow's label 
 def part_blink(ctx, src):                               # F8: the Last Light blinks again while it passes, softly
     for on in (False, True):
         pg = page(ctx, switched(src, 'FRP_BLINK_ON', on=on), 'blink' + str(int(on))); tag = 'on: ' if on else 'off: '
-        jump(pg, 4, 14 * 60 + 12); pg.ev("goToDeck(3)"); pg.step(10)
+        ldeck, lt0 = light_at(src)
+        jump(pg, 4, lt0 + 12); pg.ev(f"goToDeck({ldeck})"); pg.step(10)
         pg.ev("window.__b = []; const sf = shipFeel; shipFeel = function (k) { if (k.includes('beacon')) window.__b.push(Math.floor(shipNow()) % 1440); return sf.apply(this, arguments); }")
         got = False
-        while pg.ev('shipNow()') < 3 * 1440 + 14 * 60 + 29:
+        while pg.ev('shipNow()') < 3 * 1440 + lt0 + 29:
             pg.step(20, 50)
             if on and not got and pg.ev("FEEL_S.kinds.includes('beacon') && simNow() / 1000 - FEEL_S.t0 > .3 && simNow() / 1000 - FEEL_S.t0 < .6"):
                 got = True; ok(pg.ev("FRP_BLINK.t0 === FEEL_S.t0 && FRP_BLINK.soft === .5"), 'on: a repeat is at half strength'); shot(pg, 'f8-blink-after')
         n = pg.ev('window.__b')
-        ok((len(n) >= 2) == on and (on or not n), tag + f'blinks between 14:12 and 14:29: {n}')
+        ok((len(n) >= 2) == on and (on or not n), tag + f'blinks between {(lt0 + 12) // 60}:{(lt0 + 12) % 60:02d} and {(lt0 + 29) // 60}:{(lt0 + 29) % 60:02d}: {n}')
         if on: ok(all(b - a >= 5 for a, b in zip(n, n[1:])), f'on: at least eleven seconds of play apart ({n})')
         else: shot(pg, 'f8-blink-before')
-        while pg.ev('shipNow()') < 3 * 1440 + 14 * 60 + 45: pg.step(40, 50)
-        n2 = pg.ev('window.__b'); ok(all(x < 14 * 60 + 31 for x in n2), tag + f'none after the gathering ends ({n2})')
+        while pg.ev('shipNow()') < 3 * 1440 + lt0 + 45: pg.step(40, 50)
+        n2 = pg.ev('window.__b'); ok(all(x < lt0 + 31 for x in n2), tag + f'none after the gathering ends ({n2})')
         ok(not pg.errors, tag + f'no page errors {pg.errors[:2]}')
 
 def part_tips(ctx, src):                                # F10: the view, needs and pause tips on the arrival evening

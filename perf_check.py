@@ -64,7 +64,10 @@ SCENES = [
     # the Last Light (EV997_LIGHT_ON, on since 0.99.7): Sato's crowd at the bow glass, and its pale blink as the beacon passes
     # (0.99.9, EV999_BLINK_ON; lead 51): the blink is light only (8b's 'beacon': hemisphere and sun colour), so no new draw
     # call; the setup starts the feel again so the drawn frame is lit by it (its two pulses run about 2 s from the setup)
-    {'name': 'the Last Light blink, bow lounge Thu 14:08', 'day': 4, 'time': '14:08', 'deck': 3, 'room': r'^Bow lounge$', 'on': ['EV999_BLINK_ON'], 'busy': True, 'setup': "shipFeel(['beacon'], 3)", 'needs': "typeof EV997_LIGHT_ON !== 'undefined' && EV997_LIGHT_ON"},
+    {'name': 'the Last Light blink, bow lounge Thu 14:08', 'day': 4, 'time': '14:08', 'deck': 3, 'room': r'^Bow lounge$', 'on': ['EV999_BLINK_ON'], 'busy': True, 'setup': "shipFeel(['beacon'], 3)", 'needs': "typeof EV997_LIGHT_ON !== 'undefined' && EV997_LIGHT_ON && !(typeof LIGHT101_ON !== 'undefined' && LIGHT101_ON)"},
+    # 0.99.101 (LIGHT101_ON): the gathering is Dr. Sato's small one round the chart table in the Chart room on Deck 2, after dinner
+    # (at most seven of the crew and you); the scene above waits while that switch is on, this one while it is off or not in the build
+    {'name': 'the Last Light blink, Chart room Thu 19:38', 'day': 4, 'time': '19:38', 'deck': 2, 'room': r'^Chart room$', 'on': ['EV999_BLINK_ON'], 'busy': True, 'setup': "shipFeel(['beacon'], 3)", 'needs': "typeof EV997_LIGHT_ON !== 'undefined' && EV997_LIGHT_ON && typeof LIGHT101_ON !== 'undefined' && LIGHT101_ON"},
     {'name': 'the Line ceremony, bow lounge Sun 14:45', 'day': 7, 'time': '14:45', 'deck': 3, 'room': r'^Bow lounge$', 'on': ['EVENTS_ON', 'EV_LINE_ON'], 'busy': True},
     {'name': 'the Line supper, the mess Sun 18:30', 'day': 7, 'time': '18:30', 'deck': 3, 'room': r'^Mess', 'on': ['EVENTS_ON', 'EV_LINE_ON'], 'busy': True},
     # the first new crew down the Tern's ramp (Day 21, Pillar 5): not built yet (ROSTER_ROTATIONS starts at Day 35)
