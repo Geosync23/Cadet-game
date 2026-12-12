@@ -9896,6 +9896,7 @@ const SLOT_NEW = SAVE_SLOTS_ON && !NOSAVE ? (v => v === 'arrive' || v === 'monda
 var SLOT_HOLD = false;
 const SAVE_KEY = slotKey(SAVE_SLOT), SAVE_V = 2;
 const TRAD995_ON = true || URL_FLAGS.has('trad995');
+const FLOATSKIP101_ON = true;                              // 0.99.101 (the user, 2026-12-12: "Have Float hour skip that Wednesday"): with the late Day 3 party, that evening's Float hour (21:30) gives way to it
 const BDAY101_LATE_ON = true, BDAY101_LATE_AT = 1260;     // 0.99.101 (the user, 2026-12-12: "Can we do the birthday party after Brennan's tasting table?"): with BDAY101_ON, Day 3's party starts at 21:00 (to 21:55), after the tasting table (20:00-20:45), not at 19:00 beside it; only that party (section 18's evBdaySlot). false = 19:00 as before
 const BDAY101_ON = true;                                  // 0.99.101 (the user, 2026-12-12: "Is there any way we can pull up the birthday to Wednesday?"): Tamsin Haddad's birthday is ship day 3, not 4 (set just after ROSTER, section 9), so the first week's party is Wednesday Day 3 and Thursday evening is the Last Light's. false = Day 4 as before
 const LIGHT101_ON = true;                                 // 0.99.101 (the user, 2026-12-12): the Last Light's gathering is a small one Dr. Sato holds in the Chart room on Deck 2 after dinner (Thursday Day 4 19:30-20:00, the beacon at 19:38), not the bow lounge at 14:00 (section 18's lastLight block). false = the game as 0.99.100
@@ -47556,6 +47557,7 @@ function evBdaySlot(list) {
   }
   if (BDAY101_LATE_ON && BDAY101_ON && b.day === 3) best = { s: BDAY101_LATE_AT, hit: [], k: 0 };   // 0.99.101 (BDAY101_LATE_ON): the first week's party is after the tasting table, 21:00; nothing gives way (Float hour, 21:30, stays)
   b.from = best.s; b.to = best.s + len;
+  if (FLOATSKIP101_ON && BDAY101_LATE_ON && BDAY101_ON && b.day === 3) return list.filter(o => o.id === 'rec-float-hour');   // (0.99.101) Float hour skips the party's Wednesday
   return best.hit.filter(o => !fixed(o)).concat(fresh.filter(o => near(o, best.s)));   // (a new weekend one near it gives way: evNewWk)
 }
 // ties (Pillar 4): what a tradition asks of other sections, kept as data on it: ties = { galley: { dish, batch, meal },
