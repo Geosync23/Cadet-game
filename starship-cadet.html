@@ -12496,6 +12496,7 @@ function deviceShow(id) {
   DEV.app = id; delete DEV.notes[id];
   if (!DEV.open) { DEV.open = true; DEVICE_SKIN.open(); deviceFrame(!DEVICE_SKIN.wide()); deviceFire('open');
     tipShow('device', 'Your device: Schedule and Calendar for your day, Maps to find your way, Jobs to track your work, Mail and Memos, Needs for how you feel.'); }
+  if (GFX100_ON && id === 'settings') gfxSettingsShown();   // GFX1 (0.99.100): the live line under the Graphics row
   deviceRefresh();
 }
 function deviceClose() { if (!DEV.open) return; DEV.open = false; DEVICE_SKIN.close(); deviceFrame(false); deviceFire('close'); }
@@ -73986,7 +73987,8 @@ if (PF_CAP_ON) {                                         // the main loop's fram
 // than Medium). Not built yet: crew-detail distances, plainer surfaces, automatic lowering under strain, the side
 // loops following the limit, the Dev Speed card's repair.
 // The limit goes by the screen (4.5): gfxMeasure times a short run of the screen's own frames, gfxEvery turns the limit
-// into "draw every Nth frame", and loop() asks for gfxSkip instead of itself only while N is above 1.
+// into "one frame in N" (N is 1 when the screen is no faster than the limit), and loop() asks for gfxSkip instead of
+// itself only while N is above 1. gfxSkip goes by time, so a frame that ran long is never made to wait again.
 // The reader (4.6): gfxRead counts the frames loop() draws and writes one line a second into the chip (#gfxFps, right
 // edge under the round buttons) and, while Settings is open, into the line under the Graphics row. It never measures
 // the page. Under the checks (?nosave) nothing is read from storage, so it is off unless a check switches it on.
@@ -74003,7 +74005,7 @@ const GFX_GLASS = { high: '', medium: 'gfx-med', low: 'gfx-low' };   // the clas
 const GFX_LIMIT_DEFAULT = { high: 'native', medium: 'native', low: 60 };   // until the player picks a limit themselves
 const GFX_RATES = [60, 72, 75, 90, 120, 144, 165, 240];  // the screen rates a measurement is matched to
 const GFX_GAPS = new Float32Array(48);                   // the gaps between the screen's frames, for gfxMeasure
-const GFX = { level: 'high', limit: null, fps: false, orig: null, every: 1, k: 0, skipped: 0, hz: 0, hzAt: -1e9, want: false, meas: null,
+const GFX = { level: 'high', limit: null, fps: false, orig: null, every: 1, lastT: -1e9, skipped: 0, again: false, hz: 0, hzAt: -1e9, want: false, meas: null,
   busy: false, live: false, chip: null, shN: 1, shK: 0, shDeck: null, shDrawn: 0,
   rd: { t0: 0, last: 0, n: 0, slow: 0, text: '' } };
 if (GFX100_ON && !NOSAVE) try {
@@ -74014,8 +74016,8 @@ function gfxSave() { if (NOSAVE) return; try { localStorage.setItem(GFX_KEY, JSO
 function gfxLimit() { return GFX.limit === null ? GFX_LIMIT_DEFAULT[GFX.level] : GFX.limit; }   // 'native' (the screen's own rate), 60 or 30
 // ---- the levers (each one small, each one sets its part from GFX.level) ----
 function gfxSharpness() {                                // the 3D picture only: the HUD and the device are the page's own text, always full sharpness
-  const pr = GFX.level === 'high' ? GFX.orig.pr : Math.min(devicePixelRatio, GFX_SHARP[GFX.level]);
-  if (renderer.getPixelRatio() !== pr) renderer.setPixelRatio(pr);   // three re-makes the drawing surface at the new size; the next frame fills it
+  const pr = GFX.level === 'high' ? GFX.orig.pr : Math.min(GFX.orig.pr, devicePixelRatio, GFX_SHARP[GFX.level]);   // never sharper than High
+  if (renderer.getPixelRatio() !== pr) { renderer.setPixelRatio(pr); GFX.lastT = -1e9; }   // three re-makes the drawing surface at the new size (blank): the very next screen frame is drawn, limit or not
 }
 function gfxShadowMap() {
   const n = GFX.level === 'high' ? GFX.orig.map : Math.min(GFX.orig.map, GFX_SHADOWS[GFX.level].map);
@@ -74028,7 +74030,7 @@ function gfxShadowPace() {                               // Low: the shadow pict
   renderer.shadowMap.needsUpdate = true;                 // a level switch: the next picture drawn has a fresh shadow picture, whatever the level
 }
 function gfxShadowTurn() {                               // from loop(), once a drawn frame, only while shN > 1: true on the frames whose shadow picture is redrawn. On the others
-  if (++GFX.shK < GFX.shN && deckDef === GFX.shDeck && !renderer.shadowMap.needsUpdate) return false;   // the sun is not moved (loop() skips placeSun), so the picture drawn last still fits
+  if (GFX.every === 1 && ++GFX.shK < GFX.shN && deckDef === GFX.shDeck && !renderer.shadowMap.needsUpdate) return false;   // (while a frame rate limit is skipping frames, every drawn frame redraws it: the two halvings are not stacked)   // the sun is not moved (loop() skips placeSun), so the picture drawn last still fits
   GFX.shK = 0; GFX.shDeck = deckDef; GFX.shDrawn++; renderer.shadowMap.needsUpdate = true; return true;   // at once after a deck change, a resize or a level switch: never a stale picture
 }
 function gfxGlass() { for (const k of GFX_LEVELS) if (GFX_GLASS[k]) document.body.classList.toggle(GFX_GLASS[k], k === GFX.level); }
@@ -74039,7 +74041,7 @@ function gfxApply() {                                    // every lever, from GF
   }
   gfxEvery(); gfxBusy();
 }
-function gfxBusy() { GFX.busy = GFX.fps || GFX.live; if (!GFX.busy) GFX.rd.t0 = 0; }   // does loop() need gfxFrame at all (the reader only)
+function gfxBusy() { GFX.busy = GFX.fps || GFX.live || gfxLimit() !== 'native'; if (!GFX.busy) GFX.rd.t0 = 0; }   // does loop() need gfxFrame at all: the reader, and the count that watches a limit
 function gfxFrame() { gfxRead(); }                       // from loop(), just before the picture is drawn, only while GFX.busy
 // ---- the frame rate limit: by the screen's own rate, draw every Nth frame ----
 function gfxEvery() {
@@ -74047,11 +74049,14 @@ function gfxEvery() {
   if (l !== 'native') gfxWantHz();
   return GFX.every;
 }
-function gfxSkip() {                                     // the main loop's frame while a limit is on: N - 1 frames pass, the Nth is drawn
-  if (++GFX.k < GFX.every) { GFX.skipped++; requestAnimationFrame(gfxSkip); return; }
-  GFX.k = 0; if (LOOP_GUARD_ON) loopGuard(); else loop();
+function gfxSkip(t) {                                    // the main loop's frame while a limit is on. By time, not by count: a screen frame passes only while less than N - 1/2 of the
+  if (t - GFX.lastT < (GFX.every - .5) * 1000 / (GFX.hz || 60)) { GFX.skipped++; requestAnimationFrame(gfxSkip); return; }   // screen's frames have gone by since the last one drawn, so a frame that ran long is never made to wait again
+  GFX.lastT = t; if (LOOP_GUARD_ON) loopGuard(); else loop();
 }
-function gfxWantHz() { GFX.want = true; if (!GFX.meas && performance.now() - GFX.hzAt > 5000) gfxMeasure(); }
+function gfxWantHz() {                                   // measure now (at most every five seconds), and once more a few seconds after the first ask: at load the first frames are busy making shaders and can read low
+  GFX.want = true; if (!GFX.again) { GFX.again = true; setTimeout(gfxMeasure, 4000); }
+  if (!GFX.meas && performance.now() - GFX.hzAt > 5000) gfxMeasure();
+}
 function gfxMeasure() { if (GFX.meas) { GFX.meas.n = -1; return; } GFX.meas = { n: -1, last: 0 }; requestAnimationFrame(gfxMeasStep); }   // a short run of frames of its own, then it stops
 function gfxMeasStep(t) {
   const m = GFX.meas; if (!m) return;
@@ -74068,6 +74073,7 @@ function gfxMeasStep(t) {
   gfxEvery();
 }
 function gfxScreenChanged() {                            // a new size (a fold, a turn) or back from the background: the screen may be another one
+  GFX.lastT = -1e9;                                      // a resize blanks the drawing surface: the very next screen frame is drawn, limit or not
   if (GFX.orig && GFX.level !== 'high') gfxSharpness();
   if (GFX.shN > 1) renderer.shadowMap.needsUpdate = true;
   if (GFX.want && !document.hidden) { GFX.hz = 0; GFX.hzAt = -1e9; gfxMeasure(); }
@@ -74078,7 +74084,9 @@ function gfxRead() {                                     // one count and one co
   if (!r.t0) { r.t0 = r.last = now; r.n = 0; r.slow = 0; return; }
   const g = now - r.last; r.last = now; r.n++; if (g > r.slow) r.slow = g;
   if (now - r.t0 < 1000) return;
-  r.text = Math.round(r.n * 1000 / (now - r.t0)) + ' fps · slowest ' + Math.round(r.slow) + ' ms'; r.t0 = now; r.n = 0; r.slow = 0;
+  const fps = Math.round(r.n * 1000 / (now - r.t0)), l = gfxLimit();
+  r.text = fps + ' fps · slowest ' + Math.round(r.slow) + ' ms'; r.t0 = now; r.n = 0; r.slow = 0;
+  if (l !== 'native' && fps > l * 1.2) gfxWantHz();      // well above the limit: the screen may be faster than it measured: measure again
   gfxWrite();
 }
 function gfxLine() { return (GFX.rd.text || 'Frame rate: measuring') + '. Screen: ' + (GFX.hz ? 'about ' + GFX.hz + ' Hz' : 'measuring') + ' · ' + GFX_NAMES[GFX.level]; }
@@ -74094,11 +74102,11 @@ function gfxChip() {                                     // the corner chip: mad
 }
 // ---- setting them (the Settings app's rows; a check may call these too) ----
 function gfxSet(level) { if (!GFX_LEVELS.includes(level)) return false; GFX.level = level; gfxApply(); gfxSave(); return true; }
-function gfxSetLimit(l) { if (!GFX_LIMITS.includes(l)) return false; GFX.limit = l; GFX.k = 0; gfxEvery(); gfxSave(); return true; }
+function gfxSetLimit(l) { if (!GFX_LIMITS.includes(l)) return false; GFX.limit = l; GFX.lastT = -1e9; gfxEvery(); gfxBusy(); gfxSave(); return true; }
 function gfxSetReader(on) { GFX.fps = !!on; gfxChip(); gfxBusy(); if (GFX.fps) gfxWantHz(); gfxSave(); return true; }
-function gfxSettingsAct(verb, arg) { return verb === 'gfx' ? gfxSet(arg) : verb === 'gfxlimit' ? gfxSetLimit(arg) : verb === 'gfxfps' ? gfxSetReader(arg) : false; }
-function gfxSettingsBlocks() {                           // Graphics, its live line, Frame rate limit, Show frame rate: the top of both Settings lists
-  GFX.live = true; gfxBusy(); gfxWantHz(); Promise.resolve().then(gfxWrite);   // the line's words go in once the page is drawn, then once a second (the page itself is not redrawn for them)
+function gfxSettingsShown() { GFX.live = true; gfxBusy(); gfxWantHz(); Promise.resolve().then(gfxWrite); }   // from deviceShow, when Settings is the page shown: the line's words go in once the page is drawn, then once a second (the page is not redrawn for them)
+function gfxSettingsAct(verb, arg) { if (GFX.live) Promise.resolve().then(gfxWrite); return verb === 'gfx' ? gfxSet(arg) : verb === 'gfxlimit' ? gfxSetLimit(arg) : verb === 'gfxfps' ? gfxSetReader(arg) : false; }
+function gfxSettingsBlocks() {                           // Graphics, its live line, Frame rate limit, Show frame rate: the top of both Settings lists. Only reads: a view changes nothing
   const row = (verb, list, cur) => ({ kind: 'buttons', items: list.map(([k, label]) => ({ label, action: { app: 'settings', do: verb, arg: k }, on: cur === k })) });
   return [{ kind: 'text', text: 'Graphics' }, row('gfx', GFX_LEVELS.map(k => [k, GFX_NAMES[k]]), GFX.level),
     { kind: 'text', text: 'Frame rate: measuring', mark: 'gfxlive' },
@@ -74108,6 +74116,7 @@ function gfxSettingsBlocks() {                           // Graphics, its live l
 if (GFX100_ON) {
   gfxApply(); gfxChip(); if (GFX.fps) gfxWantHz();       // a stored Low or Medium is set before the first picture; on High this does nothing
   addEventListener('resize', gfxScreenChanged); document.addEventListener('visibilitychange', gfxScreenChanged);
+  deviceOn('close', () => { if (GFX.live) { GFX.live = false; gfxBusy(); } });
 }
 // ---- FR2 (the Fable review, plans/review-fable-play.md finding 8; switch FRP_BLINK_ON, off) ----
 // The Last Light was one blink at 14:08 (EV999_BLINK_ON's moment, about two seconds) while Dr. Sato says "one blink

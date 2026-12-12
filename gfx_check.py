@@ -5,9 +5,12 @@
 #   the device's full Settings list and the first-run short list: Graphics, Frame rate limit, Show frame rate at the top
 #   the reader: no chip until Show frame rate is on; its words once a second; taps pass through; the live line in Settings
 #   the frame rate limit: "30" draws every 2nd frame on a 60 Hz clock, every 4th on 120, every 3rd on 90; "60" halves
-#     120 and leaves 60 and 90 alone; "Screen's own rate" skips nothing
-#   the shadow picture: redrawn every drawn frame on High and Medium, every second drawn frame on Low (also with a
-#     limit on), at once after a level switch, a resize and a deck change
+#     120 and leaves 60 and 90 alone; "Screen's own rate" skips nothing; it goes by time, so a screen that has become
+#     slower than it measured, or frames that each run longer than the limit's interval, are never slowed further;
+#     the frame after a resize is always drawn
+#   the shadow picture: redrawn every drawn frame on High and Medium, every second drawn frame on Low (every drawn
+#     frame while a limit is skipping frames), at once after a level switch, a resize and a deck change
+#   a Settings view alone (the device closed) changes nothing
 #   each level on a 3x phone screen: sharpness, the shadow picture's size, the class on <body>, the frosted glass
 #   Low then High: every lever back (sharpness, the shadow picture's size and kind, redrawn every frame, who casts, no
 #     class), and a picture of Sunday dinner after the round trip is the same, pixel for pixel, as one that never left High
@@ -65,6 +68,9 @@ with sync_playwright() as pw:
     st = json.loads(E("JSON.stringify([GFX.level, gfxLimit(), GFX.fps, GFX.orig, GFX.busy, GFX.every, GFX.meas, GFX.shN, !!document.getElementById('gfxFps'), document.body.className.includes('gfx'), renderer.shadowMap.autoUpdate, sun.shadow.mapSize.x, localStorage.getItem(GFX_KEY)])"))
     check(st == ['high', 'native', False, None, False, 1, None, 1, False, False, True, 2048, None], f'High, no limit, the reader off, nothing made or measured, nothing stored: {st}')
 
+    E("deviceView('settings')"); g.step(3, D60)
+    check(E("[GFX.live, GFX.busy, GFX.want, GFX.meas, GFX.again]") == [False, False, False, None, False], 'a Settings view with the device closed changes nothing (no line, no measurement)')
+
     print('the device\'s Settings:')
     E("deviceShow('settings')"); g.step(3, D60); rows = E(ROWS)
     check([r if t is not None else None for r, t in zip(rows, TOP)] == TOP, f'the three rows are at the top of the full list: {rows[:13]}')
@@ -90,6 +96,10 @@ with sync_playwright() as pw:
     check(drawn(60, D60) == [60, 60, 0] and E("GFX.every") == 1, "Screen's own rate: every frame drawn, none skipped")
     E("gfxSetLimit(30)"); g.step(60, D60); d = drawn(60, D60)
     check(E("[GFX.hz, GFX.every]") == [60, 2] and d[0] == 30 and d[2] == 30, f'30 on a 60 Hz clock: every 2nd frame: {d}')
+    d = drawn(30, 1000 / 30); check(E("[GFX.hz, GFX.every]") == [60, 2] and d[0] == 30 and d[2] == 0, f'30, and the screen has become half as fast as it measured (a stale rate): the drawn rate does not fall below 30, nothing skipped: {d}')
+    d = drawn(30, 40); check(d[0] == 30 and d[2] == 0, f'30, and every frame takes 40 ms (longer than the limit\'s 33): no frame is made to wait: {d}')
+    g.step(2, D60); E("window.__n = 0; dispatchEvent(new Event('resize'))"); E(f"window.__skip = true; window.__step(1, {D60}); window.__skip = false")
+    hzr = rate(D60); check(E("window.__n") >= 1 and hzr == 60, 'a resize with the limit on: the very next screen frame is drawn (no blank frame)')
     E("gfxSetLimit(60)"); d = drawn(60, D60); check(d[0] == 60 and E("GFX.every") == 1, f'60 on a 60 Hz clock: left alone: {d}')
     hz = rate(D120); d = drawn(120, D120); check(hz == 120 and d[0] == 60, f'60 on a 120 Hz clock: every 2nd frame: about {hz} Hz, {d}')
     E("gfxSetLimit(30)"); d = drawn(120, D120); check(d[0] == 30 and E("GFX.every") == 4, f'30 on a 120 Hz clock: every 4th frame: {d}')
@@ -111,7 +121,7 @@ with sync_playwright() as pw:
     for k in range(6): s0 = sun(); E(f"window.__skip = true; window.__step(1, {D60}); window.__skip = false"); hold.append([E("window.__last"), s0 != sun()])
     E("player.steer = null")
     check(all(not m for l, m in hold if not l) and any(m for l, m in hold), f'Low: walking, the sun moves only on the frames that redraw the shadow picture: {hold}')
-    E("gfxSetLimit(30)"); g.step(4, D60); d = drawn(60, D60); check(d[0] == 30 and d[1] in (15, 16), f'Low with the limit at 30: drawn frames are counted, not the screen\'s: {d}')
+    E("gfxSetLimit(30)"); g.step(4, D60); d = drawn(60, D60); check(d[0] == 30 and d[1] == 30, f'Low with the limit at 30 skipping frames: the shadow picture is redrawn on every drawn frame (the two halvings are not stacked): {d}')
     E("gfxSetLimit('native')"); g.step(4, D60)
     def held():                                           # step until the next frame would be one that keeps the old shadow picture
         for k in range(4):
@@ -119,8 +129,11 @@ with sync_playwright() as pw:
             E(f"window.__skip = true; window.__step(1, {D60}); window.__skip = false")
     held(); E("dispatchEvent(new Event('resize'))"); E(f"window.__skip = true; window.__step(1, {D60}); window.__skip = false"); check(E("window.__last") is True, 'Low: redrawn at once after a resize')
     held(); E("goToDeck(deckDef.num === 4 ? 3 : 4)"); E(f"window.__skip = true; window.__step(1, {D60}); window.__skip = false"); check(E("window.__last") is True, 'Low: redrawn at once after a deck change')
-    held(); E("gfxSet('medium')"); E(f"window.__skip = true; window.__step(1, {D60}); window.__skip = false"); check(E("window.__last") is True, 'redrawn at once after a level switch')
-    E("gfxSet('low'); gfxSet('high')"); d = drawn(40, D60)
+    E("gfxSet('high')"); g.step(3, D60); E("gfxSet('low'); window.__sh = 0"); g.step(1, D60)       # one frame really drawn
+    sw = E("[window.__last, window.__sh, sun.shadow.map && sun.shadow.map.width, renderer.shadowMap.needsUpdate]")
+    check(sw == [True, 1, 1024, False], f'High to Low: the first frame drawn redraws the shadow picture, at 1024: {sw}')
+    g.step(1, D60); check(E("[window.__last, window.__sh]") == [False, 1], 'and the frame after it keeps that picture')
+    E("gfxSet('high')"); d = drawn(40, D60)
     check(d[:2] == [40, 40] and E("[renderer.shadowMap.autoUpdate, GFX.shN, sun.shadow.mapSize.x]") == [True, 1, 2048], f'Low then High: redrawn every frame again: {d}')
     errs1 = list(g.errors)
 
@@ -142,11 +155,14 @@ with sync_playwright() as pw:
     hud = g.ev("(() => { const r = document.querySelector('.hud').getBoundingClientRect(), s = getComputedStyle(document.querySelector('.hud')); return [r.width, r.height, s.fontSize]; })()")
     g.ev("gfxSet('high')"); g.step(30); h1 = json.loads(g.ev(LEVERS))
     check(h1 == h0, f'Low then High: every lever is back: {[k for k in h0 if h0[k] != h1[k]]}')
-    check(g.ev("sun.shadow.map && sun.shadow.map.width") == 2048 and hud == g.ev("(() => { const r = document.querySelector('.hud').getBoundingClientRect(), s = getComputedStyle(document.querySelector('.hud')); return [r.width, r.height, s.fontSize]; })()"), 'the shadow picture drawn is 2048 again; the HUD kept its size throughout')
+    check(g.ev("GFX.skipped") == 0 and g.ev("sun.shadow.map && sun.shadow.map.width") == 2048 and hud == g.ev("(() => { const r = document.querySelector('.hud').getBoundingClientRect(), s = getComputedStyle(document.querySelector('.hud')); return [r.width, r.height, s.fontSize]; })()"), 'the shadow picture drawn is 2048 again; the HUD kept its size throughout')
     g.shot(str(OUT / 'trip-back.png'))
     A = np.array(Image.open(OUT / 'trip-never.png').convert('RGB')).astype(int); B = np.array(Image.open(OUT / 'trip-back.png').convert('RGB')).astype(int)
     dd = np.abs(A - B).max(axis=2) if A.shape == B.shape else None
-    check(dd is not None and int(dd.max()) <= 1, f'the picture after Low then High is the same as one that never left High: {None if dd is None else (int((dd > 0).sum()), int(dd.max()))} (differing dots, the most by)')
+    nd = None if dd is None else int((dd > 0).sum()); mx = None if dd is None else int(dd.max())
+    # the same, dot for dot. The software renderer here sometimes rounds a few dozen dots one level differently from run to
+    # run of the same build (cadet_test allows any number of those): here at most 100 dots, each by one level, and it says so
+    check(dd is not None and (nd == 0 or (mx == 1 and nd <= 100)), f'the picture after High, Medium, Low, High (no limit skipping: the clock steps at 30 a second, so Low\'s 60 skips nothing) against one that never left High: {nd} differing dots' + ('' if nd == 0 else f' (each by {mx} level: renderer noise, not counted as a change)'))
 
     print('stored on the phone:')
     phone(g, '?title'); g.step(3)
