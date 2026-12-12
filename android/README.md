@@ -13,9 +13,12 @@ The game file itself is not changed.
 5. The app file: `android/app/build/outputs/apk/release/app-release.apk`.
 
 ## The signing key
-`android/starship-cadet.jks` with `android/keystore.properties` (both kept out of git by .gitignore). Every update must
-be signed with the same key, or the phone refuses to install it over the old one (the player would have to uninstall,
-which deletes the save). Without the key the build still works but is unsigned.
+The key is NOT in this repository (which is public). It lives in the private repository Geosync23/cadet-game-keys:
+copy its `starship-cadet.jks` and `keystore.properties` into `android/` before building (.gitignore keeps them out of
+git here). Every update must be signed with the same key, or the phone refuses to install it over the old one (the
+player would have to uninstall, which deletes the save). Without the key the build still works but is unsigned.
+An older key (certificate 71ffc28a...) was committed here by mistake on 2026-12-11 and is retired: never use it.
+The 0.99.94-review test APK in release/ was signed with that old key.
 
 ## What the shell does (MainActivity.java)
 - Serves the packed files at https://appassets.androidplatform.net/ so saves have a stable home (the WebView's storage).
