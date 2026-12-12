@@ -12399,6 +12399,7 @@ function devHuBusy() {
   const a = document.getElementById('devAddr'), c = document.getElementById('chat');
   return !!(a && !a.hidden) || !!(c && !c.hidden && c.classList.contains('devchat'));
 }
+const SUNHU101_ON = true;                                // (0.99.101) "The schedule reminder for Sunday long table should not fire the first night"
 function devHeadsTick(t) {
   const R = SHIP.device.calendarRemind;
   if (devLocked()) { HU_Q.length = 0; if (DEV.hu) { DEV.hu = null; DEVICE_SKIN.heads(null); } return; }
@@ -12407,6 +12408,7 @@ function devHeadsTick(t) {
     const at = (d - 1) * 1440 + x.from, key = x.kind + '|' + at + '|' + (x.kind === 'appt' ? x.aid : x.title);   // an appointment by its id: a group that grows isn't new
     const beam = x.kind === 'tradition' && /^name-on-the-beam/.test(x.tkind || ''), ahead = beam ? Math.max(R.ahead, 25) : R.ahead, mine = P926_APPT && x.kind === 'tradition' && /^appt-/.test(x.tkind || '');   // mine: an appointment you booked (0.92.6 item 9, FX22b): it always reminds you   // Name on the beam (the user's playtest notes, 0.92.3 #12): 25 minutes before, even on shift, "at the end of shift in the Works department"
     if (x.kind === 'off' || at - ahead > t || at + 3 <= t) continue;
+    if (SUNHU101_ON && d === 0 && x.kind === 'tradition' && x.tkind === 'sunday-table') continue;   // (0.99.101, the user) no heads-up for the long table on the arrival evening: it comes mid-tour, one marker too many; next Sunday's as ever
     if (!R.on && x.kind !== 'appt' && x.kind !== 'beat' && !mine) continue;   // the arrival week's beats like appointments (0.73.2); 0.35.33 (the lead): what you're booked for still comes with heads-ups off
     if ((x.kind === 'meal' || x.kind === 'shift' || x.kind === 'tea') && !R.everyday) continue;   // tea like the meals (0.72.5)
     if (x.kind === 'tradition' && R.per[x.tkind] === false && !mine) continue;
