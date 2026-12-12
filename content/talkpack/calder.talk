@@ -283,7 +283,7 @@ cheer: I try not to look up.
 topic: home
 when: tier>=colleague rep:known
 them: I grew up by a shipyard. Cranes outside my window. The noise put me to sleep.
-them: Quiet still keeps me awake. The Keelson's never quiet. That suits me.
+them: Quiet still keeps me awake. The Dugnad's never quiet. That suits me.
 ask: What did you fall asleep to, growing up?
 listen: Do you miss the cranes?
   them: Some nights. I listen to the lift instead. Same rhythm. Up, pause, down.   #warm

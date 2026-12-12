@@ -35,7 +35,7 @@ where: Observation room
 when: beat:raman.1
 hint: Have you a minute? I've a small puzzle, and it's the size of my thumb.
 mem: model
-them: My model of the Keelson. You've seen it by my door. Every hull plate, every window. She's finished.
+them: My model of the Dugnad. You've seen it by my door. Every hull plate, every window. She's finished.
 them: Except her shuttle bay. It's empty. No shuttle in it. She looks as if she's lost something.
 them: I've carved three. Three little shuttles. Threw every one away. Wrong nose. Wrong wings. Wrong.   [sigh]
 them: And the docking arm in the bay keeps drooping. It wants a pin. A brass one, very small. I've no lathe.
@@ -149,5 +149,5 @@ them: Asel watched from Lisk. She wrote to ask who'd flown it. I told her: someo
 * I'm sorry I missed it. Did Bakshi wobble?   flavour:cheer mem:wobble
   them: Not once. I wobbled. Nobody saw.   [laugh]
 * My family would want to hear about a night like that.   flavour:share mem:familyhear
-  them: Then tell them. Tell them the Keelson has a new pilot for comets.
+  them: Then tell them. Tell them the Dugnad has a new pilot for comets.
 them: And this is yours. The fourth shuttle, the Tern, tiny. You were my last good landing, the night you came. It bumped. Keep that to yourself.

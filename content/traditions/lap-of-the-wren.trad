@@ -1,10 +1,10 @@
 @tradition lap-of-the-wren
-// Lap of the Keelson (0.60.7): a slow walk round the promenade together, chatting. The easiest tradition to join.
+// Lap of the Dugnad (0.60.7): a slow walk round the promenade together, chatting. The easiest tradition to join.
 // Lantern walk (once a year, a Monday evening, the same promenade) is rarer. 0.70.0 (playtest 1, the user): off Monday,
 // where it clashed with Gym club, to Sunday evening (from Day 7: not the evening you arrive, the user), the quietest (the Sunday table ends at 19:00); Tomas leads it, and
 // tapping him or anyone on it walks you round in one line with them (section 18's tap to join).
 k: 442
-title: Lap of the Keelson
+title: Lap of the Dugnad
 when: weekly sunday from day 1
 at: 20:30-21:15
 min: 20
@@ -19,10 +19,10 @@ from: tomas
 
 
 == mail
-- Lap of the Keelson at {time}: one slow walk round the promenade. No pace, no rules, just company.
+- Lap of the Dugnad at {time}: one slow walk round the promenade. No pace, no rules, just company.
 
 == ask
-- Lap of the Keelson tonight? It's just walking. And gossip.   #funny
+- Lap of the Dugnad tonight? It's just walking. And gossip.   #funny
 - Walk the promenade with us later? Slow as you like.
 
 == here
@@ -34,6 +34,6 @@ from: tomas
 - You join the slow walk round the promenade. People fall into step, chat, and drift between groups as the stars slide past.
 
 == chatter
-- Lap of the Keelson's the best bit of a Sunday.
+- Lap of the Dugnad's the best bit of a Sunday.
 - I walk the lap to stretch my legs and my ears.   #funny
 - Sunday lap tonight. Bring someone new.

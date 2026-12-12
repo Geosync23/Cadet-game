@@ -1,7 +1,7 @@
 @voice navarro-mateo
 // Works writer. Mateo Navarro (he/him): Works systems officer, night shift, cabin 4-15. Reliable, sharp-eyed. Runs
 // the board overnight; keeps one of the ship's four lost-property boxes (each keeper thinks they're the only one).
-// A twin on the Halcyon (one of the Halcyon's three Keelson twins). Gym regular, runner; up by early afternoon.
+// A twin on the Halcyon (one of the Halcyon's three Dugnad twins). Gym regular, runner; up by early afternoon.
 //
 // HOW HE TALKS: calm, exact, unhurried. Short sentences, no fuss. Says "It'll turn up" about almost anything, and
 // it usually does. Mentions small things kindly ("Your collar's folded. There.").
@@ -15,7 +15,7 @@
 tpl: steady
 talk: Calm, exact, unhurried; short sentences; notices small things and mentions them kindly; "It'll turn up."
 cares: the board tidy for the day shift | the lost-property box | handover notes done properly | his twin on the Halcyon
-jokes: everything lost on the Keelson ends up in his box, and he knows whose it is | there are three other boxes he doesn't know about | his handover notes have headings and a summary
+jokes: everything lost on the Dugnad ends up in his box, and he knows whose it is | there are three other boxes he doesn't know about | his handover notes have headings and a summary
 hi: Hello | Evening | There you are
 bye: Mind how you go | Take care, then | See you at handover
 yes: Can do | Noted | Leave it with me

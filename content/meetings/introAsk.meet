@@ -4,7 +4,7 @@
 // how a ship day runs is told at dinner (introDinner). No scarf, no father, no Engine Specialist list.
 title: Ask Zeke
 from: Zeke Torres
-gist: You asked Zeke Torres about himself, Works and where the Keelson is going.
+gist: You asked Zeke Torres about himself, Works and where the Dugnad is going.
 == lines
 torres-zeke > you: Go on, ask. Questions are the best bit.   [nod]
 ? choice

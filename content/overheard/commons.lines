@@ -44,3 +44,40 @@ B: Run.   #funny
 A: There's a plate on the grab shelf.
 B: Whose?
 A: Whoever needs it most.   #warm
+
+// (0.99.99, the user 2026-12-12) the ship's name, between any two of the crew: how it is said, and what it means
+? pair:any+any
+A: Dug-nad.
+B: DOOG-nahd.
+A: That's what I said.
+B: It isn't. But you're close. Keep going.   #funny
+
+? pair:any+any
+A: How long did you say it wrong?
+B: The name? A month. Nobody said a word.
+A: Six weeks. The Chief told me. Kindly.
+B: She does everything kindly. It's worse.   #funny
+
+? pair:any+any
+A: What does Dugnad even mean?
+B: Everyone turns out and does the job together.
+A: And then?
+B: Then everyone eats. That's the good half.   #warm
+
+? pair:any+any
+A: My brother asked what ship I'm on.
+B: And?
+A: I spelt it. Easier than saying it.
+B: DOOG-nahd. Tell him it rhymes with nothing.   #funny
+
+? pair:any+any
+A: Who named her, do you think?
+B: Somebody who'd painted a village hall.
+A: And had the soup after.
+B: Especially the soup after.   #warm
+
+? pair:any+any
+A: Is it a dugnad if you're paid?
+B: Then it's a job.
+A: So what's this?
+B: Both. We're paid. We'd turn out anyway.   #warm

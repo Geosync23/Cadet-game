@@ -42,7 +42,7 @@ listen: Do you actually like running?
   them: I sort of do? Don't tell him. He'll make a new board.   #funny
 listen2: The quiz team, nearly. Do you like running?
 share: A few things. All good ones, so far.
-  them: That's the Keelson. You say yes to one thing and it's a whole life.   #warm
+  them: That's the Dugnad. You say yes to one thing and it's a whole life.   #warm
 cheer: Taking the long way round Deck 2.
   them: That's mine! You can share it. We'll be late together.   #funny
 
@@ -104,7 +104,7 @@ cheer: Stand behind Brennan's favourite.
 == own-map
 topic: hobby
 when: tier>=acquaintance
-them: I'm drawing my own map of the Keelson. Not the proper one. Mine.
+them: I'm drawing my own map of the Dugnad. Not the proper one. Mine.
 them: There's a cross wherever I've got lost. It's mostly crosses. Deck 2 is one big cross.   #funny
 ask: Where did you last get lost? Be honest. I won't put your name on it.
 listen: Can I see the map?
@@ -332,7 +332,7 @@ listen: Is it still blue?
   them: Yes. My brother's room now. He's added stars. He says they're better. They're not.   #funny
 listen2: Quite plain. Is it still blue?
 share: Small. Lots of things on the walls.
-  them: Like a bunk! So you were ready for the Keelson before you knew. That's nice.
+  them: Like a bunk! So you were ready for the Dugnad before you knew. That's nice.
 cheer: Messy. Very, very messy.
   them: Oh, wow. Like your berth. I'm joking. Sort of joking. It's a bit like your berth.   #funny
 
@@ -371,7 +371,7 @@ topic: plans
 when: tier>=friend
 them: If my brother ever comes aboard, I'm going to show him everything. The windows. The bunk.
 them: And you. "This is my friend. A week newer than me." He'll be so jealous.   #funny
-ask: Who would you show round the Keelson, if you could pick anyone?
+ask: Who would you show round the Dugnad, if you could pick anyone?
 listen: What would you show him first?
   them: The observatory. Then the long way round Deck 2. Then you. In that order. No offence.   #warm
 listen2: A friend. What would you show him first?
@@ -406,7 +406,7 @@ listen: Why sad, do you think?
   them: Being lost meant everything was new. Now it's home. That's better. I just noticed it go.   #warm
 listen2: The surprises. Why sad, do you think?
 share: Everyone being patient with me.
-  them: They still are, though. They're like that. It's the Keelson. That bit doesn't stop.   #warm
+  them: They still are, though. They're like that. It's the Dugnad. That bit doesn't stop.   #warm
 cheer: Getting away with everything.
   them: Oh! That's true. You can't say "I'm new" any more. I tried it on Holt. Didn't work.   #funny
 
@@ -417,7 +417,7 @@ them: I named a new star last night. Low down, by the long cloud. It's called Bu
 them: For all of us. Chloe, Zofia, Lukas, you, me. It's a very crowded star.   #warm
 ask: If you could wake up to any view at all, out of any window, what would it be?
 listen: Why Bunk One?
-  them: Because when I think of the Keelson, I think of the bunk first. Everyone breathing. Home.   #warm
+  them: Because when I think of the Dugnad, I think of the bunk first. Everyone breathing. Home.   #warm
 listen2: The sea at dawn. Why Bunk One?
 share: My street at home, in the rain.
   them: Oh, that's a good one. Rain on a street. We never had streets. I'd look at that with you.

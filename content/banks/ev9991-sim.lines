@@ -5,7 +5,7 @@
 // SIM_NIGHT's own. The Mail is its body only (the game makes the subject). The join words (tip, notice) are for
 // every sim night, now you can tap Dev or anyone there to join. Switch EV9991_SIM_ON (Events engineer 2 slot).
 
-// ---- Tuesday Day 2 evening: the Mail for the first showing (it goes in the Keelson's 'Ship traditions tomorrow', so no 'I')
+// ---- Tuesday Day 2 evening: the Mail for the first showing (it goes in the Dugnad's 'Ship traditions tomorrow', so no 'I')
 == mail.ev9991.sim
 - Sim night tomorrow, 19:30 in the rec deck sim bay. The first of your posting: Dev Raman calls you in on the same approach the Tern flew you aboard. Two pods, a queue, nobody graded.
 

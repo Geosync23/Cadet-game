@@ -134,7 +134,7 @@ where: Tea corner
 hint: I made you a thing. It's small. Sorry. It's very small.
 mem: grip
 keepsake: a knitted grip for your spanner, in Works orange and garden green
-learn: Zainab Kovac was stuck in a lift as a child. She serviced the Keelson's lift brakes, and now the lift club rides without the rail.
+learn: Zainab Kovac was stuck in a lift as a child. She serviced the Dugnad's lift brakes, and now the lift club rides without the rail.
 them: Oh. Hi. I made you something. Sorry. It's small. It's very small.
 them: A grip. For your spanner. Orange and green. I measured your spanner while you were at lunch. Sorry about that too.   [laugh]
 them: So you've got something to hold. Not that you need it.

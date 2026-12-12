@@ -1,7 +1,7 @@
 @tradition spoon-band
 // SW2, 0.92.6 item 7(a), week 10 (FX17's shape: Monday 17:45, music in the junior common room). The spoon band: every
 // 8 weeks from Day 64. Anything that makes a noise is an instrument: spoons, a pan lid, a comb, a jar of rice. Femi Rossi
-// counts everyone in (keen, competitive; off Mondays). Ends 18:30, before the Keelson talk at 19:00.
+// counts everyone in (keen, competitive; off Mondays). Ends 18:30, before the Dugnad talk at 19:00.
 k: 717
 title: The spoon band
 when: every 8 weeks monday week 2 from day 64

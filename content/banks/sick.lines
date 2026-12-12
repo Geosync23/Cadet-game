@@ -2,7 +2,7 @@
 // Head writer 4: being ill (the user's design via the lead; the Career engineer's keys, claude/leave 0.60.6).
 // Rarely, you wake up unwell; it gets worse through the day until you see the infirmary (Deck 3) or sleep it off.
 // A sick day never uses leave and never counts against you. TEXTS are shown by the game (no tokens but {me});
-// "title | body". The bug is never named as anything serious: "a ship cold", "the Keelson sniffles".
+// "title | body". The bug is never named as anything serious: "a ship cold", "the Dugnad sniffles".
 
 == career.sick.card
 - Feeling rough | You've woken up unwell. See the infirmary on Deck 3, or rest in your bunk.

@@ -5,12 +5,12 @@
 // simpler; their lines here are plain enough to move). Then the bubbles in goodbye.lines (ending.breakfast.here).
 title: The last breakfast
 from: Chef Auda Brennan
-gist: Your last breakfast on the Keelson. Brennan made your favourite, friends squeezed onto your bench, and the Captain stopped by.
+gist: Your last breakfast on the Dugnad. Brennan made your favourite, friends squeezed onto your bench, and the Captain stopped by.
 == lines
 brennan: Sit, love. No, not there. There. That's your seat. It's been your seat for weeks.   [gesture]
 brennan > you: Your favourite. From the book. I've written today's date by it. Don't you dare leave any.
 pell: She made extra. For you. I've been told to keep my fork to myself. Officially.   [laugh]
-tomas: I've packed you a corner of the star map. The bit with the Keelson on it. In pencil. It's in your bag already.
+tomas: I've packed you a corner of the star map. The bit with the Dugnad on it. In pencil. It's in your bag already.
 rina: I've checked his packing. He packed it three times. It's very safe.   [laugh]
 ? choice
 * This is the best breakfast I've ever had.   flavour:share

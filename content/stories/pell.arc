@@ -75,7 +75,7 @@ if here:torres-zeke | torres-zeke: Properly, Pell. Properly.   [nod]
 calder: Nine minutes twelve. Hands off.
 calder: Good. Clean work.   [nod]
 pell: I. Hang on. Give me a second. All my words have gone somewhere.   [sigh]
-pell: Right. While you're here. I'm staying. On the Keelson. I've told Mum. In writing, so she can't argue till Sunday.
+pell: Right. While you're here. I'm staying. On the Dugnad. I've told Mum. In writing, so she can't argue till Sunday.
 pell: And the lad two doors down from her shop is learning the radios. By message. One step a week. He mended his first on Monday.
 if mem:moment.pell.timed | pell: And {me} timed me. Every evening, in the machine shop. Every single run. That's half of this, right there.
 if mem:moment.pell.help | pell: The lad was {me}'s idea, by the way. Credit where it's due. It's due over there.
@@ -123,7 +123,7 @@ follows: 7|8
 hint: Walk with me? I've just been on the booths. Big call.
 mem: call
 keepsake: a tiny music box made from spare screws, that plays four notes
-learn: Pell passed Calder's practical in front of Works and he's staying on the Keelson. A lad near his mum's shop is learning the radios.
+learn: Pell passed Calder's practical in front of Works and he's staying on the Dugnad. A lad near his mum's shop is learning the radios.
 them: I called Mum. A proper call, not a message. The relay held the whole way. Can you believe it?
 them: Told her about the practical. Every bolt. She made me say the time twice. Nine minutes twelve.
 them: Her hands were stiff today. She mended a kettle while we talked anyway. Course she did.

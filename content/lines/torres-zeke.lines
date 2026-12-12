@@ -258,13 +258,13 @@
 == week1
 // at the ramp: a stop (the user: "Zeke should stop and welcome you"); the 0.60.5 lines as shipped
 ? flag:walk.shuttle.1
-- Hello, {me}. I'm Zeke Torres. Welcome aboard.
+- Hello, {me}. I'm Zeke Torres. Welcome to the Dugnad.
 ? flag:walk.shuttle.2
 - I'm from the Works Department. So are you, now.   #warm
 ? flag:walk.shuttle.3
 - That's the Tern behind you. She brought you the whole way.
 ? flag:walk.shuttle.4
-- Long trip? I bet. Tell me all about it at dinner.
+- DOOG-nahd, we say. Tell me about your trip at dinner.
 ? flag:walk.shuttle.5
 - Bag all right? Right, onward. Stay close. She's big.
 // walking across Deck 5 to the lift
@@ -458,7 +458,7 @@
 - I used to think a good day was the coils behaving. Now it's tea with people. Bit of both.   #warm
 - Sometimes I sit at the overlook with tea and just listen. Is that odd? It's not odd.
 ? tier>=close !week1:true
-- Glad you came out here, you know. To the Keelson. The bay's better for it.   #warm
+- Glad you came out here, you know. To the Dugnad. The bay's better for it.   #warm
 - If I ever get serious, tell me to put a record on. It works. Every time.   #funny
 
 == near
@@ -584,7 +584,7 @@
 ? trad:harvest
 - Harvest morning! Garden's full. Mind the bean trellis. I didn't. Twice.   #funny
 ? trad:hull-lights
-- Hull lights tonight. Find a window. The whole Keelson glows. Best sight in the Service.   #warm
+- Hull lights tonight. Find a window. The whole Dugnad glows. Best sight in the Service.   #warm
 ? trad:founding
 - Founding Day! Cake, and the Captain says a few words. I always well up. Every year.   #funny
 ? trad:quiet-watch tier>=friend
@@ -761,7 +761,7 @@
 ? flag:walk.follow.22
 - Tuesday's Tiles or my knitting circle. No pressure. Knit.   #funny
 ? flag:walk.follow.23
-- Lap of the Keelson's Sundays. Just walking. My kind of sport.   #funny
+- Lap of the Dugnad's Sundays. Just walking. My kind of sport.   #funny
 ? flag:walk.follow.24
 - Everyone here's friendly. Say hello. Talk a while.
 ? flag:walk.follow.25
@@ -933,7 +933,7 @@
 - Set it spinning. Go and have a tea. Ten minutes.
 - Now finish it by hand. That's where it gets good.
 
-// W3, Keelson talks (RA's talk panel): when they give a talk
+// W3, Dugnad talks (RA's talk panel): when they give a talk
 == talk.open
 - Hey, everyone! This is {title}. Coil three sends its regards.
 == talk.answer

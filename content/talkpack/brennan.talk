@@ -421,3 +421,18 @@ share: People who notice when you're not there.
   them: Yes. That's it exactly. And I notice, love. Every dinner. You know I do.   #warm
 cheer: A full plate. And a fuller one after.
   them: Ha! You'd make a good cook. Feed them, then feed them again. That's the whole secret.   #funny
+
+// (0.99.99, the user 2026-12-12) the ship's name, from the half of it that is hers
+== the-eating-half
+topic: food
+when: tier>=acquaintance
+them: You know the ship's named for my half of the job, love? A dugnad ends at the table.
+them: Everyone works, then everyone eats. If the eating's bad, the whole word falls over.
+ask: Have you eaten with the whole crew yet? Properly, all of us?
+listen: Is that why you never let anyone eat alone?
+  them: You noticed. Nobody eats alone on a ship called Dugnad. Not while I'm cooking.   #warm
+listen2: On Sunday. Is that why no one eats alone?
+share: Sunday. I've never seen a room so full.
+  them: That's the name, said out loud. Seventy-five plates. Best noise there is.   #warm
+cheer: I'm practising. Starting with pudding.
+  them: Start where you like, love. Just sit with somebody.   #funny

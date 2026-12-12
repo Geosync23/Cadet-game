@@ -9,7 +9,7 @@ who: tomas
 // The story (the user, 2026-10-31): nobody met Tomas off the Tern when he arrived, and he got lost; now he is the one
 // who meets the next newcomer, Basil Bramwell, off the Tern (Off the Tern, the shuttle bay, Day 21, 17:40). Threads
 // kept from the old outline: the Watch exam he failed once and never told Holt, the posting near home on the transfer
-// list, finding his place, the Keelson as home too. needs: listen, so listen replies get the warmer answer.
+// list, finding his place, the Dugnad as home too. needs: listen, so listen replies get the warmer answer.
 // New canon (facts.md row): the Tern came in early on his first day and nobody was at the foot of the ramp; he waited
 // ten minutes, then went looking for his bunk and found the laundry; that's how the long way round began. Holt walks
 // the long way too (his card), and knew about the exam all along.
@@ -82,7 +82,7 @@ them: He walks the long way every morning. I thought I'd been doing it wrong for
 them: I didn't tell him about the exam. I got as far as "Chief, there's a thing," and then I asked about boot polish.   [sigh]
 them: I'm making a sign for the ramp. What should it say? I've got a lot of glitter and not much spelling.
 ? choice
-* WELCOME TO THE KEELSON, BASIL. Big letters.   flavour:cheer mem:bigletters
+* WELCOME TO THE DUGNAD, BASIL. Big letters.   flavour:cheer mem:bigletters
   them: Big letters. Big enough to read from the top of the ramp. I'm going to measure the ramp.
 * YOU'RE NOT LOST. The thing nobody said to you.   flavour:listen mem:notlost
   them: Oh. Yes. That's it. That's the sign. His name can go underneath. Small.
@@ -117,13 +117,13 @@ keepsake: the welcome sign from the shuttle bay, glitter coming off the B
 learn: Nobody met Tomas off the Tern, so he met the next new cadet himself, and told him about the Watch exam, with Holt there.
 them: Is the sign straight? It's straight. Is it the right way up? It's the right way up. Is it?   [gesture]
 if mem:moment.tomas.notlost | them: YOU'RE NOT LOST, and his name underneath, small. I went over the letters three times.
-if mem:moment.tomas.bigletters | them: WELCOME TO THE KEELSON, BASIL. You can read it from the top of the ramp. I measured.
+if mem:moment.tomas.bigletters | them: WELCOME TO THE DUGNAD, BASIL. You can read it from the top of the ramp. I measured.
 if mem:moment.tomas.rehearse | them: I've practised. You were a very good Basil. Better at it than I am at being me.   [laugh]
 if here:holt | holt: Lind. Feet apart. Shoulders down. You're greeting a cadet, not holding an airlock.
 if here:torres-zeke | torres-zeke: Ramp's opening. Coil three always hums before a big push, Tomas. Hum if it helps.
 them: Theo went up this ramp this afternoon. Now somebody's coming down it. Busy ramp. I waved at Theo too early, as well.   [sigh]
 bramwell-basil: Is that for me? Is that my name? Is that glitter? It's glitter. Hello!   [laugh]
-them: Hello! Welcome to the Keelson. I'm Tomas. I'm Watch. You're not lost. That was the main bit. The rest is extra.
+them: Hello! Welcome to the Dugnad. I'm Tomas. I'm Watch. You're not lost. That was the main bit. The rest is extra.
 them > bramwell-basil: When I came down this ramp, nobody was at the bottom. So I wanted somebody to be. Today it's lots of somebodies.
 bramwell-basil: Nobody? Not anyone? What did you do? Where did you go? Sorry. Pick one.
 them: I found the laundry. Twice. And a secret for your first week: I failed my first Watch exam. And look. Here I am, on the ramp.
@@ -178,11 +178,11 @@ follows: 8|9
 when: day:25- time:evening|night
 hint: Come and look out with me? I want to tell you something. A good something.
 mem: twoskies
-learn: Tomas closed the posting near home. The Keelson is home too now, he says. Basil asks him the way, and he knows it.
+learn: Tomas closed the posting near home. The Dugnad is home too now, he says. Basil asks him the way, and he knows it.
 them: Basil asked me the way to the garden today. I knew it. First go. No long way, no laundry.   [laugh]
 them: Then I took him the long way anyway. He wanted to see the windows. All twenty-two.
 them: And I closed the posting. Not opened and shut, like before. Gone. I didn't even read it one last time.
-them: I wrote home last week. I said the Keelson's home now, as well. My brother wrote back one line: "Told you. Two skies."
+them: I wrote home last week. I said the Dugnad's home now, as well. My brother wrote back one line: "Told you. Two skies."
 them: Somewhere between the laundry and Basil, I stopped waiting at the bottom of the ramp. Inside, I mean.
 ? choice
 * When did it stop, do you think?   flavour:listen mem:stopped

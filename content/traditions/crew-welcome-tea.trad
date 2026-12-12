@@ -15,7 +15,7 @@ where: 3 room Mess hall: mess-seat
 hold: 1
 who: honoree always, dept-of-honoree 80%, bunk-of-honoree 60%, everyone 10%
 anim: drink
-from: The Keelson
+from: The Dugnad
 
 == mail
 - {names} came aboard on Sunday's shuttle. New hand's tea tomorrow at {time}, in the mess. Come and say hello.

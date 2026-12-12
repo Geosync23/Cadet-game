@@ -72,7 +72,7 @@ hint: Sit with me a bit? I won't talk much. I might.
 mem: dad
 them: My dad taught me coils have moods. Forty years an engine man. He'd put his hand on the casing and just know.
 them: I called home last night. He called me by my uncle's name. Third time this month.   [sigh]
-them: He's still him. Mostly. He asked if the Keelson's coils were behaving. That part he had.
+them: He's still him. Mostly. He asked if the Dugnad's coils were behaving. That part he had.
 them: Coil three's been quiet all week. I keep thinking she's tired. I know she isn't. It's me.
 ? choice
 * I'm here. Tell me about him.   flavour:listen mem:listened
@@ -89,10 +89,10 @@ tone: heartfelt
 where: calm
 hint: I've been to see Calder. Got a minute?
 mem: letter
-mail: 300 | The last line | I finished the letter to Dad. The last line is: "The coils on the Keelson have moods, like you said. I'm learning them." Thanks for helping me find it. Zeke
+mail: 300 | The last line | I finished the letter to Dad. The last line is: "The coils on the Dugnad have moods, like you said. I'm learning them." Thanks for helping me find it. Zeke
 them: I went to see Calder. About "restless". I asked her straight.
 them: She said, "Restless isn't a fault. Unfinished is." Then she went back to her board.   [laugh]
-them: So I'm finishing things. The scarf. The application. And a letter to Dad, about the Keelson's coils.
+them: So I'm finishing things. The scarf. The application. And a letter to Dad, about the Dugnad's coils.
 them: Can I ask you? If you'd forgotten nearly everything, what would you want to hear in a letter?
 ? choice
 * Something you used to do together. So it feels like his.   flavour:listen mem:together

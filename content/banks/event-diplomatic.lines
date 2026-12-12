@@ -5,7 +5,7 @@
 == event.diplomatic.dinner.title
 - The Veyli dinner
 == event.diplomatic.dinner.mail
-- Dinner for our Veyli guests | Tonight, 19:00, my quarters, Deck 2. By Keelson custom the newest hand aboard sits at a formal table: you. Your chair is at the foot, facing mine. Dress uniform.
+- Dinner for our Veyli guests | Tonight, 19:00, my quarters, Deck 2. By Dugnad custom the newest hand aboard sits at a formal table: you. Your chair is at the foot, facing mine. Dress uniform.
 // the level 1 arrow from 18:45
 == event.diplomatic.dinner.ptr
 - The Veyli dinner: your chair, the Captain's quarters

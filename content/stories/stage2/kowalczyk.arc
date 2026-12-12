@@ -82,7 +82,7 @@ them: It's why I leave film night before the lighthouse bit. Everyone thinks it'
 * Tell me about him.   flavour:listen mem:father
   them: Quiet man. Big hands. Polished that lamp every Sunday, whether it needed it or not.
   + them: Quiet man. Big hands. Polished the lamp every Sunday whether it needed it or not. Thank you. Nobody asks about him.   [nod]
-* Could the Keelson answer it?   flavour:practical flag:kowalczyk.signal mem:answer
+* Could the Dugnad answer it?   flavour:practical flag:kowalczyk.signal mem:answer
   them: Answer it. Huh. The running lights. Three long, one short. That was his. Every ship out there knew it.
 * I missed a goodbye like that once. It sits strangely.   flavour:share mem:missedbye
   them: It does. Like a step that isn't there. Thanks for saying.
@@ -107,12 +107,12 @@ title: Dawn on the bridge
 hint: Twenty to six. Come up to the bridge. Just yourself.
 mem: signal
 flag: kowalczyk.lit
-learn: Anja Kowalczyk's father kept a beacon on Marra Station. The morning it went dark, the Keelson's running lights sent his pattern.
+learn: Anja Kowalczyk's father kept a beacon on Marra Station. The morning it went dark, the Dugnad's running lights sent his pattern.
 mail: 5770 | From Marra | A letter from my father. Someone on Marra saw a ship's running lights go three long, one short at ten to six, and wrote to tell him. He says the buoy is very sensible. He says thank you. So do I. A.K.
 them: Rest night. Came up anyway. Twenty to six. Helm, hold her steady. No flourishes this morning.
 takahashi-wen: Comms are quiet. Nothing but static out there. Clean static.
 them: The running lights. This key here. Three long, one short. His pattern.
-if flag:kowalczyk.signal | them: You asked if the Keelson could answer it. She can. So can you.
+if flag:kowalczyk.signal | them: You asked if the Dugnad could answer it. She can. So can you.
 them: Your hand, not mine. Mine aren't steady enough this morning. Don't put that in the log.
 them: Ten to six. Now.   [nod]
 ? choice

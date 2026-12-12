@@ -96,7 +96,7 @@ them: My kitchen's here. It's got seventy-five people in it. And one of them's y
 ? choice
 * I'm so glad you're staying.   flavour:listen mem:staying
   them: Me too, love. Now eat. It's going cold, and I've waited ninety-one goes for this.
-* Best soup on the Keelson.   flavour:cheer
+* Best soup on the Dugnad.   flavour:cheer
   them: Best soup in a good many places, love. Don't tell Nell.   [laugh]
 * Will you teach me to make it?   flavour:share mem:teach
   them: Course I will. By ear. You'll hate it. Then you'll love it.

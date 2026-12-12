@@ -15,7 +15,7 @@
 #   summons on Day 18 at 16:00 and the Captain's table on Day 20 19:00-20:15 (a night-shift week); the meetings' casts on
 #   shift or called in (eventCalledIn), and planned in the meeting's room; gatherings fit their places (unseated crowds
 #   at most 60, never more there at once than its places; a seated one (no standing, the user's) never more at once than its seats, any number meaning to go: lead 24); no tradition in a gathering's or meeting's room while it's on, and the
-#   plan's clashes (talent night and Lap of the Keelson off the party night, the lap on Day 15 at 20:30); the run twice
+#   plan's clashes (talent night and Lap of the Dugnad off the party night, the lap on Day 15 at 20:30); the run twice
 #   is identical;
 #   4. a self-test: clashes planted in a copy (a meeting in the Friday hold, one over the officer's ceremony, a
 #   gathering in the hold, a dressed copy of a tradition in the party's room) must each be caught;
@@ -586,7 +586,7 @@ def judge(a, tag):
         pd, nd = str(party['day']), str(party['day'] + 1)
         on_pd = {e[0]: e for e in a['named'].get(pd, [])}; l15 = {e[0]: e for e in a['named'].get(nd, [])}
         probs = [f"{i} on the party night (D{pd} {hhmm_py(on_pd[i][1])})" for i in ('rec-talent-night', 'lap-of-the-wren') if i in on_pd and on_pd[i][1] < party['at'][1] and party['at'][0] < on_pd[i][2]]
-        if 'lap-of-the-wren' not in l15 or l15['lap-of-the-wren'][1] != 1230: probs.append(f"Lap of the Keelson not on D{nd} at 20:30")
+        if 'lap-of-the-wren' not in l15 or l15['lap-of-the-wren'][1] != 1230: probs.append(f"Lap of the Dugnad not on D{nd} at 20:30")
         if probs: (fail if a['stormNew'] else waiting)(f"{tag}: the plan's clashes{'' if a['stormNew'] else ' (the storm update moves them)'}: " + '; '.join(probs))
     say('  traditions by day: ' + '; '.join(f"D{d}: " + ', '.join(f"{e[0]} {hhmm_py(e[1])}" for e in l) for d, l in sorted(a['named'].items(), key=lambda x: int(x[0]))))
 

@@ -6,7 +6,7 @@
 // (ending.goodbye.crowd.cheer), the ramp closes.
 title: The Tern's ramp
 from: Zeke Torres
-gist: Zeke saw you off at the foot of the Tern's ramp, where he met you on your first night. Then you went up, and the Keelson cheered.
+gist: Zeke saw you off at the foot of the Tern's ramp, where he met you on your first night. Then you went up, and the Dugnad cheered.
 == lines
 torres-zeke: Hello, {me}. Here we are again. Same ramp. Other way.   [gesture]
 torres-zeke > you: That's the Tern behind me. She brought you the whole way. She'll take you the whole way.

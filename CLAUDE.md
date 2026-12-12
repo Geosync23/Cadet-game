@@ -1,6 +1,6 @@
 # Starship Cadet
 
-A cozy starship-life sim: a single-file three.js game (`starship-cadet.html`) set aboard the CSV Keelson.
+A cozy starship-life sim: a single-file three.js game (`starship-cadet.html`) set aboard the CSV Dugnad.
 
 ## Read first, every session
 1. `DEV_NOTES.md`: how the build works, the rules, testing, and what's next. Its "Next" section names the current job.

@@ -139,7 +139,7 @@
 
 == greet
 ? flag:home.jo.launched tier>=colleague
-- Your Jo's boat! The Little Keelson! Can't stop. Tell them it's a great name. Bye!   #funny
+- Your Jo's boat! The Little Dugnad! Can't stop. Tell them it's a great name. Bye!   #funny
 
 // Writer 4, batch 2: everyday chatter, not about work (meals, rest days, home, hobbies, seasons, traditions).
 == smalltalk
@@ -184,4 +184,4 @@
 == letter
 - New ship! The garden's tiny but the running track's long. I'm counting watches again. Nearly there.
 ? tier>=friend
-- Wrote a poem about the Keelson. Nobody's seen it. One line's about Bunk 2. A good line. That's all you're getting.
+- Wrote a poem about the Dugnad. Nobody's seen it. One line's about Bunk 2. A good line. That's all you're getting.

@@ -4,6 +4,36 @@
 // sleep, the hot water, Gerald. Neutral in voice; specific in situation by conditions. Bubbles: 60 characters.
 
 == smalltalk
+// (0.99.99, the user 2026-12-12) the ship's name: how it is said (DOOG-nahd; everyone had it wrong for a while) and what it
+// means (a dugnad: everyone turns out for a shared job, unpaid, and then eats together)
+- It's DOOG-nahd. I said "Dug-nad" for a month.   #funny
+- DOOG-nahd. "Doog", like "food". Not "dug". I learned late.
+- My mum still calls her the Dugnut.   #funny
+- I said "Dug-NAD" to the Captain. Twice. She let me.   #funny
+- Say it with me. DOOG-nahd. There. You're crew.
+- Long "oo". DOOG-nahd. Nobody tells you. You overhear it.
+- My first week I called her the Dungad. Nobody blinked.   #funny
+- DOOG-nahd. The d on the end is real. Don't drop it.
+- The new ones say "Dug-nad". We all did. It passes.
+- I wrote "Doognad" on a form once. It came back.   #funny
+- How long before you said the name right? Be honest.
+- Three weeks aboard before I said "Dugnad" properly.
+- I still hear myself say "Dug-nad" when I'm tired.
+- My gran says "the Dog-nod". I've stopped correcting her.   #funny
+- A dugnad: everyone turns out, the job's done, then we eat.
+- It's an old word. Work together, eat together. That's all.
+- A dugnad isn't a ship, really. It's what the crew does.
+- Many hands, then supper. Whoever named her knew us.   #warm
+- Nobody's paid for a dugnad. You turn up. Then there's soup.
+- Know what the name means? Ask anyone. We love telling it.
+- She's named for a work party. With food after. Suits her.
+- Back home a dugnad was painting the hall. Here it's a ship.
+? act:meal
+- This is the second half of a dugnad. The eating half.   #funny
+- Work's done, food's hot. That's the name, right there.
+- Everybody in, everybody fed. Very Dugnad.   #warm
+? act:dinner weekday:sun
+- Sunday dinner. The whole ship at once. It's in the name.   #warm
 ? act:meal
 - {dish} again? Good. I like {dish}.
 - Is there pudding? There's always pudding.

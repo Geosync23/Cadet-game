@@ -417,16 +417,29 @@ cheer: Whoever brings the most biscuits.
   them: Pell, then. That's a worrying answer. Let's keep thinking.   #funny
 
 // (0.99.99, the user 2026-12-12) the ship's name, as a Works hand tells it
-== the-keelson
+== the-name
 topic: ship
 when: tier>=acquaintance
-them: First thing my old fitter taught me: a keelson's the timber over the keel. Binds it all.
-them: So that's her name. The part that holds the rest together. Works likes that. Properly.
-ask: What holds you together, on a long day?
-listen: Why did she teach you that first?
-  them: She said it every time I dropped a spanner. So I heard it a lot.   #funny
-listen2: Tea, mostly. Why teach you that first?
-share: The people here. Already.
-  them: Good answer. Right answer, honestly. Right, onward.   #warm
-cheer: Pudding.
-  them: Structural pudding! I'm telling the Chief. She'll want it in the manual.   #funny
+them: My first Chief told me what Dugnad means. Everyone turns out, does the job, then eats.
+them: I thought it was just a name. Then a pipe burst and forty people came. Properly came.
+ask: Has anyone here turned out for you yet?
+listen: What happened after the pipe?
+  them: Brennan fed all forty. At midnight. That's when I knew what ship I was on.   #warm
+listen2: Not yet. What happened after the pipe?
+share: You did. On the ramp.
+  them: Oh. Well. That's the job. And I like the job. Right, onward.   #warm
+cheer: The lift. Eventually.
+  them: She turns out for everyone! In her own time. Be nice to her.   #funny
+
+== doog-nahd
+topic: ship
+them: I said "Dug-nad" my whole first month. Nobody corrected me. Too polite, this crew.
+them: It's DOOG-nahd. I found out from a label on a crate. A crate taught me. Properly humbling.
+ask: Anything you've been saying wrong and only just found out?
+listen: What did the label say?
+  them: "CSV Dugnad. Say it DOOG-nahd." Somebody at the yard had met people like me.   #funny
+listen2: Probably lots. What did the label say?
+share: The ship's name. Until today.
+  them: Then we're even. Say it once more. There. Now it's yours.   #warm
+cheer: "Chief". I say it too loud.
+  them: Everyone says "Chief" too loud. She likes it. Don't tell her I said.   #funny

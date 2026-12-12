@@ -1,7 +1,7 @@
 @bank all
 // EV1 for lead 49 (0.99.7 playtest patch, the user's notes 8 and 34): the Last Light, a mini ship-wide event on the
-// first Thursday (Day 4) that sets up Crossing the Line (Sunday Day 7). The Keelson passes the Concord's last relay
-// beacon this way. Past it the charts thin (facts.md, "What the Line means": never danger, only distance; the Keelson goes
+// first Thursday (Day 4) that sets up Crossing the Line (Sunday Day 7). The Dugnad passes the Concord's last relay
+// beacon this way. Past it the charts thin (facts.md, "What the Line means": never danger, only distance; the Dugnad goes
 // "as guests"). Wednesday 18:00 Vance's Mail; Thursday from 07:00 crew chatter; 14:00 the Captain's short address;
 // 14:00-14:30 Dr. Imra Sato at the bow glass with whoever's free, the day shift standing easy. Keys as the events
 // base's: event.lastLight.<what>. Mail is "Subject | body" (the game adds the sender). Status lines 60 or fewer.

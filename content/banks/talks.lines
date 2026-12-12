@@ -1,5 +1,5 @@
 @bank all
-// W3, Keelson talks for RA's talk panel (section 18 REC_TRADS): the speaker's kinds talk.open (they start; {title} the
+// W3, Dugnad talks for RA's talk panel (section 18 REC_TRADS): the speaker's kinds talk.open (they start; {title} the
 // talk), talk.answer (after you ask your question), talk.listen (you just listen). Anyone's fallback; the rota's
 // speakers have their own in their lines files. RA can also open the meetings talk.sato / talk.calder / talk.tomas /
 // talk.esposito-yara / talk.you instead (MEETINGS_BAKED, like any meeting).

@@ -49,12 +49,12 @@ hint: Walk with me. I've done something. Don't make a fuss.
 mem: booked
 flag: rina.exam
 keepsake: a Tiles piece, the one her gran always cheated with
-learn: Rina's booked the qualifying exam at last. The year before the Keelson, she held everything together at home.
+learn: Rina's booked the qualifying exam at last. The year before the Dugnad, she held everything together at home.
 mail: 4320 | First part | Passed the first part. Don't make a fuss. Fine. A small fuss. Rina
 them: I've booked it. The exam. It's in the calendar. I can't take it back. I checked. You can't.
 them: Nandakumar's sitting with me for it. She says she'll bring biscuits. I said that's not how exams work. She said it is now.
 them: I told Gran. Do you know what she said? "Cheat if you have to." She meant every word.   [laugh]
-them: The year before the Keelson, everything at home went wrong at once. All of it. And I was the one holding it together.   [sigh]
+them: The year before the Dugnad, everything at home went wrong at once. All of it. And I was the one holding it together.   [sigh]
 them: I didn't sleep for about a year. Then I came here, and someone said "drink some water", and I did. Stupid. It helped.
 them: That's it. That's the whole story. I've told it once. That's my limit.
 ? choice

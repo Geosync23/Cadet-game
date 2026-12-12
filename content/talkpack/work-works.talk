@@ -131,7 +131,7 @@ cheer: Pell's sleep schedule. It's a classic.
 when: tier>=acquaintance flag:mug !who:halloran-emeka
 them: Your mug's on the end hook. I checked this morning. Still there.
 them: First week, nobody's sure they'll stay. Then your mug's on the rack and that's that.
-ask: When did the Keelson start to feel like your place?
+ask: When did the Dugnad start to feel like your place?
 listen: How long has your mug been up there?
   them: Since my first Friday. Same hook. I'd notice if it moved.   #warm
 listen2: This week. How long's your mug been up?
@@ -301,7 +301,7 @@ cheer: The smell of toast at six.
 == spare-part
 when: tier>=colleague !who:pell
 them: Everyone in Works keeps one thing from a job. A screw, a washer, a bit of wire.
-them: Mine's a fuse from my first job on the Keelson. It blew. I didn't. Proud day.   #funny
+them: Mine's a fuse from my first job on the Dugnad. It blew. I didn't. Proud day.   #funny
 ask: What's the first thing you ever fixed?
 listen: Where do you keep it?
   them: Tucked in my locker door. I tap it on the way out. Every shift.   #warm

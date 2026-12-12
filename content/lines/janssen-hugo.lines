@@ -174,11 +174,11 @@
 
 == goodbye
 ? leaving:you tier>=acquaintance
-- I'm leaving soon. Steady as she goes, eh? Look after the Keelson.
+- I'm leaving soon. Steady as she goes, eh? Look after the Dugnad.
 ? leaving:you tier>=friend
-- Gerald and I will both miss our evenings on the Keelson. Mostly I will. Thank you.   #warm
+- Gerald and I will both miss our evenings on the Dugnad. Mostly I will. Thank you.   #warm
 
 == letter
 - Steady out here. The new helm's a bit heavy. Gerald has a window. He's well. He sends his best. Mostly I do.
 ? tier>=friend
-- Looked out at the stars last night and thought: the Keelson's out there, steady. Hope it's treating you well.
+- Looked out at the stars last night and thought: the Dugnad's out there, steady. Hope it's treating you well.

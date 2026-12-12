@@ -12,7 +12,7 @@
 == quiz.q1.a2
 - The Halcyon
 == quiz.q1.a3
-- The Keelson Junior
+- The Dugnad Junior
 == quiz.q1.a4
 - The big floaty one
 
@@ -47,7 +47,7 @@
 == quiz.q4.a3
 - Twelve
 == quiz.q4.a4
-- None. The Keelson runs on tea.
+- None. The Dugnad runs on tea.
 
 == quiz.q5.text
 - What time is tea break in the Works bay?
@@ -83,7 +83,7 @@
 - Coil three
 
 == quiz.q8.text
-- Who is the Captain of the Keelson?
+- Who is the Captain of the Dugnad?
 == quiz.q8.a1
 - Captain Marrow
 == quiz.q8.a2
@@ -325,7 +325,7 @@
 - On Zeke's scarf
 
 == quiz.q30.text
-- How many shuttles does the Keelson carry?
+- How many shuttles does the Dugnad carry?
 == quiz.q30.a1
 - One: the Tern
 == quiz.q30.a2
@@ -362,7 +362,7 @@
 // answer; never a fail). quiz.done: after the third ({n} = right answers, 0-3; reads right for any score).
 // quiz.done.perfect / quiz.done.zero: optional, for 3 and 0.
 == quiz.open
-- Right. Um. Three questions about the Keelson. No looking at your device.
+- Right. Um. Three questions about the Dugnad. No looking at your device.
 - Quiz time! I wrote these myself. Be kind.   #funny
 - Three questions. I think they're easy. I think.
 == quiz.right

@@ -1,4 +1,4 @@
-# Writing for the Keelson: the writers' guide
+# Writing for the Dugnad: the writers' guide
 
 Everything the crew say lives here, in plain text files. You never touch the game file: the head writer runs
 `content_gen.py`, which bakes these files into the game, and `lines_check.py`, which checks them. **Run
@@ -74,7 +74,7 @@ memory of something you did), `cue` (a reaction to something that happened), `in
 (at your bunk), `note` (left on your bunk), `gift` (thanks for a gift), `about` (about a crewmate they're close to),
 `rep` (your standing with their department), `knownFor`, `week1` (your first week), `smalltalk` (chatter between crew,
 a bubble), `rumour` (how they open with news), `hint` (a moment is ready: "Got a minute? Properly, I mean."),
-`missed` (you missed an appointment), `birthday`, `story.<arc>` (an arc beat), `goodbye` (someone leaving the Keelson),
+`missed` (you missed an appointment), `birthday`, `story.<arc>` (an arc beat), `goodbye` (someone leaving the Dugnad),
 `letter` (Mail from crew who've moved on), `newcomer` (the newcomer you guide asking you things), `host` (guests at
 your cabin, later).
 
@@ -105,7 +105,7 @@ These are the only condition words. `lines_check.py` rejects anything else. Put 
 | `week1:` | `true` during your first week (from the arrival evening until the week is done) | `week1:true` |
 | `leaving:` | `soon`: the speaker is transferring off within 10 days; `you`: this is a goodbye | `leaving:soon` |
 | `newhere` | the speaker arrived within the last 7 days (a bare word, no value) | `newhere` |
-| `moved:<id>` | that crew member has left the Keelson | `moved:okoro` |
+| `moved:<id>` | that crew member has left the Dugnad | `moved:okoro` |
 | `guide:` | `true` while you're guiding a newcomer | `guide:true` |
 | `here:<crewId>` | crew stories (FX21): that crew member is in the scene with the speaker (same room now); `you` always is | `here:torres-zeke` |
 | `myrank:` | crew stories stage 2 (ST1): your own Works rank is this: `junior`, `officer`, `senior`, `specialist` | `myrank:specialist` |

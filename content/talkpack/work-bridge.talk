@@ -9,7 +9,7 @@
 
 == drift
 when: tier>=acquaintance dept:helm !who:lindqvist-isak !moved:lindqvist-isak
-them: You feel a drift in the Keelson before the console shows it. A lean. Like a ship sighing.
+them: You feel a drift in the Dugnad before the console shows it. A lean. Like a ship sighing.
 them: Lindqvist feels it first. Every time. It's uncanny. We've tested it.   #funny
 ask: Is there something you can feel coming, before anyone tells you?
 listen: How did you test it?
@@ -26,7 +26,7 @@ them: Night helm is one hand on the controls and one on a cup of tea. Both very 
 them: The stars hardly move. You watch them anyway. You'd be amazed how much you think.   #warm
 ask: What do you think about, when the work goes quiet?
 listen: Does the tea ever spill?
-  them: Never. Not once. It's a point of pride. The Keelson's a very polite ship.   #funny
+  them: Never. Not once. It's a point of pride. The Dugnad's a very polite ship.   #funny
 listen2: Home, mostly. Does the tea ever spill?
 share: Home. Then whatever's next.
   them: Same. Home first, then the stars. Then home again.   #warm
@@ -61,7 +61,7 @@ cheer: Very fast, with snacks.
 
 == flies-like-spill
 when: tier>=colleague dept:helm !who:raman
-them: Our senior helm officer flies the Keelson like she might spill. Every turn, gentle.
+them: Our senior helm officer flies the Dugnad like she might spill. Every turn, gentle.
 them: I used to think he was being fussy. Then I tried it. Nobody's tea moved. Nobody noticed.   #warm
 ask: Who taught you to do something gently?
 listen: Does he ever fly fast?

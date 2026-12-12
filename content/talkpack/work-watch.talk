@@ -29,7 +29,7 @@ listen: Who's always late?
   them: I couldn't possibly say. Torres. Breakfast. Every day. Ten more minutes with the coils.   #funny
 listen2: If they look lost. Who's always late?
 share: Whether they say hello first.
-  them: Good test. The Keelson passes it, mostly. You did, first day.   #warm
+  them: Good test. The Dugnad passes it, mostly. You did, first day.   #warm
 cheer: Their shoes. Very telling.
   them: Ha. Works boots are the worst. Sorry. Correct, though.   #funny
 
@@ -141,7 +141,7 @@ cheer: The Captain. She notices everything.
 
 == parent-served
 when: tier>=colleague who:dahl-mira|shah-dara
-them: My parent served on the Keelson, years ago. I found the name in an old crew list.
+them: My parent served on the Dugnad, years ago. I found the name in an old crew list.
 them: Two others aboard have the same story. We look at the portrait gallery and wonder.   #warm
 ask: Is there anyone in your family who did a job like yours?
 listen: Did they serve together, do you think?
@@ -199,7 +199,7 @@ them: End of a night round, I write two words in the log. "All present."
 them: Two words. Some nights they're the best two words I know.   #warm
 ask: What's the best thing your work lets you say, at the end of the day?
 listen: Was there ever a night you couldn't?
-  them: Not a real one. A late lift, a lost bunkmate. Found. Always found. That's the Keelson.   #warm
+  them: Not a real one. A late lift, a lost bunkmate. Found. Always found. That's the Dugnad.   #warm
 listen2: "Goodnight." Was there a night you couldn't?
 share: "It's fixed." I love saying that.
   them: Good words, those. We're in the same business, really. "It's fine now."   #warm
@@ -217,7 +217,7 @@ listen2: Sharing my pudding. Do they still remember?
 share: Helping someone find their way.
   them: Then it got passed on. That's the best a kindness can do.   #warm
 cheer: Holding the lift for a stranger.
-  them: That's a good one. Small and kind. That's the Keelson.   #warm
+  them: That's a good one. Small and kind. That's the Dugnad.   #warm
 
 == what-watch-means
 when: tier>=friend !who:holt

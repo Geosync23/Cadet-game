@@ -151,8 +151,8 @@ def part_endgame(g):
     check(r['postFalse'][0] == 0, f"endgame: endgame:false lines never hold after ({r['postFalse']})")
     check(r['say'] in r['egAll'], f"endgame: lineFor picks an endgame greet on Day 36 ({r['say']} not in {len(r['egAll'])} endgame greets)")
     check(r['planOff'] and not r['planOn'] and not r['cross'], f"endgame: a calendar row after Day 35 is planned before you stay, never after; the crossing back itself never closed ({r})")
-    check('home' not in r['next35'].lower() and 'The Keelson is home' in r['next36'] and not r['tab35'] and r['tab36'], f"endgame: What's next and the last page from Day 36 ({r['next35']} | {r['next36']}, tab {r['tab35']} {r['tab36']})")
-    check('The Keelson is home' in r['page'], f"endgame: the last page's words ({r['page']})")
+    check('home' not in r['next35'].lower() and 'The Dugnad is home' in r['next36'] and not r['tab35'] and r['tab36'], f"endgame: What's next and the last page from Day 36 ({r['next35']} | {r['next36']}, tab {r['tab35']} {r['tab36']})")
+    check('The Dugnad is home' in r['page'], f"endgame: the last page's words ({r['page']})")
 
     print('(endgame) the first morning:')
     r = g.ev("""(() => { const out = {}; __at(36, 240); __notes.length = 0; GUIDE.list.length = 0; SHIP.occasions = SHIP.occasions.filter(x => x.id !== 'endFirstMorning');

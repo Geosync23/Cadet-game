@@ -131,7 +131,7 @@ cheer: I run. To breakfast.
 
 == best-air
 topic: ship
-them: The Keelson's air is the best I've worked in. Three years, and nobody's had a chest cough.
+them: The Dugnad's air is the best I've worked in. Three years, and nobody's had a chest cough.
 ask: Have you noticed you sleep better aboard?
 listen: Why is the air so good?
   them: Calder. She'd say the scrubbers. It's Calder.   #warm
@@ -329,7 +329,7 @@ cheer: Only if there are biscuits.
 == eleven-floors
 topic: work
 when: tier>=friend
-them: Before the Keelson I worked in a city hospital. Eleven floors. I knew hardly a name.
+them: Before the Dugnad I worked in a city hospital. Eleven floors. I knew hardly a name.
 them: Here I know all of them. Seventy-five names. I chose that.   #warm
 ask: Would you rather know everyone a little, or a few people well?
 listen: Do you miss the city?

@@ -2,7 +2,7 @@
 // SW2, 0.92.6 item 7(a), week 5 (FX17's shape: Monday 17:45, Works, hands-on, no repairs: Mend-it is cut). Tool night:
 // every 8 weeks from Day 29. Kovac lays every Works tool out on the machine shop benches, in order, and the game is
 // naming each one with your eyes shut. Nothing gets fixed. Kovac hosts (shy, exact, she counts things; Mon is a workday,
-// so she comes straight from shift). Ends 18:30, before the Keelson talk at 19:00.
+// so she comes straight from shift). Ends 18:30, before the Dugnad talk at 19:00.
 k: 712
 title: Tool night
 when: every 8 weeks monday week 5 from day 29

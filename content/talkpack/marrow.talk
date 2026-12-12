@@ -68,7 +68,7 @@ cheer: The ship humming. And a quiet corner.
 == welcome
 first: yes
 topic: crew
-them: Hello. We haven't met properly. I'm Odile Marrow. I command the Keelson.
+them: Hello. We haven't met properly. I'm Odile Marrow. I command the Dugnad.
 them: She's not the biggest ship, or the fastest. She's the kindest I've served on.
 them: Six years in her chair, and she still surprises me most weeks. Kindly, mostly.
 them: I'm up before the bridge watch changes, most mornings. Say hello, if you're up too.
@@ -322,14 +322,14 @@ cheer: The air. Nobody thanks the air.
 == birthday-cards
 topic: home
 when: tier>=friend
-them: My daughter, when small, thought the Keelson was a person. She sent her birthday cards.
-them: "Dear Keelson, happy birthday, please look after Mum." I kept every one.   #warm
+them: My daughter, when small, thought the Dugnad was a person. She sent her birthday cards.
+them: "Dear Dugnad, happy birthday, please look after Mum." I kept every one.   #warm
 ask: What did you believe as a child that you half believe still?
-listen: Did the Keelson look after you?
+listen: Did the Dugnad look after you?
   them: Every day. I don't say that to the bridge. I'll say it to you.   #warm
-listen2: Star wishes. Did the Keelson look after you?
+listen2: Star wishes. Did the Dugnad look after you?
 share: That ships can hear you if you're kind.
-  them: Then we agree, and so did she. I talk to the Keelson most nights. Quietly.   #warm
+  them: Then we agree, and so did she. I talk to the Dugnad most nights. Quietly.   #warm
 cheer: That the lift had a favourite.
   them: It has. It's Pell. It never sticks for Pell. I've seen it.   #funny
 
@@ -394,7 +394,7 @@ cheer: I bake. Badly.
 topic: plans
 when: tier>=close
 them: I think about who'll sit in the chair after me. I can't picture it. Then I can.
-them: And it's fine. Someone careful, who asks questions. The Keelson will make sure of it.
+them: And it's fine. Someone careful, who asks questions. The Dugnad will make sure of it.
 ask: Do you ever think about what comes after this?
 listen: Does it frighten you?
   them: A little. Less than it did. Saying it to you makes it smaller.
@@ -407,7 +407,7 @@ cheer: Lunch. I think about lunch.
 == outlast
 topic: ship
 when: tier>=acquaintance
-them: The Keelson's older than I am, and she'll outlast me. I find that a comfort.
+them: The Dugnad's older than I am, and she'll outlast me. I find that a comfort.
 them: Most nights. Some nights I'd like her to need me a bit more.   #warm
 ask: What's something you hope lasts longer than you?
 listen: Does she need you?
@@ -445,3 +445,18 @@ share: "Bunk." I never said it before.
   them: Ship words stick. In a year you'll say "deck" at home and your family will laugh.   #warm
 cheer: "Blast." From Works, mostly.
   them: The strongest word aboard. Use it wisely. Calder rations hers.   #funny
+
+// (0.99.99, the user 2026-12-12) why she is called that, from the Captain
+== the-name
+topic: ship
+when: tier>=colleague
+them: The Service names survey ships for virtues. Ours was named by a shipwright, for a habit.
+them: A dugnad. Neighbours doing a job no one of them could, then sharing a meal. We kept it.
+ask: What would you have named her, now you know her a little?
+listen: Did the Service mind?
+  them: They asked how to say it. We told them. They still say it wrong. We let them.   #funny
+listen2: I couldn't do better. Did the Service mind?
+share: The same. It fits her.
+  them: It does. I check now and then. It has never once stopped fitting.   #warm
+cheer: The Toast. For the mess.
+  them: A fine name. I shall put it to the Admiral. He is a cat, but he listens.   #funny

@@ -3,7 +3,7 @@
 // keys (see content/banks/event-ionStorm.lines). Mail is "Subject | body", unsigned (the warning is Vance's).
 // Gatherings: event.crossingLine.gather.<id>.<...>; the ceremony is the meeting crossingCeremony.
 == event.crossingLine.mail.warning
-- Tomorrow we cross the Line | Tomorrow at 14:30 the Keelson crosses into the Veyli reach. Beyond it, the Keelson travels as a guest. The horn will sound on every deck. First crossing? The ceremony is in the bow lounge, 14:30. Then the Line supper in the mess at 18:00, in place of the Sunday table. Attendance is not required. It is, however, expected.
+- Tomorrow we cross the Line | Tomorrow at 14:30 the Dugnad crosses into the Veyli reach. Beyond it, the Dugnad travels as a guest. The horn will sound on every deck. First crossing? The ceremony is in the bow lounge, 14:30. Then the Line supper in the mess at 18:00, in place of the Sunday table. Attendance is not required. It is, however, expected.
 == event.crossingLine.status.warning
 - Tomorrow at 14:30 we cross the Line into the Veyli reach.
 // the banner at 14:30, after the horn: the Captain is called in on her day off
@@ -58,7 +58,7 @@
 - The Line supper ran out of seconds in ten minutes. Brennan was thrilled.
 // tap texts: the certificate on your shelf (a keepsake) and the plaque (where EP2 places it; the deck architect's props)
 == event.crossingLine.keepsake
-- Your Line certificate, signed by the Captain: "Crossed into the Veyli reach, Day 7, where the Keelson travels as a guest. This reach knows your name."
+- Your Line certificate, signed by the Captain: "Crossed into the Veyli reach, Day 7, where the Dugnad travels as a guest. This reach knows your name."
 
 // ---- story A, "The one on watch" (event-line plan v2; the user's choice). GUARD RAILS for Tomas (his arc, beats 5
 // and 7): only about missing his crossing; nothing about failing, tests, Holt, or staying.
@@ -68,13 +68,13 @@
 // the plaque (from the night of Day 7), with your answer under the date (flag:line.answer.<answer>);
 // .missed when you weren't at the ceremony (a first-timer answered)
 == event.crossingLine.plaque.proud
-- The CSV Keelson crossed the Line into the Veyli reach, Day 7. "We came a long way. We're glad we did."
+- The CSV Dugnad crossed the Line into the Veyli reach, Day 7. "We came a long way. We're glad we did."
 == event.crossingLine.plaque.watch
-- The CSV Keelson crossed the Line into the Veyli reach, Day 7. "We crossed together, all of us. Even the ones on watch."
+- The CSV Dugnad crossed the Line into the Veyli reach, Day 7. "We crossed together, all of us. Even the ones on watch."
 == event.crossingLine.plaque.punch
-- The CSV Keelson crossed the Line into the Veyli reach, Day 7. "Is this the part with the punch?"
+- The CSV Dugnad crossed the Line into the Veyli reach, Day 7. "Is this the part with the punch?"
 == event.crossingLine.plaque.missed
-- The CSV Keelson crossed the Line into the Veyli reach, Day 7. "We're new, and we're nervous, and we came anyway."
+- The CSV Dugnad crossed the Line into the Veyli reach, Day 7. "We're new, and we're nervous, and we came anyway."
 // the missed-it answer, said by a first-timer in the ceremony when you're not there
 == event.crossingLine.answer.missed
 - We're new, and we're nervous, and we came anyway.
@@ -93,7 +93,7 @@
 - Tomas is on watch, so I've saved him a mug. Don't look at me like that. I'm not soft.
 // the horn's one-line notice (14:30, every deck), and the device's notice (14:15, with "show on map")
 == event.crossingLine.notice.horn
-- The ship's horn: the Keelson has crossed the Line.
+- The ship's horn: the Dugnad has crossed the Line.
 == event.crossingLine.notice.ceremony
 - Crossing the Line: the ceremony in the bow lounge at 14:30. First-timers to the front.
 // FR2 (the Fable review, F1; switch FRP_LINE_ON): the oath's own arrow, and the Captain's Mail when you were not there

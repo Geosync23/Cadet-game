@@ -1,4 +1,4 @@
-# The Keelson: facts (the canon sheet)
+# The Dugnad: facts (the canon sheet)
 
 **Kept by the head writer** (`claude/content`). Read it before you write anyone. If a line would contradict this page or
 the roster, the line is wrong. If you need a fact that isn't here (a new place, a relative, a pet, a past ship), ask the
@@ -13,7 +13,7 @@ in section 20, the meetings in section 18) are canon too: never contradict a bea
 
 ## 1. The ship and the world
 
-- **The ship:** the **CSV Keelson** ("the Keelson"; crew say "she"), a 75-person survey ship of the **Concord Survey Service**,
+- **The ship:** the **CSV Dugnad** ("the Dugnad"; crew say "she"), a 75-person survey ship of the **Concord Survey Service**,
   a peaceful exploration fleet. Long tour of a frontier shared with the **Veyli**. Nobody aboard is a soldier; there
   are no weapons aboard and nobody talks about fighting.
 - **The Concord:** the human union that runs the Survey Service. "The Concord academy" trains officers (the Captain's
@@ -28,16 +28,16 @@ in section 20, the meetings in section 18) are canon too: never contradict a bea
   **Hesper Dock** (a big station-port: market stalls, boats, rain), **Kesh**, **Lisk** (a place: "letters home to Lisk"), **Valo**, **Coriel**,
   **Marra Station** (rebuilt twice; Kim collects its old maps), **New Aberdeen**, **the Ostrander colonies**, **the Tevan belt**, and Tomas's **farm moon** (unnamed: "the farm moon", a sky that is always the same
   grey). Pell's home town and the others not listed are unnamed until a writer needs one: ask.
-- **Out of the windows** (the Keelson's route; the user's pick, 2026-10-20, via EW1): **the Pale Shoals**, a pale smudge of
+- **Out of the windows** (the Dugnad's route; the user's pick, 2026-10-20, via EW1): **the Pale Shoals**, a pale smudge of
   dust behind us ("we left them six weeks ago" on Day 1), and **Tavessa**, a star cluster the Veyli named, dead ahead past
   the Line (crossed into the Veyli reach on Day 7). Raman names both at First Light Cocoa. Ask before adding more.
-- **The Veyli reach:** the Keelson was last in the reach two years ago, on a quiet charting run (nothing happened; never
+- **The Veyli reach:** the Dugnad was last in the reach two years ago, on a quiet charting run (nothing happened; never
   tie an incident to it). So crew aboard under two years are first-timers at the Line (Day 7), and older hands crossed
   then (Pell, for one). Checked by EW1 against Holt's and Saruth's arcs: no clash (Holt's bad day is "years ago, on a
   border patrol", no ship or date; never link the two).
 - **What the Line means** (the user, 2026-10-21, line-q10 A: "guests in someone else's sky"): the Line is where the
   Veyli reach begins. Past it the Concord's charts are thin (a few runs, never a full survey; they grow thin, they
-  don't end), every star already has a Veyli name, and the nearest Concord port is a long way behind. The Keelson travels
+  don't end), every star already has a Veyli name, and the nearest Concord port is a long way behind. The Dugnad travels
   there as a guest (only "as guests": never by anyone's leave, permission or agreement). Help is a long way off (about
   distance, never danger), so the old oath is a promise to each other. Survey's real work of the tour starts there.
 - **Time:** a ship day is 18 waking hours of play; breakfast 07:00-09:00 (the user's playtest notes, patch 1; it was 06:00-09:00 from seat X, playtest 1: the night shift now unwinds for an hour, eats at 07:00, then showers), 09:00 shift, dinner 17:00-20:30 (design-doc). The day shift runs
@@ -285,7 +285,7 @@ player has **no partner** back home, and nothing in a call genders the player. F
 | --- | --- | --- | --- | --- |
 | **Mum** (`mum`) | your mother | she / her | {me}, "chick" (was "pet" before patch 0.92.5) | drives the number nine bus; takes up pottery; turns your old room into her pottery room (your shelf stays); posts you a lopsided mug |
 | **Gran** (`gran`) | Mum's mum; lives with Mum | she / her | {me}, "petal" | records into "the box" ("Is the light on?"); the allotment was **Grandad**'s plot first (he died years ago; gentle, never a scene); her rival **Number Fourteen** (only ever the house number; no name, no pronoun); the village show; a marrow named **the Captain**; a fall by the water butt and a new hip; she recovers and wins first prize |
-| **Jo** (`jo`) | your older sibling | they / them | "kid" | checks forms at the freight office; a stapler called **Steve**; Saturdays at the boatyard by the water with the old boatwright **Wick** (they / them); an apprenticeship; their first boat, **the Little Keelson** |
+| **Jo** (`jo`) | your older sibling | they / them | "kid" | checks forms at the freight office; a stapler called **Steve**; Saturdays at the boatyard by the water with the old boatwright **Wick** (they / them); an apprenticeship; their first boat, **the Little Dugnad** |
 | **Sam** (`sam`) | your best friend since school (you met at seven, on the bench by the school gate); **plainly platonic**: an old friend, never a partner, no romantic "I miss you" | they / them | {me}, "you absolute idiot" (fondly) | reshelves at the library (the trolley with the wonky wheel); the café quiz on Thursdays (your old team, **the Bench**); **Mrs Abbot** at the café; the Sunday story swap |
 
 No romance wording in any `.call` line ("in love", "my love", "darling" are errors there); family warmth ("love you",
@@ -301,7 +301,7 @@ not coincidences. Use them as running jokes and small links between people:
 | Knits scarves for anyone who stands still long enough | Zeke Torres, Mira Dahl, Zainab Kovac | **The knitting circle.** Three knitters, very different: Kovac's are perfect, Dahl's are practical, Torres's are long, lumpy and enthusiastic. They knit together at the tea corner or the junior common room on quiet evenings. Torres is knitting **you** a scarf in Works orange from your first week; it grows. |
 | Is secretly afraid of the lift | Zainab Kovac, Tove Cruz, Davi Keane | **The lift club.** Each thinks they're the only one. They ride the lift like everyone (the game moves everyone by lift: never write that they take the ladder), hold the rail with both hands, and say "Lovely lift." to each other. Kovac's arc is the story of this. |
 | Knows the lyrics to every song in the record cabinet | Zeke Torres, Wen Takahashi, Olu Farouk, Lars Achterberg, Tamsin Haddad | Five people who each say they know every song. They don't agree on the words. An old argument; it flares at the Friday music jam and at quiz night. |
-| Keeps a cactus called Gerald on the windowsill | Hugo Janssen, Tove Cruz, Yara Esposito, Luca Alvarez, Esme Walsh | **Every cactus on the Keelson is called Gerald.** Nobody remembers who started it. Cruz grows the cuttings in the garden and gives them out; the name comes with the plant. |
+| Keeps a cactus called Gerald on the windowsill | Hugo Janssen, Tove Cruz, Yara Esposito, Luca Alvarez, Esme Walsh | **Every cactus on the Dugnad is called Gerald.** Nobody remembers who started it. Cruz grows the cuttings in the garden and gives them out; the name comes with the plant. |
 | Got married just before the tour and counts the days | Bea Silva, Marta Soto, Petra Jovanovic, Lukas Dlamini | Married to people back home (not aboard). They compare their day counts. Nothing romantic is ever shown or said beyond "I miss them" and the count. |
 | Is learning the guitar, badly | Isak Lindqvist, Noor Park, Hamid Larsen, Tamsin Haddad | They learn from the same battered book in the music room and argue about whose turn it is. |
 | Is training for the gym's rowing leaderboard | Isak Lindqvist, Zofia Santos, Signe Moreau | Chasing Vance's name at the top of the board. Vance has moved to the treadmill (roster); they suspect he's scared. |
@@ -309,7 +309,7 @@ not coincidences. Use them as running jokes and small links between people:
 | Bakes on rest days, if Brennan allows it | Emeka Halloran, Chloe Tran, Karin Yilmaz | Brennan allows it one oven at a time and inspects the results. |
 | Is quietly in charge of the lost-property box | Mateo Navarro, Chloe Tran, Arjun Fonseca, Thea Grieve | Each thinks they're the only one in charge. There are four lost-property boxes now, on four decks. |
 | Has a twin on another survey ship | Mateo Navarro, Saad Salo, Bilal Nakamura | Three twins, all on the **Halcyon**. The Halcyon's crew think it's very funny. |
-| Has a parent who served on the Keelson years ago | Oona Zielinski, Mira Dahl, Dara Shah | Their parents may have served together. Nobody's checked. The portrait gallery is where they look. |
+| Has a parent who served on the Dugnad years ago | Oona Zielinski, Mira Dahl, Dara Shah | Their parents may have served together. Nobody's checked. The portrait gallery is where they look. |
 | Keeps a journal of every star they have seen | Wen Takahashi, Farah Rahman, Yara Esposito | They compare journals at observatory night. |
 | Sings in the shower; the whole washroom knows | Quinn Zamora, Orla Ishikawa, Asha Amadi, Carmen Chen, Ivo Madsen | The junior washrooms have a dawn chorus. |
 | Is the best at fixing the coffee machine | Elif Yoon, Maeve Volkov, Dara Shah | Each says so. Works says the coffee machine is Works's job. |
@@ -356,7 +356,7 @@ stories. These are the facts to keep straight.
   lends it. Her first chief taught her everything and never said "well done". Her mug has nothing written on it ("It's a
   mug."). Knows every machine's serial number and nobody's birthday. "Nobody thanks the air. That's how you know it's
   working." Gave up her tea break: there's always one more job on the board.
-- **Tomas Lind** (Watch rating, Bunk 1 berth 1, below the star map; your bunkmate). Joined the Keelson **a week before
+- **Tomas Lind** (Watch rating, Bunk 1 berth 1, below the star map; your bunkmate). Joined the Dugnad **a week before
   you**. Grew up on a farm moon where the sky was always the same grey. The star map taped under the bunk above his, so
   the first thing he sees is somewhere he's never been. Failed the Watch exam once before passing; hasn't told Holt.
   Writes to his **little brother** every week and makes the job sound more exciting than it is. Signed up because he was
@@ -368,7 +368,7 @@ stories. These are the facts to keep straight.
   schedule; talks in his sleep, mostly about engines; can sleep anywhere except at night. A tin of spare screws from every
   ship he's fixed something on. Knows which panel on Deck 5 sticks. His **mum** sends the same three messages every week:
   eat, sleep, call (three of them sit unread). Taught himself engines from an old manual found in a scrapyard. Wants
-  Calder's certification more than anything; scared of the practical. Nearly left the Keelson in his first month; glad
+  Calder's certification more than anything; scared of the practical. Nearly left the Dugnad in his first month; glad
   every day he didn't. **Already told:** music boxes made from the screw tin and a rusted one from the swap meet; his
   music-box show in the Deck 4 music room. **New canon (head writer):** his mum runs a small mending shop at home (kettles,
   radios, coats, anything) with a scrapyard behind it; that's where the manual was.
@@ -382,7 +382,7 @@ stories. These are the facts to keep straight.
 - **Chef Auda Brennan** (galley and mess, cabin 4-05; small, broad, auburn bun, apron, glasses). Warm, fierce in her
   kitchen, generous. Cooks by ear: she listens to the pans. Furious whenever the cold store runs warm. Sends biscuits
   down to the junior wing. Keeps a book of every crew member's favourite dish. Ran a restaurant on **Port Halloran**
-  before the Keelson; left it after a **fire** (nobody was hurt; she says so firmly). The galley's order comforts her.
+  before the Dugnad; left it after a **fire** (nobody was hurt; she says so firmly). The galley's order comforts her.
   Lukas Dlamini covers for her on her days off.
 - **Commander Teo Vance** (XO, cabin 2-X). By the book, every page of it; read the regulations cover to cover, twice.
   Rowed for his academy; taped up the rowing leaderboard; moved to the treadmills to start a new one. Keeps the waiting
@@ -390,7 +390,7 @@ stories. These are the facts to keep straight.
   every rule once, which is why he knows them all. **Two messages from home, unopened.** Leaves the bridge on time now,
   on the Counsellor's advice. **New canon:** writes very bad poems for the ship's newsletter under a pen name, "Gull".
 - **Captain Odile Marrow** (cabin 2-C, the biggest; grey bun, earrings). Patient, curious, quietly funny. Commanded
-  the Keelson for six years; knows every captain in her portrait gallery by name (Varga, Moro, Brenner, and her own
+  the Dugnad for six years; knows every captain in her portrait gallery by name (Varga, Moro, Brenner, and her own
   portrait, which she dislikes). Plays the grand piano late on Thursdays (learnt as a girl, took it up again on her first
   command). Asks every new junior one question about the ship and remembers the answer. The ready room: "Mind the step;
   everyone trips on it." **The Admiral** lives in the ready room and "outranks us all" (canon in the game: never explain
@@ -398,7 +398,7 @@ stories. These are the facts to keep straight.
   about retiring and can't imagine anyone else in the ready room. Started coming to observatory night.
 - **Chief Bram Holt** (Head of Watch, cabin 2-T, next to the Envoy's: he asked for it). Suspicious, dependable,
   gruff; bald, grey moustache, broad. Walks every deck before breakfast, the long way. Served on a border patrol before
-  the Keelson. Distrusts the Veyli because of one bad day years ago, and knows it isn't fair. Only his deputy (**Kofi
+  the Dugnad. Distrusts the Veyli because of one bad day years ago, and knows it isn't fair. Only his deputy (**Kofi
   Mensah**) can make him laugh. Has started to like the Envoy. Took up the gym after shift.
 - **Zainab Kovac** (Works technician, Bunk 6 berth 1; tall, auburn ponytail). Meticulous, shy. Can strip a scrubber in
   ten minutes flat. Knits (the knitting circle: hers are perfect). Secretly afraid of the lift (the lift club: she holds the rail and says "Lovely lift"). Bolts
@@ -524,7 +524,7 @@ introduces them), unless noted.
 | Speaker conditions for overheard: `who:` (A is one of) and `with:` (B is one of), crew ids (dialogue 0.43.8) | everyone | head writer |
 | Femi Rossi and Lucia Ferreira practise Veyli together (Rossi from a phrasebook; Ferreira is better, Rossi louder); Rossi is learning a Veyli song in the music room | Rossi, Ferreira | Writer 2, batch 1 |
 | Rahman is about to log a four hundredth star; Reyes's letters to Lisk run to pages; Moreau gets a mystery with the last page torn out from Achterberg | Works | Writer 2, batch 1 |
-| Raman learnt to fly on a noisy cargo hauler; twenty years on, he checks the model ship before every long turn; Brennan made him a Keelson-shaped cake | Raman | Writer 2, batch 2 |
+| Raman learnt to fly on a noisy cargo hauler; twenty years on, he checks the model ship before every long turn; Brennan made him a Dugnad-shaped cake | Raman | Writer 2, batch 2 |
 | Mori names one tiny rock on each survey after someone aboard (a secret); Achterberg's dad reads him endings on purpose; Ferreira learnt her first language from her gran and her fourth from a cook; Park's boat name is a secret even from her | command, Watch | Writer 2, batch 2 |
 | Kim made Garcia a card that plays a tune; Volkov beat Shah to the coffee machine on Shah's birthday; Nakamura and Garcia argue about planters | Watch | Writer 2, batch 2 |
 | Thirty-one rungs on the ladder from Deck 4 to Deck 5; the Halcyon calls the three twins "the set"; Lukas Dlamini counts down the days to home, the other newlyweds count up from the wedding | the circles | Writer 3, batch 2 |
@@ -535,12 +535,12 @@ introduces them), unless noted.
 | Marrow underlined one word on page forty; her quiz team came third; Mensah bought Holt a cup with a knot on it; Vance's waiting list can move you to eighth | command | Writer 2, batch 5 |
 | Torres came aboard as a junior; his first month, Calder had him on scrubbers; the arrival tour is `week1` lines gated by `flag:walk.<point>.<n>` (shuttle, bay, haulway, stores, works, lift, wing, officers, deck3, servery, call) and `walk.more.<n>`; meetings `introDinner` (`mem:intro.dinner.stars|fixing|unsure`) and `introAsk` | Torres | head writer 3, 0.48.22 |
 | Eklund's and Keane's grans both sent "the one about the goat" (a song); Hart's comic had a duck in it | Works, garden | Writer 2, batch 7 |
-| Pell's mum's shop has a one-station radio and a scrapyard dog; Tomas's brother keeps his letters in a biscuit tin; the Keelson has 22 windows Tomas has counted | Pell, Tomas | Writer 5, batches 1-2 |
+| Pell's mum's shop has a one-station radio and a scrapyard dog; Tomas's brother keeps his letters in a biscuit tin; the Dugnad has 22 windows Tomas has counted | Pell, Tomas | Writer 5, batches 1-2 |
 | A voice card's `thread:` is only for story arcs (`arc:<id>`, the ten story crew); which struggle theme anyone else is on comes from the roster's `thread` (the lead's ruling, 0.48.46); don't write theme names in voice cards | everyone | head writer 3 |
 | Kovac grew up on Marra Station (her roster `home`, roster 0.16.17+); where she's from is no secret, the lift night is (beat 3) | Kovac | head writer 3, with crew designer 3 |
 | **The writing follows the game** (the lead, 0.48.51): never claim what the player will see contradicted. Everyone rides the lift (no crew takes the ladder) and everyone eats breakfast ("skips-breakfast" crew bolt it, eat it standing, or turn up late; they don't miss it) | everyone | head writer 3 |
 | `weekday:` on a rest-day line must match the roster's `rota.offDays` (0 = Monday): check the game's ROSTER, not memory | everyone | head writer, 0.48.11 |
-| Career lines (0.48.61): Calder keeps a note on every tech she's trained (her certified list's sibling); Pell gives a let-go friend a screw from the Keelson "for your tin"; at the send-off Calder "came to check the ramp seals"; Vance's regulation nine is rest (Marrow jokes about it) | Calder, Pell, Marrow | head writer 4 |
+| Career lines (0.48.61): Calder keeps a note on every tech she's trained (her certified list's sibling); Pell gives a let-go friend a screw from the Dugnad "for your tin"; at the send-off Calder "came to check the ramp seals"; Vance's regulation nine is rest (Marrow jokes about it) | Calder, Pell, Marrow | head writer 4 |
 | Calls home are one-sided scenes (the user, 2026-10-17): Mum's pottery teacher **Rolf** (forty years at it; sells her his old wheel; packs "like he's posting a baby"); **Mrs Ellery** next door (the hedge, buys a bowl for her keys); old **Mr Pask** the number nine waits for; Mum's Saturday market stall (after beat 6) | Mum | head writer 4 |
 | Pillar 5 (design-doc "Works progression"): titles **Junior Technician** (Tier 1), **Technician** (Tier 2, Officer), **Senior Technician** (Tier 3), **Engine Specialist** (Tier 4); Works reputation words New, Steady, Reliable, Trusted, Relied on; Torres gives you his old scanner (Day 5, through Calder: he is off on Fridays) with a note "Mine's older than you. Look after it. Z."; the Chief's notes (a page per kind of head-scratcher) | Works | head writer, seat W |
 
@@ -548,12 +548,12 @@ introduces them), unless noted.
 
 - **Where:** between Deck 4 (Quarters) and Deck 5 (Operations). The lift says **R** ("Recreation Deck"); crew say
   **"the rec dec"** (their nickname, in speech only). Written texts (lead 18): signs and formal texts "Recreation
-  Deck" (the directory: "Recreation Deck (R)"); narration, Mail, news and UI mid-sentence "the rec deck". Never "Deck 7" (that's only the code's number). It went in at the Keelson's **last refit**, between
+  Deck" (the directory: "Recreation Deck (R)"); narration, Mail, news and UI mid-sentence "the rec deck". Never "Deck 7" (that's only the code's number). It went in at the Dugnad's **last refit**, between
   two old decks, which is why it has a letter: **"They ran out of numbers."** Seven decks in all now.
 - **Open 06:00 to midnight**; closed for quiet overnight (it lies under Deck 4's officers' corridor).
 - **Rooms:** the **auditorium** (76 violet seats, a stage with the stars behind; the music room is right above it),
   the **Lightdisc court** (glowing lines, a force-field net, a scoreboard) and its **stands**, the **pool** (four short
-  lanes under the hull windows, the Keelson in mosaic on the bottom), the **river hall** (a slow channel and white water,
+  lanes under the hull windows, the Dugnad in mosaic on the bottom), the **river hall** (a slow channel and white water,
   kayaks from the dock, a pebble beach, the **climbing wall**: four routes in red, yellow, blue and green holds, an
   auto-belay each, a **brass bell** at the top), the **float room** (a fifth of a g, coral padding, slow light orbs),
   the foyer (the season's **bell board**, the **Cup board**), kit hire (self-serve; a lone flipper on the counter),
@@ -566,5 +566,5 @@ introduces them), unless noted.
   twice this week, for his back); the Counsellor prescribes the float room ("Twenty minutes. Counsellor's orders.").
 - **Traditions there:** Winner Stays On (Sun), the Lightdisc Cup (every 4 weeks), Dawn swim (Tue, Thu, Rina), Paddle
   club (Wed, Holt), the river regatta (every 4 weeks), Wall night (Tue, Tomas belays), Float hour (Wed, Matthias Oduya),
-  Slow stretch (Sun 08:00, Dr. Nandakumar), Keelson talks (Mon, Thu), film night (Sat; moves from the junior common room after
+  Slow stretch (Sun 08:00, Dr. Nandakumar), Dugnad talks (Mon, Thu), film night (Sat; moves from the junior common room after
   the first all-hands), talent night (every 4 weeks, Lucia Ferreira hosts, Maeve on lights), the Captain's all-hands.

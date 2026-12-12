@@ -75,13 +75,13 @@ listen: What was on your street?
   them: A shop that sold everything badly. I loved it.   #funny
 listen2: The corner shop. What was on your street?
 share: The people. Everyone knew everyone.
-  them: Like the Keelson, then. Seventy-odd people who know your business.   #funny
+  them: Like the Dugnad, then. Seventy-odd people who know your business.   #funny
 cheer: The shortcut to the bakery. Vital.
   them: Priorities. Good. Brennan does the bread here.   #funny
 
 == both-homes
 when: tier>=colleague rank:junior
-them: Is it odd that the Keelson feels like home now? Both at once?
+them: Is it odd that the Dugnad feels like home now? Both at once?
 them: I said "home" about my bunk the other day. Without thinking.
 ask: Does the ship feel like home yet, for you?
 listen: When did it change for you?

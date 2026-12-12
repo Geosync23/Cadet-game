@@ -1,5 +1,5 @@
 @voice lindqvist-isak
-// Writer (command: helm), from the roster. Isak Lindqvist, helm officer, days. Can feel a drift in the Keelson's course
+// Writer (command: helm), from the roster. Isak Lindqvist, helm officer, days. Can feel a drift in the Dugnad's course
 // before the console shows it.
 //
 // HOW HE TALKS: restless, quick, a bit impatient; sentences that start before the last one finished. Stubborn about
@@ -12,7 +12,7 @@
 // board, and suspecting Vance moved to the treadmill out of fear.
 tpl: playful
 talk: Restless and quick; talks about the helm in feelings ("she's pulling left"); stubborn about small things; challenges you.
-cares: the Keelson's course | the rowing leaderboard | the guitar, whatever anyone says
+cares: the Dugnad's course | the rowing leaderboard | the guitar, whatever anyone says
 jokes: chasing Vance's name on the rowing board, and suspecting Vance is scared | it's always his turn with the guitar book, he says
 hi: Hey | Oh, hey | Hi
 bye: Off I go | See you | Gotta move

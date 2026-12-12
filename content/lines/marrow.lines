@@ -250,7 +250,7 @@
 
 == cue
 ? cue:event.ionStorm.onset
-- Storm's here. Stay at your post. Stay calm. The Keelson's been through worse.
+- Storm's here. Stay at your post. Stay calm. The Dugnad's been through worse.
 ? cue:event.ionStorm.afterglow
 - Storm's passed. Everyone safe. That's all I ever want to say after.
 ? cue:tradition.harvest
@@ -392,15 +392,15 @@
 
 == goodbye
 ? leaving:you tier>=acquaintance
-- I'm leaving the Keelson, cadet. I remember your answer. I always will.
+- I'm leaving the Dugnad, cadet. I remember your answer. I always will.
 ? leaving:you tier>=colleague
 - You're on page forty of my little book. It comes with me. Look after her, {me}.   #warm
 ? leaving:you tier>=friend
-- The Keelson's in good hands. Some of them are yours. Thank you. Mind the step.   #warm
+- The Dugnad's in good hands. Some of them are yours. Thank you. Mind the step.   #warm
 
 == letter
 - My new ready room has no step. I keep tripping on nothing. Say hello to the gallery for me.   #funny
-- I read page forty again tonight. The word I underlined still fits. I hope the Keelson's well. Mind the step.
+- I read page forty again tonight. The word I underlined still fits. I hope the Dugnad's well. Mind the step.
 ? tier>=friend
 - Someone here asked me what the Admiral is. I told them he outranks us all. Some things travel. Hello to everyone.   #funny
 
@@ -422,7 +422,7 @@
 ? trad:harvest
 - Harvest morning. I like the garden on a picking day. Everyone's hands are busy.
 ? trad:hull-lights
-- Hull lights. Every four weeks the Keelson shows herself off. I think she's earned it.   #warm
+- Hull lights. Every four weeks the Dugnad shows herself off. I think she's earned it.   #warm
 ? trad:founding
 - Founding Day. I say a few words. Not many. Then cake, which is why everyone came.   #funny
 ? trad:quiet-watch tier>=friend

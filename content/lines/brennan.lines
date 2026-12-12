@@ -488,9 +488,9 @@
 
 == letter
 - New galley. The ovens run hot and the stew's too shy. I'm fixing both. Eat something, love.   #funny
-- They don't listen to the pans here. I'm teaching them. Slowly. Tell Lukas the bread rose better on the Keelson. Tell him it's the ovens, not him.
+- They don't listen to the pans here. I'm teaching them. Slowly. Tell Lukas the bread rose better on the Dugnad. Tell him it's the ovens, not him.
 ? tier>=friend
-- Made the Keelson's Sunday bread here. Didn't taste the same. It's the company, love. Write and tell me what you're eating. Properly, mind.   #warm
+- Made the Dugnad's Sunday bread here. Didn't taste the same. It's the company, love. Write and tell me what you're eating. Properly, mind.   #warm
 
 // Writer 5, batch 6: seasons and traditions (the game's ids: running Mon, quiz Thu, works-tea and jam Fri, film and
 // observatory-night Sat, market (the swap meet) Sun, harvest (harvest morning), hull-lights, founding (day 100),
@@ -578,7 +578,7 @@
 == smalltalk
 - Towels, love! Towels!   #funny
 
-// W3, Keelson talks (RA's talk panel): when they give a talk
+// W3, Dugnad talks (RA's talk panel): when they give a talk
 == talk.open
 - Hello, loves. Tonight: {title}. Three jars. Sniff, don't lick.
 == talk.answer

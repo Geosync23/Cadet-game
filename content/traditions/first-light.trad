@@ -1,7 +1,7 @@
 @tradition first-light
 // First Light Cocoa (the user's pick, 2026-10-20; patch plan #26, plans/patch-plan-first-light-cocoa.md): once, on your
 // first Monday, after Gym club. The bow lounge dims; Dev Raman (who flew you in) shows the crew through the big windows
-// where the Keelson has been and where she's heading; cocoa goes round (a free mug for you: #30); three long-serving crew
+// where the Dugnad has been and where she's heading; cocoa goes round (a free mug for you: #30); three long-serving crew
 // each give the tip they wish they'd had on their first day; then this season's arrivals say one thing they've noticed,
 // and you pick yours (the meeting firstLightCocoa, started by section 15's flcJoin when you join; three tips of five per
 // save). A one-off, so it never clashes with a weekly Monday. Loaded only with the patch switch (FLC_ON, ?firstlight).
