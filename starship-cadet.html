@@ -14690,6 +14690,7 @@ const PLAYER_TAPS = [];                                  // other sections' taps
 // an item was tapped (section 11): start its activity, or return false to let the tap do what it always did
 function playerTap(it, at, point) {
   if (queueHeld()) return true;                          // in the line: ask first (0.28.31)
+  if (/job board/i.test(it.t) && typeof beam97BoardOff === 'function' && beam97BoardOff()) return true;   // (0.99.97, BEAM97_BOARD_ON) Name on the beam is waiting for your name: the board beside it takes no taps till it is painted
   if (SHIP.player.tray && /^servery$/i.test(it.t)) { toast(it.t, 'You already have your tray. Find a seat and tap it to eat.'); return true; }
   if (bunkTap(it, at)) return true;                      // a friend's note on your bunk (0.28.25)
   if (cartTap(it, at)) return true;                      // a restock job: the hover cart (below)
@@ -15265,9 +15266,10 @@ const BAR_Y = 1.95;                                      // over the stand-in's 
 let BAR_TXT = '';
 function actProgress(A = ACT) {
   if (!A || A.phase !== 'do' || !A.body) return null;
-  const title = A.def.title || A.o.title || '';
+  const beam = !!A.o.beam && BEAM97_BAR_ON;              // (0.99.97) painting your name on the beam: its bar too (its act ends by `until`, so it had none)
+  const title = beam ? 'Painting your name' : A.def.title || A.o.title || '';
   if (A.kind === 'queue') return null;                    // no countdown in the queue (0.28.30): its turn is only an estimate
-  if (A.def.until || !(A.def.mins > 0)) return null;
+  if (A.def.until && !beam || !(A.def.mins > 0)) return null;
   const tk = A.kind === 'eat' && typeof CHAT !== 'undefined' && CHAT && CHAT.talk && !CHAT.talk.end ? CHAT : null;   // talking while you eat: one bar for both (playtest 1)
   return { title: tk ? 'Eating, talking with ' + shortName(tk.p) : title, frac: Math.max(0, Math.min(1, A.done / A.def.mins)), left: Math.max(0, (A.def.mins - A.done) / needEffects().task) };
 }
@@ -47911,6 +47913,15 @@ function trad97LeadTap(a) {
   }
   return false;
 }
+// (0.99.97, BEAM97_LABEL_ON) this one of the crew has a speech bubble up: their leader's badge waits (it sat over the words)
+const tj97Speaking = A => typeof bubbles !== 'undefined' && bubbles.list.some(b => b.t > 0 && (b.who === A.h || b.who === A));
+// (0.99.97, BEAM97_BOARD_ON) the beam is waiting for your name, or you are painting it: the job board beside it takes no taps
+function beam97BoardOff() {
+  if (!BEAM97_BOARD_ON || typeof deckDef === 'undefined' || deckDef.num !== 5) return false;
+  const A = typeof ACT !== 'undefined' ? ACT : null;
+  if (A && A.o && A.o.beam) return !A.o.painted;
+  return beamOn() && !SHIP.events.joined.includes(TJ_NOW.key);
+}
 // the marker over the leader's head (once a frame): a small badge, DOM only
 let TJ_MARK = null; const tjV = new THREE.Vector3();
 function tradJoinFrame() {
@@ -47925,7 +47936,7 @@ function tradJoinFrame() {
   }
   const txt = '\u2605 ' + tjFirst(TJ_NOW.lead); if (TJ_MARK.textContent !== txt) TJ_MARK.textContent = txt;
   tjV.set(A.x, (A.y || 0) + (A.pose === 'sit' || /^sit/.test(A.pose || '') ? 1.55 : 2.1), A.z).project(camera);
-  const vis = tjV.z < 1 && Math.abs(tjV.x) < 1.05 && Math.abs(tjV.y) < 1.05;
+  const vis = tjV.z < 1 && Math.abs(tjV.x) < 1.05 && Math.abs(tjV.y) < 1.05 && !(BEAM97_LABEL_ON && tj97Speaking(A));
   TJ_MARK.style.display = vis ? 'block' : 'none';
   if (vis) TJ_MARK.style.transform = 'translate(' + Math.round((tjV.x + 1) * innerWidth / 2) + 'px,' + Math.round((1 - tjV.y) * innerHeight / 2 - 6) + 'px) translate(-50%,-100%)';
 }
@@ -50861,7 +50872,7 @@ function tjMarks995() {
     const c = others[k]; if (!c) { el.style.display = 'none'; return; }
     const A = c.agent, txt = '\u2605 ' + tjFirst(c.lead); if (el.textContent !== txt) el.textContent = txt;
     tjV.set(A.x, (A.y || 0) + (A.pose === 'sit' || /^sit/.test(A.pose || '') ? 1.55 : 2.1), A.z).project(camera);
-    const vis = tjV.z < 1 && Math.abs(tjV.x) < 1.05 && Math.abs(tjV.y) < 1.05;
+    const vis = tjV.z < 1 && Math.abs(tjV.x) < 1.05 && Math.abs(tjV.y) < 1.05 && !(BEAM97_LABEL_ON && tj97Speaking(A));
     el.style.display = vis ? 'block' : 'none';
     if (vis) el.style.transform = 'translate(' + Math.round((tjV.x + 1) * innerWidth / 2) + 'px,' + Math.round((1 - tjV.y) * innerHeight / 2 - 6) + 'px) translate(-50%,-100%)';
   });
@@ -57870,6 +57881,12 @@ const TRAD97_LEAD_ON = true;
 // mornings are covered and the first laundry falls due on Day 2's evening (when Zeke reminds you). The wardrobe's words say which
 // spare it is (clothes.spare.more, clothes.spare.last). A save from before, not yet changed since arriving, gets the second outfit.
 const CLOTHES97_ON = true;
+// (0.99.97, the user, on Name on the beam) BEAM97_LABEL_ON: a tradition leader's name badge (the star over their head) is put away
+// while they have a speech bubble up, so it never covers their words (every leader, not only Zeke at the beam).
+// BEAM97_BOARD_ON: from the moment the beam can be tapped for your name until it is painted (or the event ends), a tap on the Works
+// bay's job board does nothing (no card, no walk), so a slip of the finger cannot open it; after that the board is as before.
+// BEAM97_BAR_ON: painting your name shows the activity bar ("Painting your name") filling over the minutes it takes.
+const BEAM97_LABEL_ON = true, BEAM97_BOARD_ON = true, BEAM97_BAR_ON = true;
 const ARR94_SIT_NEAR = 9;                                  // m from your table's tile: anywhere in that end of the mess hall
 const INTRO_STEPS = [
   { id: 'manifest', day: 0, at: 17 * 60 + 15, who: null, mode: 'free', where: 'the shuttle manifest',
