@@ -16,6 +16,13 @@
 == clothes.spare
 - Your one spare outfit. The rest of your kit comes up from stores.
 
+// 0.99.97 (the user: "we ran out of clothes on day 1"): you arrive with two spare outfits. Day 1's change, then Day 2's
+== clothes.spare.more
+- One spare outfit left in here. The rest of your kit comes up from stores.
+
+== clothes.spare.last
+- That was your last spare outfit. The rest of your kit comes up from stores.
+
 == clothes.stale
 - You're in yesterday's clothes.
 

@@ -34253,6 +34253,10 @@ const LINES = JSON.parse([
   '{"text":"I did that my first week too. The laundry\'s not scary.","id":"1wl7jja","flag":"clothes.stale"}]',
   ',"clothes.spare":[',
   '{"text":"Your one spare outfit. The rest of your kit comes up from stores.","id":"1wi2ihz"}]',
+  ',"clothes.spare.last":[',
+  '{"text":"That was your last spare outfit. The rest of your kit comes up from stores.","id":"1wea299"}]',
+  ',"clothes.spare.more":[',
+  '{"text":"One spare outfit left in here. The rest of your kit comes up from stores.","id":"1qnkrzx"}]',
   ',"clothes.stale":[',
   '{"text":"You\'re in yesterday\'s clothes.","id":"1l3uqw7"}]',
   ',"clothes.tip.grubby":[',
@@ -57857,6 +57861,10 @@ const TRK95_ON = true;
 // is on you join in, once you have joined nothing. Also First Light Cocoa: if your hands were full when you joined, the free mug is
 // yours as soon as they are free while it is still on (saved: the flag firstlight.mug97 holds the day it is owed). Off: as before.
 const TRAD97_LEAD_ON = true;
+// (0.99.97, the user: "we ran out of clothes on day 1") CLOTHES97_ON: you arrive with two spare outfits, not one, so Day 1 and Day 2
+// mornings are covered and the first laundry falls due on Day 2's evening (when Zeke reminds you). The wardrobe's words say which
+// spare it is (clothes.spare.more, clothes.spare.last). A save from before, not yet changed since arriving, gets the second outfit.
+const CLOTHES97_ON = true;
 const ARR94_SIT_NEAR = 9;                                  // m from your table's tile: anywhere in that end of the mess hall
 const INTRO_STEPS = [
   { id: 'manifest', day: 0, at: 17 * 60 + 15, who: null, mode: 'free', where: 'the shuttle manifest',
@@ -58979,7 +58987,7 @@ function introTick() {
 //   hamper: null | { state: 'dirty' | 'washing' | 'clean', at: 'hands' | 'floor' | 'washer', deck, x, z, washer, until, done }
 // Nothing here calls R(); the set-down hamper's look is made the first time it's needed (existing materials only).
 // =====================================================================
-const CLOTHES_FULL = 5, CLOTHES_SPARE = 1, CLOTHES_LATE = 10 * 60, CLOTHES_NIGHT = 22 * 60, CLOTHES_DRAIN = 1.6, WASH_MINS = 30;
+const CLOTHES_FULL = 5, CLOTHES_SPARE = CLOTHES97_ON ? 2 : 1, CLOTHES_LATE = 10 * 60, CLOTHES_NIGHT = 22 * 60, CLOTHES_DRAIN = 1.6, WASH_MINS = 30;
 const HAMPER_NEAR = .6, WARDROBE_NEAR = .6;
 let CLOTHES_ON = !NOSAVE || URL_FLAGS.has('clothes');
 const clothesBlank = full => ({ clean: full ? CLOTHES_FULL : CLOTHES_SPARE, changed: full ? -1 : 0, kit: !!full, hamper: null, said: {}, told: -1, grime: 0 });
@@ -58992,6 +59000,7 @@ function clothesLoad(s) {
   if (Number.isInteger(x.told)) C.told = x.told;
   if (Number.isInteger(x.coll)) C.coll = x.coll;           // (S6-3) the day your laundry was collected from Deck 2
   C.kit = x.kit !== false;
+  if (CLOTHES97_ON && !C.kit && C.clean === 1 && C.changed === 0) C.clean = CLOTHES_SPARE;   // (0.99.97) an arrival saved before the second spare outfit, not yet changed: it is in the wardrobe too
   C.grime = isFinite(x.grime) ? grimeRound(x.grime) : 0;   // an older save: clean (0.42.46)
   if (x.said && typeof x.said === 'object') for (const k in x.said) if (isFinite(x.said[k])) C.said[k] = +x.said[k];
   const h = x.hamper;
@@ -59136,7 +59145,8 @@ function wardrobeUse() {
   if (C.clean > 0) {                                     // (grubby: always, even if you changed today)
     C.clean--; C.changed = today; C.grime = 0; uniformWatch(); simAct('clothes'); clothesFresh();
     const fresh = clothesText('clothes.changed', {}, 'You change into clean clothes.'), spare = !C.kit && !C.clean;
-    actStart('clothes', null, { title: 'Wardrobe', after: fresh + ' ' + (spare ? clothesText('clothes.spare', {}, 'Your one spare outfit. The rest of your kit comes up from stores.')
+    actStart('clothes', null, { title: 'Wardrobe', after: fresh + ' ' + (CLOTHES97_ON && !C.kit ? (C.clean ? clothesText('clothes.spare.more', {}, 'One spare outfit left in here. The rest of your kit comes up from stores.') : clothesText('clothes.spare.last', {}, 'That was your last spare outfit. The rest of your kit comes up from stores.'))   // (0.99.97) two spares: which one this was
+      : spare ? clothesText('clothes.spare', {}, 'Your one spare outfit. The rest of your kit comes up from stores.')
       : C.clean ? clothesText('clothes.left', { n: C.clean }, clothesLeft(C.clean)[0].toUpperCase() + clothesLeft(C.clean).slice(1) + '.') : 'That was your last clean set.') + (C.clean ? '' : ' Do your laundry before tomorrow: tap the wardrobe again for your hamper.') });
     return;
   }
