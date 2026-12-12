@@ -17863,6 +17863,22 @@ function ixLiftPanel() {
   for (const q of IX_LIFT.its) { const d = Math.hypot(q.x - p.x, q.z - p.z) + (typeof isShown === 'function' && !isShown(q.hit) ? 100 : 0); if (d < bd) { bd = d; best = q; } }   // a hidden one only if none shows
   return best;
 }
+const IX_LPIN = { x: 0, y: 0, t: -1e9, hit: null };
+// (0.99.100, LIFTPIN100_ON; the user: "the hitbox on the elevator panel... it seems to only work where the text is") while the arrow
+// says "Tap the lift" (the goal is on another deck), a tap whose line passes through a lift panel's tap box, or that lands on the
+// pin or its label over the panel, is the panel's, before anyone standing in front of it (Zeke on the tour) or anything nearer the
+// camera can take it. Section 11's deck tap asks first. Off: as before (the panel only when nothing nearer was under the finger).
+function lift100Tap(cx, cy) {
+  if (!LIFTPIN100_ON || typeof goalNow !== 'function' || typeof deckDef === 'undefined' || !deckDef || typeof enterLift !== 'function') return false;
+  const g = goalNow(); if (!g || g.deck === deckDef.num) return false;
+  const its = ITEMS.filter(i => i.lift && i.hit && isShown(i.hit)); if (!its.length) return false;
+  ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+  const hs = ray.intersectObjects(its.map(i => i.hit), false); let it = hs.length ? its.find(i => i.hit === hs[0].object) : null;
+  if (!it && performance.now() - IX_LPIN.t < 500 && Math.abs(cx - IX_LPIN.x) < 110 && cy - IX_LPIN.y > -52 && cy - IX_LPIN.y < 42) it = its.find(i => i.hit === IX_LPIN.hit) || null;
+  if (!it) return false;
+  if (typeof jobHere === 'function') { const jh = jobHere({ x: Infinity, z: Infinity }, true); if (jh && jh.go()) return true; }   // your job's stop in front of the lift first, as a tap on the panel itself does
+  enterLift(); return true;
+}
 const IX_PIN = { x: 0, y: 0, t: -1e9 };                   // the pin on screen this frame (FX3: a tap there is your job's, over someone standing on the stop)
 // FX5 (RV10, 320 wide: Calder in Booth 1, the pin on Booth 2 over her, so the tap opened her card): a tap at the pin of an
 // arrow on a call booth (Day 0's call-home arrow, the Tracked row) is a tap on that booth, as fix 19's is your job's stop
@@ -17898,6 +17914,7 @@ function ixFrame() {
   const x = on ? sx : W2 + dx * k, y = on ? sy : H2 + dy * k;
   el.hidden = false; el.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
   if (on && here) { IX_PIN.x = x; IX_PIN.y = y; IX_PIN.t = performance.now(); }   // where the pin is drawn, for section 11's tap (FX3)
+  if (on && !here && w.hit) { IX_LPIN.x = x; IX_LPIN.y = y; IX_LPIN.t = performance.now(); IX_LPIN.hit = w.hit; }   // (0.99.100, LIFTPIN100_ON) the "Tap the lift" pin over a lift panel
   arr.style.display = on ? 'none' : ''; pin.style.display = on ? '' : 'none';
   if (FRP_LEAD_ON) { const ld = frpLeadGoalIs(g) && (!here || Math.hypot(w.x - player.obj.position.x, w.z - player.obj.position.z) > FRP_LEAD_NEAR); if (el.classList.contains('lead') !== ld) el.classList.toggle('lead', ld); }   // FR2 (F5): beside them the pin lets the tap through to them
   const tp = on && here && !!w.it; if (el.classList.contains('tap') !== tp) el.classList.toggle('tap', tp);   // the pin over an item takes a tap (fresh-eyes 38)
@@ -58016,7 +58033,7 @@ const ARR94_MEAL_ON = true;
 // goodnight done, any step missed, a reload during her welcome, the intro over, a later day), and stays lifted (soc:free, saved).
 // LIFT96_HIT_ON: the lift car's control panels take a tap a little wider than before (.8 m across, was .5) (the tap box only: nothing drawn changes).
 const SOC96_ON = true, LIFT96_HIT_ON = true;
-const LIFT100_HIT_ON = true;                            // (0.99.100, the user: "still not quite big enough") the lift car's panels take a tap 1.2 m across and 1.7 m tall (were .8 by 1.2); the tap box only, nothing drawn changes
+const LIFT100_HIT_ON = true, LIFTPIN100_ON = true;                            // (0.99.100, the user: "still not quite big enough") the lift car's panels take a tap 1.2 m across and 1.7 m tall (were .8 by 1.2); the tap box only, nothing drawn changes
 function soc96Locked() {
   if (!SOC96_ON || typeof introOn !== 'function' || !introOn()) return false;
   const I = SHIP.intro; if (!I || !I.step || SHIP.time.day !== 0) return false;
@@ -75810,6 +75827,7 @@ function tap(cx, cy) {
   // FX3 (arrows_check's week, Day 8: Calder beside the second puddle, or someone crossing it, took every tap there as a chat):
   // someone near the tap on screen, and the tap is on the arrow's pin or beside them, not on them, with your job's stop
   // under it: the job. A tap on the person themselves, away from the pin, still talks to them
+  if (typeof lift100Tap === 'function' && lift100Tap(cx, cy)) return;   // (0.99.100) the arrow says "Tap the lift": the panel under the finger, or under the pin and its label, first
   const near = typeof jobSpotTap === 'function' && crewAtScreen(cx, cy);
   const atPin = typeof IX_PIN !== 'undefined' && performance.now() - IX_PIN.t < 500 && Math.hypot(IX_PIN.x - cx, IX_PIN.y - cy) < CREW_PIN_PX;
   const onThem = near && [.5, 1, 1.4].some(hy => { _cp.set(near.x, near.y + hy, near.z).project(camera); return Math.hypot((_cp.x + 1) / 2 * innerWidth - cx, (1 - _cp.y) / 2 * innerHeight - cy) < CREW_ON_PX; });
