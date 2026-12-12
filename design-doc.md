@@ -637,6 +637,16 @@ What makes it interesting:
 
 **The tracker and the traditions, taught twice** (the user, 2026-12-11; 0.99.95-review). The first night, after the call home, two short tip cards touch on the Schedule tracker and on ship traditions: the tracker shows everything coming up, most of it is not expected of you, the crew's traditions are there to join if you like (Sunrise stretch tomorrow as the example). The first morning before work, five cards go into depth: how to open the tracker, that tapping a line gives an arrow, the heads-ups 15 minutes ahead and where to change them, what traditions are for, and that work is the one thing expected of you. The tracker button glows both times until it is opened.
 
+**Graphics: Low / Medium / High** (the user, 2026-12-11 and 12; first built in 0.99.100-review). One game, one setting, switching
+live during play, stored on the phone (not in the save), shown at the top of Settings on the main menu and on the device. High is
+the game exactly as it was: same picture, no frame limit. Medium: a little less sharp (about 28% fewer dots), shadows from a
+half-size shadow picture (the user's pick "B" from the example pictures), frosted glass kept on panels only. Low: less sharp again
+(about 61% fewer dots), half-size shadows redrawn on every second frame (the user's pick "D", with the half-size picture added so Low
+is never heavier than Medium: the user agreed), plain glass, and a 60 limit on fast screens until the player chooses. A separate Frame
+rate limit row (Screen's own rate / 60 / 30) stays the player's choice. Show frame rate puts a small reader under the top-right
+buttons; a live line under the Graphics row always shows it while Settings is open. Text, buttons and sound are the same at every
+level. Still to come: lighter crew bodies at a distance on Medium and Low, and Low easing its sharpness by itself under strain.
+
 **The ship's name** (the user, 2026-12-12; 0.99.99-review). The ship is the **CSV Dugnad**, said DOOG-nahd, not the Wren. A
 dugnad is the Norwegian custom of everyone turning out, unpaid, to do a shared job, and then eating together: working together and
 then sharing a meal is the heart of the game, so the name says what the ship is. People explain early how it is said (Zeke at the

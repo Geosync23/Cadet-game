@@ -25,6 +25,7 @@ A cozy starship-life sim: a single-file three.js game (`starship-cadet.html`) se
 - `robust_check.py`: the safety nets (FR1's review fixes, each on a copy with its switch on and a planted fault): one bad frame doesn't stop the game and a run of them brings a card; an unreadable save is kept and offered in the Saves app; refused storage is said; no three.js is said on the title; four damaged saves load; eventsOn's answers and the walls' uploads; two tabs (about 8 minutes).
 - `title_check.py`: the title screen (section 30, the crew terminal) on a switched-on copy: the early paint, the hold, Continue, New game's question, Settings and Saves, the controller, reduced motion, landscape; none of it with the switch off.
 - `interactions_check.py`: checks the places you can use, the job board and the goal pointer.
+- `gfx_check.py`: checks the Graphics setting (Low, Medium, High), the frame rate limit and the frame-rate reader: each level sets what it should, High comes back pixel-identical, the settings are stored on the phone.
 - `bubble_check.py`: speech bubbles at phone size with uneven frames: they follow their speaker without shaking, jumping or swapping sides.
 - `devmode_check.py`: checks Dev mode (section 25, `#dev`): nothing without the Dev link, the real save untouched, Undo, Mark, the Dev clock, Take me to.
 - `dev_arrow_check.py`: Dev mode's career arrow: none without #dev, the right next step through the first career steps, drawn apart from the game's arrow, Show/Hide.
