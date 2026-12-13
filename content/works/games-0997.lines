@@ -46,7 +46,7 @@
 == tiles.night.playReply
 - Good. Next round you're at a board. Win, and you meet the winners.
 == tiles.night.watchReply
-- Pull up a chair. Tap me if you want a game.
+- Pull up a chair. Talk to me if you want a game.
 == tiles.night.next
 - You're in the next round of Tiles night. It starts at {time}; stay in the lounge.
 == tiles.night.seat
@@ -86,7 +86,7 @@
 == wso.playReply
 - You're next. When the bell goes, it's you against whoever's on.
 == wso.watchReply
-- Fair enough. Tap me when you fancy a game.
+- Fair enough. Talk to me when you fancy a game.
 == wso.up
 - The bell rings. You're up against {name}.
 == wso.stay
