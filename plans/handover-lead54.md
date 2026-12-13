@@ -1,0 +1,56 @@
+# Handover: lead 54 (written Dec 13, early morning Eastern)
+
+Read CLAUDE.md, this note, then TEAM.md (last entries). Lead 53's note (plans/handover-lead53.md) still holds for anything not repeated here.
+
+## Role, branches, builds
+- Lead. Notes on `claude/lead-54` (this worktree, /home/user/Cadet-game). Never push to main or integration. Never `git add -A`. No pull request unless asked. All helpers Fable 5.2.
+- The work in hand is **0.99.101-review** on `claude/u101` (worktree /home/user/u101, branched from `claude/gfx` = 0.99.100-review). Head when this was written: `93eeef21` (pushed), plus one branch still out: `claude/u101-eve` (worktree /home/user/u101-eve).
+- Published: the two Review links are still 0.99.100-review (Version 6 each). The graphics preview link https://claude.ai/artifact/46rzcnzJNK9nVYcYNRJuQT is at Version 12 = 0.99.101-review up to `93eeef21`, with the preview-only reset button (that button never goes to the Review links).
+- An Android app was built from `93eeef21` at the user's explicit request (before checks, their choice) and sent to them. It is now one change behind.
+
+## What 0.99.101 holds (each behind its own switch, 30 so far)
+EATTALK101, TRAY101, BED101, DLGLIST101, TRKSEE101, NIGHTWASH101, BEDARROW101, BEDGAP101, LIGHT101, BDAY101, BDAY101_LATE, FLOATSKIP101, LIFTTAP101, DOORNAV101, TOLIFT101, TOURLIFT101, SUNHU101, NEEDSTIP101, DEVTIPS101, WAITTIP101, BUBLIFT101, BARGLOW101, PANELPICK101, SAVEIO101, FOODARROW101, CAMTIP101, FOODTIP101, FITTIP101, SHOWERTIP101, OPTTIP101.
+In plain words: first-evening tips spaced out; Last Light moved to the Chart room Thursday 19:30; Tamsin's birthday Wednesday Day 3 at 21:00 after Brennan's tasting table, Float hour skips that Wednesday; tapping a lift from anywhere walks you there, through doors, to the panel you tapped ("To the lift: ..."); the lift cannot be used on the welcome tour until Zeke mentions it; no Sunday long table heads-up on the first night; first-week tips (needs reminder Day 2, device tips Days 3 to 5, long-task reminder); speech bubbles lifted clear of the lift panel; the progress bar glows the first few times; Export / Import a save in Settings (also on the short Settings page before the device); the tray arrow stays until you have food; camera tip moved out of the first meal; fitness, shower and "events are optional" tips; reworded Zeke and games lines (no "tap me").
+New check: `doornav_check.py` (in round.py as job `doornav`).
+
+## Still out: claude/u101-eve (tips engineer, agent id aabf19264d7aca96e)
+From the user's last notes (Dec 12 late): 
+1. `FOODTIPLATE101_ON`: no dinner tip during the welcome tour; it comes once, on the Name on the Beam day, after that event, a little way into that dinner; shorter.
+2. `TIPLOW101_ON`: tip cards in the lower part of the screen, never over a speech bubble or the goal arrow.
+3. `BEDSTICK101_ON`: the bunk arrow must not vanish after the call home; keep the "when you've had a look around" wording.
+When it reports: merge into claude/u101, `names_check`, `content_gen --check`, `lines_check`, load test (S/u101/load.py), refresh the preview (Version 13), then freeze and run the round.
+
+## The full round
+- The user's rule: ONE full round on all the work, and not before all the work is done. A round was started on frozen `93eeef21` (sha256 0228953...) and stopped by the lead about 50 minutes in when the new notes arrived. Partial rows (S/round/summary-101-partial.md): intro, arrows_default, device_check, ctl_G1, ctl_G2 OK; interactions and interactions_old only the known old failure; ctl_G3 the known promo3 crash.
+- To run: from S/round, `prep.sh` (freezes /home/user/u101 HEAD into S/u, writes u101_off.html by turning every `\w*101\w*_ON = true` false: check the count matches the number of switches), then `setsid nohup bash -c "python3 round.py lanes > lanes.out 2>&1; python3 round.py alone > alone.out 2>&1" &`. Rows in S/round/summary.md; done when ALONE_DONE is in alone.out; about 3.5 hours. Background waiters die after 2 hours: restart the waiter, never the round. OLD = S/base100.html.
+- 4 cores: at most 3 browser checks at once, nothing else with a browser during a round.
+- Known old failures, record and move on: day_check 14 (Theo stuck); interactions "a tap on someone standing in front of the glow..."; title_check "reduced motion: the plain fade"; controller nights "Sleep until 16:45" (ctl_G4, ctl_nights) and the promo3 crash (ctl_G3, ctl_promo3); sound_check stall flake.
+- After a clean round: results to plans/round-099101r.md; publish to Review https://claude.ai/artifact/HuvcfMhoua1e596nMSB2PG and Review Dev https://claude.ai/artifact/YVu8ReSTKLRABoP2NLmRaC (read each first; title replaced; Dev page gets the DEV script; no reset button). Never publish over the user's current-save Dev link.
+- S is the scratchpad (/tmp/claude-0/s/297528472606/scratchpad). It does not survive a new container: a fresh session must rebuild round.py and prep.sh from plans/testing-guide.md and lead 53's note.
+
+## Android app
+- Only when the user asks, each time. Worktree /home/user/aapp (origin/claude/android-app), SDK /home/user/asdk/sdk. The signing key lives ONLY in the private repo Geosync23/cadet-game-keys; the old key (certificate 71ffc28a...) was exposed and is retired, never use it. Current key certificate begins 245440aa. Key files copied into aapp/android/ are gitignored: never commit them.
+- Build: `python3 make_assets.py <game.html> three.min.js`, then `gradle assembleRelease -PgameVersion=<v> -PgameCode=<n>` online. gameCode must rise each release (last: 99101).
+- The app the user has is 0.99.101-review from `93eeef21`; they will want it rebuilt after u101-eve merges (use gameCode 99102 or keep the version and raise the code).
+
+## Loose ends on claude/u101 (docs, do before freezing or without touching the game file)
+- Build-table row for 0.99.101 in plans/build-table.md / DEV_NOTES.
+- DEV_NOTES paragraphs for the lead's switches: BEDGAP101, FLOATSKIP101, TOLIFT101, SUNHU101, BUBLIFT101, BARGLOW101, SAVEIO101.
+- Stale comments the reviewer found: near line 47739 ("Float hour, 21:30, stays"), near 49529 / 49596 (birthday "19:00"); DEV_NOTES BDAY101_LATE paragraph says Float hour runs alongside.
+- `doornav_check.py` is missing from CLAUDE.md's file list, plans/testing-guide.md, tools/affected.py, plans/opt-cover/cov_run.sh.
+- TEMPORARY `JUMP100_ON` is still in the build.
+
+## Standing rules added this stretch
+- Tell the user about any change that could affect existing saves before it ships. Known: saves that straddle this update can miss Tamsin's party or Sato's address once.
+- The user considers the game feature complete: polish only.
+- No emojis, plain language, US Eastern times.
+
+## Open questions for the user
+- When to remove JUMP100_ON.
+- Camera tip now lands Day 1 about 11:00 during the shift: move it before the shift?
+- Zeke waits up to about 165 seconds at the lift if the player runs ahead; a short pause after "Four, please"; the spine ladder is not held on the tour.
+- Days 3 to 5 carry two tips each; Day 2's hobby tip follows the needs reminder at 17:30.
+- One leftover lift-panel tap that opens no deck list.
+- A "library of old saves" check for save compatibility (later job).
+- Older: frame-rate numbers per Graphics level, Low's shadow lag, shuttle Tern rename, Dugnad lines, what "tontey" meant.
+- Still owed: performance measurements to plans/lite-measure.md; device clean-up plan. Paused: update 2, the trailer, main/integration.

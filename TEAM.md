@@ -2627,3 +2627,12 @@ Merge order C, F, I, A, D, B, J, G, K, E, H. Pare-down to 8 workers at 06:00 UTC
 - Still out: `claude/u101-nav` (LIFTTAP101_ON, DOORNAV101_ON, new doornav_check.py), engineer finishing its checks.
 - Next: merge nav, reviewer (Fable 5.2), preview link to the user (with the reset button), ONE full round (OLD = 0.99.100 build), publish to the two Review links, plans/round-099101r.md.
 - Open with the user: the Wednesday exception; what "tontey" meant; bunk arrow showing while seated in the call booth; when to remove JUMP100_ON.
+
+### Lead 54, Dec 13 early morning (Eastern): 0.99.101-review nearly complete
+- `claude/u101` head `93eeef21`: nav, birthday (Day 3 21:00, Float hour skips), tour lift hold, first-week tips, panel pick, food arrow and tips, bubble lift, bar glow, Export / Import a save, wording. 30 switches. Reviewer (Fable 5.2) found nothing serious; two fixes made by the nav engineer.
+- Preview link at Version 12. Android app 0.99.101-review (code 99101, current key) built before checks at the user's request and sent.
+- A full round was started on `93eeef21` and stopped by the lead about 50 minutes in: the user sent more notes and their rule is one round on all the work.
+- Still out: `claude/u101-eve` (tips engineer): FOODTIPLATE101_ON, TIPLOW101_ON, BEDSTICK101_ON.
+- Next: merge u101-eve, quick checks, preview Version 13, new app if the user wants it, the full round, plans/round-099101r.md, the two Review links.
+- Handover note written: plans/handover-lead54.md.
+
