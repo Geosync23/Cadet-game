@@ -106,3 +106,19 @@
 - Plenty of time on this job. A good moment to open Relationships on your device and read up on the people you have met.
 == tip.wait101.d
 - Another long job. Your device is in your pocket: look through the Calendar for what is on this week, or catch up on your Mail.
+
+// (0.99.101, the user 2026-12-12: "teach the player where to get their food") FOODTIP101_ON: the arrival evening, as the servery arrow goes up after the tour
+== tip.food101
+- Dinner time. Follow the arrow to the servery in the mess hall and tap it for a tray. You will want to eat a few times a day: breakfast is 07:00 to 09:00, dinner 17:00 to 20:30.
+
+// (0.99.101, the user 2026-12-13) FITTIP101_ON: Day 2's morning, after breakfast has opened
+== tip.fit101
+- Keep an eye on your Fitness too. Half an hour on a treadmill or the weights in the gym on Deck 3, before or after your shift, keeps you quick on your feet. Sunrise stretch counts a little as well.
+// SHOWERTIP101_ON: the first morning's washroom card (t:wash98's place); .plain on a morning with no Sunrise stretch
+== tip.washam101
+- First thing: the washrooms, just along the corridor from your bunk. There is a shower in there too. One a day is all you need, so now or later: Sunrise stretch is at 06:30 if you want to catch it.
+== tip.washam101.plain
+- First thing: the washrooms, just along the corridor from your bunk. There is a shower in there too. One a day is all you need, at whatever time suits you.
+// OPTTIP101_ON: the first morning's second tracker card (tip.d1.trk97.2's place)
+== tip.d1.trk101.2
+- Ship traditions are optional, and there are plenty: you cannot do them all, so go to the ones you fancy. Work is the one thing expected of you: the Works bay, Deck 5, by 08:50 this morning.

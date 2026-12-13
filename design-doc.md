@@ -662,6 +662,18 @@ morning, whenever suits: your schedule is yours to make (Day 1's two washing car
 "Tap a reply to go on" pointer and the button glow belong to conversations only: never on a list of choices such as the call-home
 booth's names. The Schedule tracker button's glow and pointer are amber, large and plain to see, and stand still with reduced motion.
 
+**Food first on the arrival evening** (the user, 2026-12-12: "It's really important to teach the player where to get their
+food"). Once the welcome tour hands you over, the arrow to the servery stays up until your food is in your hands (or dinner closes
+at 20:30); nothing times it out. A card comes with it: follow the arrow to the servery for a tray, and you will want to eat a few
+times a day (breakfast 07:00 to 09:00, dinner 17:00 to 20:30). No other teaching tip shows before you have eaten, and the tip about
+turning the view and zooming waits for the next morning.
+
+**Fitness, the morning shower and optional events** (the user, 2026-12-13). The first morning's washroom card also says there
+is a shower in there, that one shower a day is all you need at whatever time suits, and that Sunrise stretch is at 06:30 if you
+would rather catch it. No tip ever suggests a shower after exercise or more than one a day. The first morning's "traditions are
+optional" card adds that there are plenty and you cannot do them all: go to the ones you fancy. Day 2's morning, after breakfast
+opens, one card reminds you about Fitness: the gym on Deck 3, before or after your shift.
+
 **The first week's tips keep coming, gently** (the user, 2026-12-12: "just keep the tooltips coming that first week... Don't nag
 them"). On Day 2, as your shift ends, one card explains the needs again now that you are settling in: the panel opens and folds
 away, and a tap on any need points you to the closest place to take care of it. From Day 3 the device is introduced a piece at a
