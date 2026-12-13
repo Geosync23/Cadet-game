@@ -1,0 +1,352 @@
+<title>Crew device redesign</title>
+<meta name="claude:search" content="A proposal for tidying the personal device in Starship Cadet from 22 apps down to 9. It has a tappable mock-up of the device, drawn in the game's own phosphor-screen style, with the new apps (Today, Work, People, Map, Inbox, Me, Free time, Music, Settings) and a table showing where every old app and feature moves to. Also called the PDA clean-up or device consolidation plan.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: the working device on the left (sticky on wide screens), the argument and the "where it went" ledger on the right. */
+:root{
+  --bg:#f3f5f6; --panel:#ffffff; --fg:#16212a; --muted:#5b6b76; --line:#d5dde2; --accent:#0b7f8c; --gone:#a5483a; --keep:#2f7d4f;
+  /* the device uses the game's own screen values, the same in both page themes */
+  --crt-ink:#6ff0dc; --crt-dim:#4ab1a3; --crt-bg:#03141a; --crt-hot:#e8fffb; --crt-glow:rgba(95,227,208,.45); --crt-scan:rgba(0,0,0,.2); --bezel:#1b1f24; --key:#2a3037; --keytxt:#c3ccd3; --beztxt:#8d969e;
+  --crt-font:ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;
+  --sans:"IBM Plex Sans",system-ui,sans-serif; --head:"Space Grotesk","IBM Plex Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#0e1418; --panel:#162027; --fg:#e4ecef; --muted:#93a4ad; --line:#2a3942; --accent:#5fd0da; --gone:#e58a7a; --keep:#7fd0a0; color-scheme:dark } }
+:root[data-theme="dark"]{ --bg:#0e1418; --panel:#162027; --fg:#e4ecef; --muted:#93a4ad; --line:#2a3942; --accent:#5fd0da; --gone:#e58a7a; --keep:#7fd0a0; color-scheme:dark }
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:16px;line-height:1.55}
+.wrap{max-width:1140px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-family:var(--head);font-size:clamp(1.7rem,4.5vw,2.5rem);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+.main h2{font-family:var(--head);font-size:1.25rem;margin:0 0 10px;text-wrap:balance}
+.main p,.lede{margin:0 0 12px;max-width:66ch}
+.lede{color:var(--muted);font-size:1.05rem}
+.count{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;margin:18px 0 26px;font-family:var(--head)}
+.count b{font-size:2.6rem;line-height:1}
+.count .from{color:var(--gone);text-decoration:line-through;text-decoration-thickness:3px}
+.count .to{color:var(--accent)}
+.count span{color:var(--muted);font-family:var(--sans);font-size:.95rem}
+.cols{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:36px;align-items:start}
+@media (max-width:880px){.cols{grid-template-columns:minmax(0,1fr)}}
+.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;flex-direction:column;gap:10px;min-width:0}
+@media (max-width:880px){.side{position:static}}
+.hint{font-size:.85rem;color:var(--muted);margin:0}
+.main{display:flex;flex-direction:column;gap:30px;min-width:0}
+section{min-width:0}
+/* ---- the device: the game's skin (section 19 of the build), copied rule for rule ---- */
+.device{display:flex;flex-direction:column;background:var(--bezel);color:var(--crt-ink);font-family:var(--crt-font);font-size:17px;line-height:1.35;box-shadow:0 8px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07);border-radius:24px;padding:8px 12px 10px;height:660px;max-width:400px;width:100%;margin:0 auto}
+.device .bez{display:flex;align-items:center;gap:8px;height:22px;flex:none;font-size:15px;letter-spacing:.14em;color:var(--beztxt)}
+.device .bez .grip{flex:1;display:flex;justify-content:center}
+.device .bez .grip::before{content:"";width:44px;height:4px;border-radius:2px;background:#3a4148}
+.device .led{width:8px;height:8px;border-radius:50%;background:var(--crt-ink);box-shadow:0 0 6px var(--crt-glow)}
+.device .crt{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background:var(--crt-bg);border-radius:18px;overflow:hidden;box-shadow:inset 0 0 0 2px #0a0d10,inset 0 0 28px rgba(0,0,0,.85)}
+.device .crt::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:2;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.025) 0,rgba(255,255,255,.025) 1px,transparent 1px,transparent 2px,var(--crt-scan) 2px,var(--crt-scan) 3px),radial-gradient(ellipse at 50% 50%,transparent 58%,rgba(0,0,0,.42) 100%)}
+.device .devhead{padding:12px 16px 6px;flex:none}
+.device h2{margin:0;font:inherit;font-size:17px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--crt-hot);text-shadow:0 0 6px var(--crt-glow)}
+.device #devBody{flex:1;min-height:0;overflow:auto;padding:4px 16px 16px;text-shadow:0 0 4px var(--crt-glow);scrollbar-width:thin;scrollbar-color:var(--crt-dim) transparent}
+.device #devBody p{margin:4px 0 10px;color:var(--crt-ink);max-width:none}
+.device #devBody p.big{font-size:22px;color:var(--crt-hot);font-variant-numeric:tabular-nums;letter-spacing:.04em;text-shadow:0 0 7px var(--crt-glow)}
+.device #devBody p.hot{color:var(--crt-hot);text-shadow:0 0 7px var(--crt-glow)}
+.device #devBody p.dim{color:var(--crt-dim)}
+.device #devBody p.head{margin:16px 0 2px;padding-bottom:4px;border-bottom:2px solid var(--crt-dim);color:var(--crt-hot);text-transform:uppercase;letter-spacing:.1em}
+.device button{font-family:var(--crt-font);font-size:17px;color:var(--crt-ink);background:transparent;border:2px solid var(--crt-dim);border-radius:6px;min-height:44px;padding:6px 12px;text-shadow:inherit;cursor:pointer}
+.device button:focus-visible{outline:2px solid var(--crt-hot);outline-offset:2px}
+.device .row{display:block;width:100%;text-align:left;margin:6px 0;padding:8px 10px;min-height:44px;border:2px solid transparent;border-bottom-color:rgba(255,255,255,.06)}
+.device button.row{border-color:var(--crt-dim) transparent transparent;border-width:0 0 2px;border-radius:0}
+.device .row.hot{border-color:var(--crt-ink);border-width:2px;border-radius:6px}
+.device .row.new .rt{color:var(--crt-hot);text-shadow:0 0 7px var(--crt-glow)}
+.device .row.past .rt{color:var(--crt-dim)}
+.device .row small{display:block;color:var(--crt-dim);font-size:15px;margin-top:2px}
+.device .act{margin:8px 0 4px;text-transform:uppercase;letter-spacing:.08em}
+.device .btns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.device .btns .act{margin:0}
+.device .btns .act.on{background:var(--crt-ink);color:var(--crt-bg);text-shadow:none}
+.device .need{display:grid;grid-template-columns:7em 1fr 2.5em;align-items:center;gap:10px;margin:10px 0}
+.device .need i{height:14px;border:2px solid var(--crt-dim);border-radius:2px;overflow:hidden}
+.device .need b{display:block;height:100%;background:var(--crt-ink);box-shadow:0 0 6px var(--crt-glow)}
+.device .need.low b{background:repeating-linear-gradient(90deg,var(--crt-hot) 0 6px,transparent 6px 9px)}
+.device .need span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.device .need.tint span:first-child{color:var(--nc)}
+.device .need.tint b{background:var(--nc);box-shadow:0 0 6px var(--nc)}
+.device .need.tint.low b{background:repeating-linear-gradient(90deg,var(--nc) 0 6px,transparent 6px 9px)}
+.device .apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:14px}
+.device .app{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:76px;padding:8px 4px;font-size:13px;text-transform:uppercase;letter-spacing:.03em}
+.device .app i{font-style:normal;font-size:26px;line-height:1;color:var(--crt-hot)}
+.device .app span{max-width:100%;text-align:center;overflow-wrap:anywhere;line-height:1.15}
+.device .app b{position:absolute;top:3px;right:4px;min-width:22px;padding:0 5px;border-radius:4px;background:var(--crt-hot);color:var(--crt-bg);font-size:15px;line-height:22px;text-shadow:none}
+.device .keys{display:flex;gap:10px;padding-top:10px;flex:none}
+.device .keys button{flex:1;min-height:48px;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--keytxt);text-shadow:none;border:0;border-radius:10px;background:var(--key);box-shadow:0 3px 0 #0d1013}
+.device .keys button:active{transform:translateY(2px);box-shadow:0 1px 0 #0d1013}
+.device .devmap{display:block;width:100%;height:auto;margin:6px 0 10px}
+/* ---- ledger ---- */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:520px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--head);font-weight:600;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.new{font-weight:600;color:var(--accent);white-space:nowrap}
+.tag{display:inline-block;font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;border-radius:4px;padding:1px 6px;border:1px solid currentColor;margin-left:6px}
+.tag.gone{color:var(--gone)} .tag.keep{color:var(--keep)}
+.main ul{margin:0;padding-left:1.15em;max-width:66ch} .main li{margin-bottom:6px}
+</style>
+
+<div class="wrap">
+  <h1>Crew device redesign</h1>
+  <p class="lede">A proposal for Starship Cadet, second pass. The device keeps the look it has in the game today. Only what is on it changes: the same things are no longer listed in six places.</p>
+  <div class="count"><b class="from">22</b><span>apps on the home screen now</span><b class="to">9</b><span>proposed, plus Welcome aboard for your first week</span></div>
+
+  <div class="cols">
+    <div class="side">
+      <div class="device" aria-label="Device mock-up">
+        <div class="bez"><span class="led"></span><span>CSV DUGNAD &middot; CREW PDA</span><span class="grip"></span></div>
+        <div class="crt"><div class="devhead"><h2 id="devT">Your device</h2></div><div id="devBody"></div></div>
+        <div class="keys"><button id="kBack" type="button">Back</button><button id="kHome" type="button">Home</button><button id="kClose" type="button">Close</button></div>
+      </div>
+      <p class="hint">A mock-up only: nothing here is in the game. It uses the game's own screen colours, type, rows, buttons and keys. Tap the apps and buttons. The content is an example Wednesday, Day 3.</p>
+    </div>
+
+    <div class="main">
+      <section>
+        <h2>What changed since the first pass</h2>
+        <ul>
+          <li><strong>The look is the game's own.</strong> The mock-up now copies the device's real screen style. The redesign changes which apps exist and what is in them, not how the device looks.</li>
+          <li><strong>Today has two parts: Schedule and Appointments.</strong> Appointments is where you make, accept, decline and cancel. Once one is agreed it moves into Schedule. Ones the ship books for you, like a health check, skip that step and go straight into Schedule.</li>
+          <li><strong>Music is its own app</strong>, for listening and its own settings.</li>
+          <li><strong>Free time is one plain list.</strong> No Hobbies heading: Tiles, Read, Write, Watch a film and the rest sit side by side.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>How appointments flow</h2>
+        <ul>
+          <li><strong>Someone invites you:</strong> it shows under Appointments with Accept and Decline, and the Today icon shows a count.</li>
+          <li><strong>You accept:</strong> it leaves "Waiting for your answer" and appears in Schedule on its day, marked "booked".</li>
+          <li><strong>You decline:</strong> it is gone.</li>
+          <li><strong>You make one:</strong> "New appointment" in Appointments (who, when, where). When they say yes it moves to Schedule.</li>
+          <li><strong>The ship books one for you:</strong> it is already accepted and simply appears in Schedule, marked "booked for you". Appointments lists it under "Booked" so you can see where it came from.</li>
+        </ul>
+        <p>Try it in the mock-up: open Today, tap Appointments, accept Pell's invitation, then look at Thursday in Schedule.</p>
+      </section>
+
+      <section>
+        <h2>Where everything goes</h2>
+        <div class="tblwrap"><table>
+          <thead><tr><th>Now</th><th>Becomes</th><th>What happens to it</th></tr></thead>
+          <tbody>
+            <tr><td>Schedule</td><td class="new">Today</td><td>The Schedule part. Leave booking and clock-in times sit at the foot of the day.</td></tr>
+            <tr><td>Calendar <span class="tag gone">removed</span></td><td class="new">Today</td><td>The row of days at the top of Schedule replaces it. Each tradition keeps its reminder switch.</td></tr>
+            <tr><td>Schedule tracker app <span class="tag gone">removed</span></td><td class="new">Today</td><td>Tap any row in Schedule to follow the arrow. The tracker button on the main screen stays.</td></tr>
+            <tr><td>Appointments</td><td class="new">Today</td><td>The Appointments part: invitations, new appointment, booked, earlier. One booked list, not two.</td></tr>
+            <tr><td>Settling in</td><td class="new">Welcome aboard</td><td>Stays its own app under a friendlier name. Opening it tells you it goes away once you have settled in, and it does.</td></tr>
+            <tr><td>Jobs</td><td class="new">Work</td><td>First page: your job, the next step, Track, and the board.</td></tr>
+            <tr><td>Works</td><td class="new">Work</td><td>Training, Work log, Tools and Fault notes stay as pages. Later ones appear as they do now.</td></tr>
+            <tr><td>Record</td><td class="new">Work / Me</td><td>Job history joins the Work log. Reputation and the rest of your story go to Me.</td></tr>
+            <tr><td>Relationships</td><td class="new">People</td><td>One list. A person's page shows what you know, where they are, Go there and Meet up.</td></tr>
+            <tr><td>Roster</td><td class="new">People</td><td>A switch at the top: "People I know" or "Full crew roster".</td></tr>
+            <tr><td>Maps</td><td class="new">Map</td><td>Unchanged, plus the quick places from the tracker.</td></tr>
+            <tr><td>Mail</td><td class="new">Inbox</td><td>First page.</td></tr>
+            <tr><td>News feed</td><td class="new">Inbox</td><td>"Ship news". The repeated needs notes are dropped from it.</td></tr>
+            <tr><td>Memos</td><td class="new">Inbox</td><td>"Notes". "Remember this" on a mail still files it here.</td></tr>
+            <tr><td>Needs</td><td class="new">Me</td><td>First page, in full colour as now (each need its own colour, amber when low), with the effects list. The strip on the main screen stays.</td></tr>
+            <tr><td>Pockets, Wallet</td><td class="new">Me</td><td>"Carrying": snacks, what is in your hands, credits, locker, keepsakes.</td></tr>
+            <tr><td>Hobbies <span class="tag gone">removed</span></td><td class="new">Free time</td><td>No heading of its own. Each pastime is a row in one list.</td></tr>
+            <tr><td>Tiles</td><td class="new">Free time</td><td>A row in the same list; it opens the Tiles page.</td></tr>
+            <tr><td>Music <span class="tag keep">stays</span></td><td class="new">Music</td><td>Its own app. Volume and what plays are set here only; Settings keeps sound on or off.</td></tr>
+            <tr><td>Saves</td><td class="new">Settings</td><td>A "Saves" page inside Settings, with export and import in that one place.</td></tr>
+            <tr><td>Settings <span class="tag keep">stays</span></td><td class="new">Settings</td><td>Heads-ups are set here only. Controller settings stay as a page inside.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section>
+        <h2>What stays outside the device</h2>
+        <ul>
+          <li>The Schedule tracker button and its panel on the main screen.</li>
+          <li>The needs strip under the Device button.</li>
+          <li>The heads-up strip before things start. Tapping it opens Today.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Still to decide</h2>
+        <ul>
+          <li><strong>Names:</strong> Today, Work, People, Map, Inbox, Me, Free time, Music, Settings, and "Welcome aboard" for the old Settling in (other options: Welcome pack, Welcome tour).</li>
+          <li><strong>Notes</strong> inside Inbox, or under Me?</li>
+          <li><strong>The Home page.</strong> The mock-up keeps the clock, the now and next lines, the "Today aboard" traditions line and one needs line above the apps, and drops the rest of today's long list of status lines. Say if you want any others back.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Existing saves</h2>
+        <p>This change touches saves. A save remembers which app was last open, unread counts per app, and reminder choices per tradition. The build would carry those over when an older save loads, and that would be tested with saves made on the current version before anything ships. Mail, notes, appointments and your record are not stored per app, so they are not at risk.</p>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var body = document.getElementById('devBody'), title = document.getElementById('devT');
+  var st = { app:'home', pg:{}, day:0, trk:null, who:null, known:true, inv:null, mine:null, leave:null, off:false };
+  var DAYS = ['Today','Thu','Fri','Sat','Sun','Mon','Tue'];
+  var DAY = [
+    [ {t:'07:00',n:'Breakfast',w:'Mess hall, Deck 3',past:1},
+      {t:'09:00',n:'Shift',w:'Works bay, Deck 5',now:1},
+      {t:'13:00',n:'Tea and biscuits',w:'Works bay',past:1},
+      {t:'17:00',n:'Dinner',w:'Mess hall, Deck 3'},
+      {t:'18:30',n:'Paddle club',w:'Rec deck',bell:1},
+      {t:'19:30',n:'Sim night',w:'Rec deck',bell:0},
+      {t:'20:00',n:"Brennan's tasting table",w:'Mess hall',bell:1},
+      {t:'21:00',n:"Tamsin's birthday",w:'Mess hall',bell:1} ],
+    [ {t:'06:30',n:'Sunrise stretch',w:'Garden, Deck 3',bell:0},
+      {t:'07:00',n:'Breakfast',w:'Mess hall, Deck 3'},
+      {t:'09:00',n:'Shift',w:'Works bay, Deck 5'},
+      {t:'16:00',n:'Tea with Pell',w:'Garden, Deck 3',appt:'pell'},
+      {t:'17:00',n:'Dinner',w:'Mess hall, Deck 3'},
+      {t:'19:30',n:'The Last Light',w:'Chart room, Deck 2',bell:1},
+      {t:'20:00',n:'Quiz night',w:'Rec deck',bell:1} ],
+    [ {t:'07:00',n:'Breakfast',w:'Mess hall, Deck 3'},
+      {t:'08:30',n:'Health check',w:'Sickbay, Deck 3',appt:'ship'},
+      {t:'09:00',n:'Shift',w:'Works bay, Deck 5'},
+      {t:'17:00',n:'Dinner',w:'Mess hall, Deck 3'},
+      {t:'18:00',n:'Tiles with Rina',w:'Rec deck',appt:'mine'},
+      {t:'19:30',n:'Tiles night',w:'Rec deck',bell:1} ]
+  ];
+  var bells = {};
+  function mk(tag, cls, txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+  function p(txt, cls){ body.appendChild(mk('p',cls||'',txt)); }
+  function head(txt){ p(txt,'head'); }
+  function row(txt, sub, fn, cls){ var r=mk(fn?'button':'div','row'+(cls?' '+cls:'')); if(fn){ r.type='button'; r.addEventListener('click',fn); } r.appendChild(mk('span','rt',txt)); if(sub) r.appendChild(mk('small','',sub)); body.appendChild(r); return r; }
+  function btns(list){ var w=mk('div','btns'); list.forEach(function(b){ if(!b) return; var e=mk('button','act'+(b[2]?' on':''),b[0]); e.type='button'; e.addEventListener('click',b[1]||function(){}); w.appendChild(e); }); body.appendChild(w); }
+  function pages(app, names){ var cur=st.pg[app]||0; btns(names.map(function(n,i){ return [n,function(){st.pg[app]=i;draw();},i===cur]; })); return cur; }
+  function go(a){ st.app=a; st.who=null; draw(); body.scrollTop=0; }
+  function need(n,v,low,col){ var d=mk('div','need'+(low?' low':'')+(col?' tint':'')); if(col) d.style.setProperty('--nc', low?'#ff9a3c':col); d.appendChild(mk('span','',n)); var i=mk('i'); var b=mk('b'); b.style.width=v+'%'; i.appendChild(b); d.appendChild(i); d.appendChild(mk('span','',String(v))); body.appendChild(d); }
+  function waiting(){ return (st.inv?0:1); }
+
+  var APPS = [['today','Today','◷'],['welcome','Welcome aboard','\u2605'],['work','Work','⚒'],['people','People','☺'],['map','Map','⌖'],['inbox','Inbox','✉'],['me','Me','♥'],['free','Free time','✿'],['music','Music','♪'],['settings','Settings','✲']];
+  var TITLE = {welcome:'Welcome aboard',home:'Your device',today:'Today',work:'Work',people:'People',map:'Map',inbox:'Inbox',me:'Me',free:'Free time',music:'Music',settings:'Settings'};
+
+  var V = {
+    welcome:function(){
+      p('Welcome aboard.','hot');
+      p('This app is here to help you settle into your new life on the Dugnad. Below are a few things worth finding in your first week, and who can show you each one.');
+      p('None of it is required. Once you know your way around, this app tidies itself away.');
+      head('4 of 9 found');
+      [['Find your bunk','Done',1],['Eat in the mess hall','Done',1],['Call home','Done',1],['Your first job','Done',1],['The laundry','Ask Rina \u00b7 Laundry, Deck 4'],['The garden','Ask Pell \u00b7 Garden, Deck 3'],['The rec deck','Ask Zeke \u00b7 Rec deck'],['The ship store','Ask Brennan \u00b7 Promenade, Deck 3'],['The observatory','Ask Dr Sato \u00b7 Deck 2']].forEach(function(x){ row(x[0],x[1],null,x[2]?'past':''); if(!x[2]) btns([[st.trk===x[0]?'Tracking':'Go there',function(){st.trk=st.trk===x[0]?null:x[0];draw();},st.trk===x[0]]]); });
+      btns([['I know my way around']]);
+    },
+    home:function(){
+      p('14:20','big'); p('Day 3 · Wednesday. Season: Thaw, week 1 of 13.');
+      p('On shift: the Works bay.','hot'); p('Next: Dinner at 17:00.');
+      p('Today aboard, 4 traditions: Paddle club 18:30, Sim night 19:30, Brennan\'s tasting table 20:00, Tamsin\'s birthday 21:00.');
+      p('\u25bc Hungry: tasks 15% slower.'); p('\u25bc You need the bathroom soon.');
+      p('Wearing: yesterday\'s uniform. It needs a wash.');
+      var g=mk('div','apps');
+      APPS.forEach(function(a){ var t=mk('button','app'); t.type='button'; t.appendChild(mk('i','',a[2]+'︎')); t.appendChild(mk('span','',a[1])); var n = a[0]==='today'?waiting(): a[0]==='inbox'?2:0; if(n) t.appendChild(mk('b','',String(n))); t.addEventListener('click',function(){go(a[0]);}); g.appendChild(t); });
+      body.appendChild(g);
+    },
+    today:function(){
+      var w=waiting();
+      var pg=pages('today',['Schedule','Appointments'+(w?' ('+w+')':'')]);
+      if(pg===0){
+        btns(DAYS.map(function(d,i){ return [d,function(){st.day=i;draw();},i===st.day]; }));
+        if(st.day===0){ p('Now: Shift, the Works bay, until 17:00.','hot'); p('Tap one to follow the arrow there. Tap it again to stop.'); }
+        head(st.day===0?'Today · Wednesday':'Day '+(3+st.day)+' · '+['','Thursday','Friday','Saturday','Sunday','Monday','Tuesday'][st.day]+(st.leave===st.day?' · Leave':''));
+        var list=(DAY[st.day]||[]).filter(function(r){ if(r.appt==='pell') return st.inv==='y'; if(r.appt==='mine') return st.mine==='y'; return true; });
+        if(!list.length) p('Shift 09:00 and meals as usual. Nothing else posted yet.','dim');
+        list.forEach(function(r){
+          var key=st.day+r.n, on = bells[key]!=null?bells[key]:!!r.bell, tr = st.day===0&&st.trk===r.n;
+          var sub = r.w + (r.appt==='ship'?' · booked for you':r.appt?' · booked':'') + (r.bell!=null?(on?' · reminder':' · no reminder'):'') + (tr?' · the arrow points here':'');
+          row(r.t+'  '+r.n, sub, st.day===0?function(){st.trk=st.trk===r.n?null:r.n;draw();}:null, (tr||r.now?'hot ':'')+(r.past?'past':''));
+          if(r.bell!=null && !r.past) btns([[on?"Don't remind me":'Remind me',function(){bells[key]=!on;draw();}]]);
+        });
+        if(st.day===0) p('Clocked in 08:56.','dim');
+        else btns([[st.leave===st.day?'Cancel this leave':'Take this day as leave (3 left)',function(){st.leave=st.leave===st.day?null:st.day;draw();}]]);
+      } else {
+        btns([['New appointment',function(){ if(!st.mine) st.mine='asked'; draw(); }]]);
+        head('Waiting for your answer');
+        if(!st.inv){ row('Pell: tea, Thursday 16:00','Garden, Deck 3',null,'new'); btns([['Accept',function(){st.inv='y';draw();}],['Decline',function(){st.inv='n';draw();}]]); }
+        else p(st.inv==='y'?'Nothing waiting. Tea with Pell is on Thursday\'s Schedule.':'Nothing waiting.','dim');
+        if(st.mine==='asked'){ head('Waiting for theirs'); row('Rina: Tiles, Friday 18:00','Rec deck · asked just now'); btns([['Rina says yes (try it)',function(){st.mine='y';draw();}],['Never mind',function(){st.mine=null;draw();}]]); }
+        head('Booked');
+        row('Fri 08:30  Health check','Sickbay, Deck 3 · booked for you by the ship');
+        if(st.inv==='y'){ row('Thu 16:00  Tea with Pell','Garden, Deck 3'); btns([['Cancel it',function(){st.inv='n';draw();}]]); }
+        if(st.mine==='y'){ row('Fri 18:00  Tiles with Rina','Rec deck'); btns([['Cancel it',function(){st.mine=null;draw();}]]); }
+        p('Booked ones are on your Schedule.','dim');
+        head('Earlier'); row('Day 1  Zeke: the welcome tour','Met',null,'past');
+      }
+    },
+    work:function(){
+      var t=pages('work',['Job','Training','Work log','Tools','Fault notes']);
+      if(t===0){ head('Yours'); row('Replace the pump seal','Water plant, Deck 5 · 2 of 3 parts fitted'); p('Next step: fetch a gasket from Stores.'); btns([[st.trk==='job'?'Tracking':'Track',function(){st.trk=st.trk==='job'?null:'job';draw();},st.trk==='job']]);
+        head('On the board'); row('! Stuck door, Deck 4','Tier 1 · urgent',null,'new'); row('Filter change, galley','Tier 1'); row('Lamp out, Promenade','Tier 1'); p('Turn it in at the job board.','dim'); }
+      if(t===1){ p('Cadet, Works department.'); p("What's next: 3 more jobs right first time.",'hot'); head('Trained'); row('Seals and gaskets','Zeke, Day 1'); row('Hover cart','Zeke, Day 2'); head('What you know'); p('Fitting: 2. Tracing: 1.'); }
+      if(t===2){ head('Every job turned in'); row('Day 2  Filter change, laundry','Right first time'); row('Day 2  Loose panel, Deck 3','Found by you'); row('Day 1  Name on the beam','Zeke noticed'); }
+      if(t===3){ row('Seal driver','Your locker · since Day 1'); row('Multimeter','Machine shop'); }
+      if(t===4){ p('No open faults.'); p('When a machine acts up, its suspects and clues are kept here.','dim'); }
+    },
+    people:function(){
+      if(st.who){ var q=st.who; p(q[0],'hot'); p(q[1]); head('What you know'); p(q[3]); head('Now'); p(q[2]+'.');
+        btns([['Go there'],['Meet up',function(){st.pg.today=1;go('today');}],['Back',function(){st.who=null;draw();}]]); return; }
+      btns([['People I know',function(){st.known=true;draw();},st.known],['Full crew roster',function(){st.known=false;draw();},!st.known]]);
+      var P=[['Zeke Torres','Works · Friend','Works bay, Deck 5','Showed you round on your first day. Answers to "oi".'],['Pell','Works · Acquaintance','Garden, Deck 3','Takes you to quiz night on Thursdays.'],['Rina','Laundry · Met','Laundry, Deck 4','Plays Tiles. Hard to beat.'],['Dr Sato','Survey · Met','Chart room, Deck 2','Holds the Last Light.']];
+      function add(x){ row(x[0],x[1]+' · '+x[2],function(){st.who=x;draw();}); }
+      if(st.known){ head('Friends (1)'); add(P[0]); head('Acquaintances (1)'); add(P[1]); head('Met (2)'); add(P[2]); add(P[3]); }
+      else { head('Works'); add(P[0]); add(P[1]); head('Survey'); add(P[3]); head('Services'); add(P[2]); head('Others aboard'); p('31 more you have not met.','dim'); }
+    },
+    map:function(){
+      btns([['2'],['3'],['4'],['5',null,true]]);
+      p('Deck 5: Works (you are here).');
+      var ns='http://www.w3.org/2000/svg', s=document.createElementNS(ns,'svg'); s.setAttribute('viewBox','0 0 300 130'); s.setAttribute('class','devmap');
+      [[10,12,90,46,'Works bay'],[108,12,80,46,'Stores'],[196,12,94,46,'Shuttle bay'],[10,72,120,46,'Water plant'],[138,72,60,46,'Lift'],[206,72,84,46,'Machine shop']].forEach(function(r){ var q=document.createElementNS(ns,'rect'); q.setAttribute('x',r[0]);q.setAttribute('y',r[1]);q.setAttribute('width',r[2]);q.setAttribute('height',r[3]);q.setAttribute('fill','#4ab1a3');q.setAttribute('fill-opacity',r[4]==='Lift'?'.5':'.3');q.setAttribute('stroke','#6ff0dc');q.setAttribute('stroke-width','1'); s.appendChild(q); var t=document.createElementNS(ns,'text'); t.setAttribute('x',r[0]+6);t.setAttribute('y',r[1]+17);t.setAttribute('fill','#e8fffb');t.setAttribute('font-size','10');t.setAttribute('font-family','monospace'); t.textContent=r[4]; s.appendChild(t); });
+      var c=document.createElementNS(ns,'circle'); c.setAttribute('cx','52');c.setAttribute('cy','42');c.setAttribute('r','5');c.setAttribute('fill','#e8fffb'); s.appendChild(c); body.appendChild(s);
+      head('Quick places');
+      ['Your bunk','The job board','The call booths','Nearest bathroom'].forEach(function(n){ row(n, st.trk===n?'The arrow points here':'Tap to go there', function(){st.trk=st.trk===n?null:n;draw();}, st.trk===n?'hot':''); });
+      head('Rooms'); row('Works bay'); row('Stores'); row('Water plant'); row('Machine shop'); row('Shuttle bay');
+    },
+    inbox:function(){
+      var t=pages('inbox',['Mail (2)','Ship news','Notes']);
+      if(t===0){ btns([['Mark all as read']]); head('From home'); row('● Did you land all right?','Mum, Day 2 20:14',function(){},'new'); head('Ship mail'); row('● Ship tradition: Tasting table, Wed 20:00','Brennan, Day 2 18:00',function(){},'new'); row('Before you land','Zeke Torres, Day 0 17:40',function(){}); }
+      if(t===1){ row("The beacon's Thursday",'Dr Sato · Day 3'); row('Overheard, mess hall','"Cake at nine, pass it on."'); head('Systems'); need('Air',92); need('Water',78); need('Power',88); }
+      if(t===2){ btns([['New note']]); row('Gasket sizes','Pinned to Home',function(){}); row('Tasting table, Wed 20:00','Saved from Mail',function(){}); }
+    },
+    me:function(){
+      var t=pages('me',['Needs','Carrying','My story']);
+      if(t===0){ need('Hunger',38,1,'#f07f6e'); need('Energy',71,0,'#e9d36b'); need('Hygiene',80,0,'#6cc4e4'); need('Fitness',55,0,'#79d08a'); need('Social',64,0,'#c69be6'); need('Bathroom',70,0,'#9bb7cc'); need('Leisure',60,0,'#f2a6c8'); p('▼ Hungry: tasks 15% slower.','hot'); p('Walking at 100% speed.'); }
+      if(t===1){ head('In your hands'); p('Nothing.','dim'); head('Snacks and drinks'); row('Oat bar'); btns([['Eat']]); head('Wallet'); p('120 credits. In your locker: seal driver, spare uniform.'); head('Keepsakes'); row('Photo from home','On your shelf'); head('Hobby supplies'); p('None yet.','dim'); }
+      if(t===2){ head('Reputation'); p('Works: well thought of.'); p('"Careful hands." (Zeke)'); head('Lived through'); row('Day 1  Name on the beam','Works bay'); head('Appointments kept'); p('1: the welcome tour.'); head('Free time'); p('Read 2 chapters. One game of Tiles.'); }
+    },
+    free:function(){
+      if(st.pg.free===1){ p('Played 1 · won 0 · lost 1.'); p('Against: Rina.'); btns([['How to play'],['Back',function(){st.pg.free=0;draw();}]]); head('Tiles night'); p('Fridays 19:30, rec deck.'); return; }
+      p('Things to do off shift. Tap one to start, or to see how.');
+      row('Tiles','Played 1, won 0 · Tiles night Fridays',function(){st.pg.free=1;draw();});
+      row('Read','Your book, a chair or your bunk',function(){});
+      row('Write','Your journal',function(){});
+      row('Play games','The rec deck consoles',function(){});
+      row('Watch a film','The rec deck screen',function(){});
+      row('Draw','Needs a sketchbook from the ship store',null,'past');
+      row('Knit','Needs wool from the ship store',null,'past');
+      row('Puzzle','Needs a puzzle box',null,'past');
+      row('Stars','Observatory nights, Saturdays',function(){});
+      row('Garden','The garden, Deck 3',function(){});
+    },
+    music:function(){
+      head('Now playing'); p(st.off?'Off.':'Works bay hum, afternoon.','hot'); if(!st.off) p('Playing because you are on shift.','dim');
+      btns([['On',function(){st.off=false;draw();},!st.off],['Off',function(){st.off=true;draw();},st.off],['Next']]);
+      head('Volume'); btns([['Low'],['Medium',null,true],['High']]);
+      head('What plays'); btns([['Ship schedule',null,true],['Choose a track']]);
+      row('Works bay hum','Shift'); row('Mess hall evening','Dinner'); row('Rec deck late','After 20:00'); row('Garden morning','Before breakfast');
+    },
+    settings:function(){
+      var t=pages('settings',['Game','Saves','Controller']);
+      if(t===0){ [['Graphics',['Low','Medium','High'],2],['Screen colour',['Amber','Green','Dugnad cyan'],2],['Screen effects',['On','Off'],0],['Sound',['On','Off'],0],['Tips',['On','Off'],0],['Heads-ups before things start',['On','Off'],0],['How early',['15 min','30 min','60 min'],0],['Doors',['All open by themselves','Tap to open'],0]].forEach(function(s){ head(s[0]); btns(s[1].map(function(n,i){return [n,null,i===s[2]];})); }); }
+      if(t===1){ p('Three games, each kept on this phone.'); row('1: Day 3, Wed 14:20','0.99.101 · playing now'); row('2: empty'); btns([['New game']]); row('3: empty'); btns([['New game']]); head('Keep a copy, or bring one back'); btns([['Export my save'],['Import a save']]); }
+      if(t===2){ p('Shown once a controller has been used.','dim'); row('Buttons','Change what each one does',function(){}); row('One hand','Left or right',function(){}); row('Vibration','On',function(){}); }
+    }
+  };
+  function draw(){ body.textContent=''; title.textContent=TITLE[st.app]; V[st.app](); }
+  function back(){ if(st.who){st.who=null;draw();} else if(st.app==='free'&&st.pg.free===1){st.pg.free=0;draw();} else go('home'); }
+  document.getElementById('kHome').addEventListener('click',function(){go('home');});
+  document.getElementById('kClose').addEventListener('click',function(){go('home');});
+  document.getElementById('kBack').addEventListener('click',back);
+  draw();
+})();
+</script>
