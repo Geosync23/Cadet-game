@@ -84,3 +84,25 @@
 // NIGHTWASH101_ON: Day 2's evening, as you walk into your bunk room for the night
 == tip.wash101
 - Washing up can be at night or in the morning, whichever suits you. Any time is fine: your schedule is yours to make.
+
+// (0.99.101, the user 2026-12-12: "keep the tooltips coming that first week") NEEDSTIP101_ON: Day 2, as your shift ends
+== tip.needs101
+- A reminder now you are settling in: your Needs panel opens and folds away with a tap. Open it and tap any need, and an arrow points you to the closest place to take care of it.
+// DEVTIPS101_ON: what the device can do, one card on Days 3, 4, 5 and 7
+== tip.dev101.a
+- Your device is good company, too. Open Music to choose what plays as you go about your day, or Hobbies to read a few pages or watch a film in a quiet moment.
+== tip.dev101.b
+- Wondering what everyone is up to? News feed on your device has posts from all around the ship, galley to bridge, and shows how her systems are holding up.
+== tip.dev101.c
+- Relationships on your device remembers everyone you have met and what you have learned about them. Tap a name, then Where are they? to go and find them.
+== tip.dev101.d
+- Enjoy someone's company? In Appointments on your device you can ask them to meet up: pick who, when and where, and they will tell you if they can make it.
+// WAITTIP101_ON: on some really long work steps of the first week, four ways of saying it, each once
+== tip.wait101.a
+- This job takes a while. No need to stand and wait: open your device and see what is new in the News feed. The work carries on.
+== tip.wait101.b
+- A long one. While the bar fills, open Music on your device and pick something to work to.
+== tip.wait101.c
+- Plenty of time on this job. A good moment to open Relationships on your device and read up on the people you have met.
+== tip.wait101.d
+- Another long job. Your device is in your pocket: look through the Calendar for what is on this week, or catch up on your Mail.
