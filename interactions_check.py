@@ -548,7 +548,7 @@ with sync_playwright() as pw:
     if g.ev("typeof shelfWant === 'function' && typeof SHELF_NAME !== 'undefined' && machineList().some(m => m.kind === 'lights' && m.deck === 4)"):
         print('== FX3: a tap on the glowing shelf takes the part')
         g.ev("(() => { if (SHIP.device && SHIP.device.settings) SHIP.device.settings.tips = false; const t = document.getElementById('devTip'); if (t) t.hidden = true; })()")
-        g.page.click('#crew'); g.step(5)   # nobody in the way (a tap on a person is theirs)
+        g.ev("crewBtn.onclick()"); g.step(5)   # nobody in the way (a tap on a person is theirs)
         SET = r"""(() => { actEnd(true); for (const k of NEED_KEYS) SHIP.player.needs[k] = 100; needsT = null; NEED_GOAL = null; clearGoal(); setShipNow(10 * 60 + 40); machinesNow();
           for (const j of SHIP.jobs) if (j.claimedBy === 'you') { j.claimedBy = null; j.status = 'open'; }
           const t = shipNow(), m = machineList().find(m => m.kind === 'lights' && m.deck === 4); SHIP.jobs = SHIP.jobs.filter(j => j.id !== 'fx3-relay');
@@ -574,7 +574,7 @@ with sync_playwright() as pw:
         print(f'   taps on the glow\'s lower part: {len(res)} over 12 camera angles (the bottom and corners of the glow, where a thumb lands); under them first {under}; not a fetch: {bad[:6]}')
         check(len(res) >= 100 and not bad, f'a tap on the glowing shelf takes the part, whatever is under the tap ({len(bad)} of {len(res)}: {bad[:6]})')
         # someone standing in front of the glow (RV11): a tap on them, where the line also crosses the glow, is still theirs
-        g.page.click('#crew'); g.step(5)   # the crew shown again
+        g.ev("crewBtn.onclick()"); g.step(5)   # the crew shown again
         ON = r"""(deg => { az = azT = deg * Math.PI / 180; placeCam(); const a = DECK_CREW.find(x => x && x.p); if (!a || !SHELF_GLOW || !SHELF_GLOW.mesh.visible) return null;
           const b = new THREE.Box3().setFromObject(SHELF_GLOW.mesh), c = b.getCenter(new THREE.Vector3()), p = player.obj.position;
           for (const f of [.5, .4, .6, .3, .7]) { a.x = p.x + (c.x - p.x) * f; a.z = p.z + (c.z - p.z) * f; a.y = 0; a.path = []; a.settled = false; a.spot = null; a.talking = 0;
@@ -664,7 +664,7 @@ with sync_playwright() as pw:
     if g.ev("typeof jobReserve === 'function' && typeof MAKE_AT !== 'undefined' && !!placeById('5-make-1')"):
         print('== FX3: the pin on the lathe and on the job board')
         g.ev("(() => { if (SHIP.device && SHIP.device.settings) SHIP.device.settings.tips = false; const t = document.getElementById('devTip'); if (t) t.hidden = true; })()")   # a first-time tip card can sit over the pin
-        g.page.click('#crew'); g.step(5)   # the crew hidden: someone standing at the pin takes the tap (her card), as they should
+        g.ev("crewBtn.onclick()"); g.step(5)   # the crew hidden: someone standing at the pin takes the tap (her card), as they should
         PIN = r"""(() => { const el = document.getElementById('ixGoal'), m = (el.style.transform.match(/translate\(([-\d.]+)px, ?([-\d.]+)px\)/) || []).slice(1).map(Number);
           return el.hidden || !m.length ? null : [m[0], m[1], el.children[2].textContent]; })()"""
         MAKE = r"""(() => { actEnd(true); for (const k of NEED_KEYS) SHIP.player.needs[k] = 100; needsT = null; NEED_GOAL = null; clearGoal(); closeLiftPanel && 0; if (typeof ixBoard !== 'undefined' && ixBoard.close) ixBoard.close(); setShipNow(1440 * 2 + 10 * 60); machinesNow(); for (const j of SHIP.jobs) if (j.claimedBy === 'you') { j.claimedBy = null; j.status = 'open'; }
@@ -799,7 +799,7 @@ with sync_playwright() as pw:
     if g.ev("typeof haulJob === 'function' && typeof DELIVERIES !== 'undefined' && !!haulDock() && !!haulLoadAt()"):
         print('== FB1: every pick-up and drop of a haul and a delivery, real taps')
         g.ev("(() => { if (SHIP.device && SHIP.device.settings) SHIP.device.settings.tips = false; const t = document.getElementById('devTip'); if (t) t.hidden = true; if (typeof bridgeInvite === 'function') bridgeInvite(); else SHIP.bridgeInvited = true; })()")
-        g.page.click('#crew'); g.step(5)   # the crew hidden: someone standing at a pin takes the tap (their card), as they should
+        g.ev("crewBtn.onclick()"); g.step(5)   # the crew hidden: someone standing at a pin takes the tap (their card), as they should
         PIN = r"""(() => { const el = document.getElementById('ixGoal'), m = (el.style.transform.match(/translate\(([-\d.]+)px, ?([-\d.]+)px\)/) || []).slice(1).map(Number);
           return el.hidden || !m.length ? null : [m[0], m[1], el.children[2].textContent]; })()"""
         # (kind, key, the stop's step): a haul of one crate per drop (its cart, load, deliver and return), a delivery's pickup and drop
@@ -857,7 +857,7 @@ with sync_playwright() as pw:
     g = Game(pw, sys.argv[1]); g.step(5)
     if g.ev("typeof ixLoose === 'function' && typeof shelfOf === 'function' && !!shelfOf('seal')"):
         print('== FB1: put a part back from the arrow\'s pin')
-        g.ev("goToDeck(5)"); g.step(5); g.page.click('#crew'); g.step(5)
+        g.ev("goToDeck(5)"); g.step(5); g.ev("crewBtn.onclick()"); g.step(5)
         PB = r"""(() => { actEnd(true); for (const k of NEED_KEYS) SHIP.player.needs[k] = 100; needsT = null; NEED_GOAL = null; clearGoal(); if (SHIP.device && SHIP.device.settings) SHIP.device.settings.tips = false; const t = document.getElementById('devTip'); if (t) t.hidden = true;
           setShipNow(1440 * 5 + 7 * 60 + 30); machinesNow(); for (const j of SHIP.jobs) if (j.claimedBy === 'you') { j.claimedBy = null; j.status = 'open'; } MACH_REV++; SHIP.player.carry = ['seal']; SHIP.player.work = null; SHIP.player.track = undefined;
           const w = placeSpot(shelfOf('seal')); player.obj.position.copy(cellPos(...nearestOpen(w.x, w.z, player))); player.stop(); return [w.x, w.z]; })()"""
@@ -893,7 +893,7 @@ with sync_playwright() as pw:
     g = Game(pw, sys.argv[1]); g.step(5)
     if g.ev("typeof choreWhere === 'function' && choreWhere('vent').some(c => c.key === '3-tend-1')"):
         print('== FB1: a tap at a chore\'s pin does the stop, whatever is under it (vents and lamps)')
-        g.page.click('#crew'); g.step(5)
+        g.ev("crewBtn.onclick()"); g.step(5)
         PIN = r"""(() => { const el = document.getElementById('ixGoal'), m = (el.style.transform.match(/translate\(([-\d.]+)px, ?([-\d.]+)px\)/) || []).slice(1).map(Number);
           return el.hidden || !m.length ? null : [m[0], m[1], el.children[2].textContent]; })()"""
         SET = r"""(([kind, key]) => { actEnd(true); for (const k of NEED_KEYS) SHIP.player.needs[k] = 100; needsT = null; NEED_GOAL = null; clearGoal(); if (SHIP.device && SHIP.device.settings) SHIP.device.settings.tips = false; const tp = document.getElementById('devTip'); if (tp) tp.hidden = true;
@@ -982,7 +982,7 @@ with sync_playwright() as pw:
     g = Game(pw, sys.argv[1]); g.step(5)
     if g.ev("typeof DELIVERIES !== 'undefined' && typeof haulJob === 'function' && typeof choreWhere === 'function'"):
         print('== FB1: a tap on the top of the drawn dot, at the top of its bob, does the stop')
-        g.page.click('#crew'); g.step(5)
+        g.ev("crewBtn.onclick()"); g.step(5)
         g.ev("(() => { const st = document.createElement('style'); st.textContent = '#ixGoal .ixpin{animation:none !important}'; document.head.appendChild(st); if (typeof bridgeInvite === 'function') bridgeInvite(); else SHIP.bridgeInvited = true; })()")   # the dot held still, then 5 px up: the top of its bob
         DOT = r"""(() => { const pe = document.getElementById('ixGoal'), pd = pe && !pe.hidden && pe.children[1]; if (!pd || getComputedStyle(pd).display === 'none') return null; const r = pd.getBoundingClientRect(); return [r.left + r.width / 2, r.top + 2 - 5, pe.children[2].textContent]; })()"""
         STOPS = g.ev(r"""(() => { const out = [];
@@ -1063,7 +1063,7 @@ with sync_playwright() as pw:
         check(len(lifts) >= 2, f'the dot over the lift door at two lift lobbies or more ({lifts})')
         for l in lifts: check(l[2] == 'ixStop' and l[3], f'over the lift door: with the vent job the tap cleans the vent, without it the lift comes ({l})')
         # a person standing at the stop: the crew shown again, one of them moved to the galley drop; a tap on their head is them
-        g.page.click('#crew'); g.step(5); g.ev(f"({SET})({json.dumps(['delivery', 'galley', 'drop'])})"); g.step(20)
+        g.ev("crewBtn.onclick()"); g.step(5); g.ev(f"({SET})({json.dumps(['delivery', 'galley', 'drop'])})"); g.step(20)
         PER = r"""(() => { const s = placeSpot('3-cold-1'), a = DECK_CREW.find(c => c.p && c.p.name); if (!a) return null; a.x = s.x + .4; a.z = s.z + .2; a.settled = false; a.pose = 'stand'; if (a.path) a.path.length = 0;   // standing there
           const v = new THREE.Vector3(a.x, (a.y || 0) + 1.4, a.z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, a.p.name]; })()"""
         hd = g.ev(PER)

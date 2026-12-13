@@ -146,9 +146,9 @@ def run(path, tag):
         # back to automatic walls (one click on builds before 0.5.8, two from 0.5.8: down, up, auto)
         while g.ev("typeof wallsMode === 'undefined' ? wallsLow : wallsMode !== 'auto'"): g.page.click('#walls')
         g.page.click('#light'); g.step(80); snap('e_night')
-        g.page.click('#light'); g.page.click('#shad'); g.step(20); snap('f_noshadow')
-        g.page.click('#shad'); g.page.click('#crew'); g.step(20); snap('g_nocrew')
-        g.page.click('#crew'); g.step(20); snap('h_crewback')
+        g.page.click('#light'); g.ev("shadBtn.onclick()"); g.step(20); snap('f_noshadow')
+        g.ev("shadBtn.onclick()"); g.ev("crewBtn.onclick()"); g.step(20); snap('g_nocrew')
+        g.ev("crewBtn.onclick()"); g.step(20); snap('h_crewback')
         # taps: walk to things on screen, then read the toast
         for k, (x, y) in enumerate([(450, 380), (700, 300), (300, 520), (600, 600), (150, 250)]):
             g.page.mouse.move(x, y); g.page.mouse.down(); g.page.mouse.up(); g.step(150)

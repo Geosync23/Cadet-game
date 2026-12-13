@@ -468,6 +468,8 @@ const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 // fix, all off here: off is the game as 0.99.91, and the build master switches them on. They are declared here, before
 // anything that reads them (tex() below is called while the file loads). The title's own one, LIB_SAY_ON (A4), is in the
 // page's first script (tiEarly). A10 (the script's text in plain characters) has no switch: it changes no behaviour
+const NOSHADBTN101_ON = true;                           // (0.99.101, the user 2026-12-13) the HUD's Shadows button is gone: shadows are the Graphics setting's alone. false: the button as before
+const NOCREWBTN101_ON = true;                           // (0.99.101, the user 2026-12-13) the HUD's Crew button (show or hide visiting crew) is gone: the crew are always shown. false: the button as before
 const GFX100_ON = true;                                 // GFX1 (0.99.100): the Graphics setting (Low / Medium / High), the frame rate limit and the frame-rate reader (section 12b, above the PF1 block's end; plans/lite-plan.md part 4). false: the game as 0.99.99
 const LOOP_GUARD_ON = true;                              // A1: an error in one frame no longer stops the game for good (section 12's loopGuard); a card after LOOP_BAD_MAX bad frames in a row
 const SAVE_KEEP_ON = true;                               // A2: a save that can't be opened is kept as SAVE_KEY + '-bad' and the player is told (section 13's loadGameSafe; the Saves app)
@@ -12559,7 +12561,6 @@ const TIPLOW101_ON = true;                               // tip cards low on the
 const DEVWAIT101_ON = true;                              // (0.99.101, the user: "Have tips wait until the device is closed unless about the device... if they miss their moment fire them too") with the device open only tips about the device show; the rest wait for it to close, or for the last minutes of their moment
 const BEDSTICK101_ON = true;                             // the arrival evening's bunk arrow comes back after anything else has had the arrow, and stands till you are asleep
 const WAITTIP101_ON = true;                              // Days 1 to 7, on some really long work steps (never two in a row, one a day, four in all): a good moment to check your device
-const JUMP100_ON = true;                                 // TEMPORARY (0.99.100, the user): Settings' "Jump to the Last Light (beta)", section 25's jump100Go; to be removed after the user has played the event
 const TITLESET100_ON = true;                             // (0.99.100, the user: "it's blocking me out completely") the title's Settings opens even with a save whose device is not yet issued (the arrival evening), with the short list
 if (TITLESET100_ON) { const st = document.createElement('style'); st.textContent = 'body.tiDev #devHome{display:none}'; document.head.appendChild(st); }   // the device opened from the title has no Home key
 const NEED98_TIMES = 3, NEED98_STAND = 20;               // NEED98_STAND: ship minutes a button's arrow stands before the arrival week's own arrows may take over again
@@ -13626,7 +13627,7 @@ function saveIO101Blocks() {
     { kind: 'buttons', items: [...(SAVED || !(typeof TITLE !== 'undefined' && TITLE.on) ? [{ label: 'Export my save', action: { app: 'saves', do: 'download' } }] : []), { label: 'Import a save', action: { app: 'saves', do: 'load' } }] }];
 }
 deviceApp({ id: 'settings', title: 'Settings', icon: 'gear', order: 99,
-  act(verb, arg) { if (JUMP100_ON && verb === 'jump100') { let why = null; try { why = jump100Go(); } catch (e) { why = 'The jump failed: ' + String(e && e.message || e); } if (why) toast('Jump to the Last Light', why); return; }
+  act(verb, arg) {
     if (devNewAct(verb)) return; if (GFX100_ON && gfxSettingsAct(verb, arg)) return; if (SND.settingsAct(verb, arg)) return; const st = SHIP.device.settings; if (verb === 'phosphor' && PHOSPHORS[arg]) { st.phosphor = arg; devPhosphorPage(); deviceFire('phosphor'); } else if (verb === 'fx') st.fx = !!arg; else if (verb === 'tips') st.tips = !!arg; else if (verb === 'quiet') st.quiet = !!arg;
     else if (verb === 'heads') SHIP.device.calendarRemind.on = !!arg; else if (verb === 'everyday') SHIP.device.calendarRemind.everyday = !!arg;
     else if (verb === 'ahead' && [15, 30, 60].includes(arg)) SHIP.device.calendarRemind.ahead = arg;
@@ -13656,7 +13657,7 @@ deviceApp({ id: 'settings', title: 'Settings', icon: 'gear', order: 99,
       { kind: 'text', text: 'How early' }, { kind: 'buttons', items: [15, 30, 60].map(m => ({ label: m + ' min', action: { app: 'settings', do: 'ahead', arg: m }, on: R.ahead === m })) },
       { kind: 'text', text: 'Meals and your shift too' }, { kind: 'buttons', items: on(R.everyday, 'everyday') },
       ...(teachShown() ? [{ kind: 'text', text: 'Teaching arrows (pointers that show you something new)' },
-        { kind: 'buttons', items: Object.entries(TEACH_MODES).map(([k, label]) => ({ label, action: { app: 'settings', do: 'teach', arg: k }, on: teachMode() === k })) }] : [])].concat(JUMP100_ON && !(typeof TITLE !== 'undefined' && TITLE.on) ? [{ kind: 'text', text: LIGHT101_ON ? 'For testing only (temporary): skip ahead to the Last Light on Thursday, Day 4. You arrive outside the Chart room on Deck 2 at 19:22, after dinner; the days in between are skipped.' : 'For testing only (temporary): skip ahead to the ship-wide event on Thursday, Day 4. You arrive outside the Bow lounge at 13:52; the days in between are skipped.' }, { kind: 'buttons', items: [{ label: 'Jump to the Last Light (beta)', action: { app: 'settings', do: 'jump100' } }] }] : [])
+        { kind: 'buttons', items: Object.entries(TEACH_MODES).map(([k, label]) => ({ label, action: { app: 'settings', do: 'teach', arg: k }, on: teachMode() === k })) }] : [])]
       .concat(saveIO101Blocks()).concat(typeof padSetBlocks === 'function' ? padSetBlocks() : []) };   // the Controller page's button, once a pad is seen (section 26, P4)
   } });
 
@@ -76678,13 +76679,13 @@ cv.addEventListener('wheel', e => { e.preventDefault(); setZoom(camera.zoom * (e
 
 // buttons
 const toggle = (btn, on) => { btn.setAttribute('aria-pressed', on); btn.style.opacity = on ? 1 : .55; };
-const shadBtn = document.getElementById('shad');
+const shadBtn = document.getElementById('shad'); if (NOSHADBTN101_ON) shadBtn.remove();   // (0.99.101) taken off the page: no touch, key or controller reaches it; the checks still call shadBtn.onclick()
 shadBtn.onclick = () => {
   renderer.shadowMap.enabled = !renderer.shadowMap.enabled;
   scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); });
   toggle(shadBtn, renderer.shadowMap.enabled);
 };
-const crewBtn = document.getElementById('crew'); let crewOn = true;
+const crewBtn = document.getElementById('crew'); let crewOn = true; if (NOCREWBTN101_ON) crewBtn.remove();   // (0.99.101) as the Shadows button: off the page; the checks still call crewBtn.onclick()
 crewBtn.onclick = () => { crewOn = !crewOn; crew.forEach(c => c.setActive(crewOn && c.deck === deckDef.num)); crowd.visible = crewOn; toggle(crewBtn, crewOn); };
 // inner walls: 'auto' drops the ones in your way, 'down' lowers them all, 'up' keeps them all up. The hull has its own rule.
 let wallsMode = 'auto', wallsLow = false;
@@ -76697,6 +76698,10 @@ wallsBtn.onclick = () => {
 document.getElementById('rot').onclick = () => { azT += Math.PI / 2; };
 const lightBtn = document.getElementById('light');
 lightBtn.onclick = debugSkip;                            // a debug control (?debug): section 13
+if (NOSHADBTN101_ON || NOCREWBTN101_ON) {                // (0.99.101) a phone's icon grid is as wide as the buttons left in it (Pause is placed apart), so no empty column stands at the screen's edge
+  const n = [...document.querySelectorAll('.controls button')].filter(b => b.id !== 'pauseBtn' && b.style.display !== 'none').length;
+  if (n && n < 3) document.querySelector('.controls').style.gridTemplateColumns = 'repeat(' + n + ',44px)';
+}
 const clockEl = document.getElementById('clock'), roomEl = document.getElementById('room');
 function updateClock() {
   const night = nightAt() > .5;
@@ -77316,45 +77321,10 @@ function devmodeMove(n, aim, ok) {
   player.obj.position.copy(cellPos(...c)); target.copy(player.obj.position).setY(.7); lastRoom = null;
   return c;
 }
-// TEMPORARY (0.99.100, JUMP100_ON; the user 2026-12-12: "a button to be able to jump straight to that [ship-wide event] in the settings... This
-// will be temporary. This button will be removed immediately after"): the device's Settings has "Jump to the Last Light (beta)". It
-// moves the clock to Thursday Day 4, 13:52 (the Captain's address is at 14:00, the gathering at the bow glass 14:00-14:30, the beacon
-// passes at 14:08), in Dev mode's half-hour steps so everyone lives the days in between, and puts you in the corridor outside the Bow
-// lounge on Deck 3. Workdays the jump passes are excused (SHIP.flags['jump100.ex'], read by careerOff), as Dev mode's are; first-week
-// meetings it passes count as missed, with their notes in Mail. Returns why not, or null when done. To remove: this block, the Settings
-// row and verb in section 19, and careerOff's jump100Excused.
-// 0.99.101 (LIGHT101_ON): the gathering is now in the Chart room on Deck 2 at 19:30, so the jump goes to Thursday 19:22 and
-// puts you in the Science corridor at the Chart room's door (the address 19:30, the beacon 19:38); off, as above.
-const JUMP100_AT = 3 * 1440 + (LIGHT101_ON ? 19 * 60 + 22 : 13 * 60 + 52);   // 0.99.101: eight minutes before the gathering in the Chart room (19:30)
-function jump100Excused(d) { const x = JUMP100_ON && SHIP.flags && SHIP.flags['jump100.ex']; return Array.isArray(x) && x.includes(d); }
-function jump100Go() {
-  if (typeof introOn === 'function' && introOn() && SHIP.time.day < 1) return 'Not during the arrival evening. Sleep your first night, then try again.';
-  if (ride) return 'Not during a lift ride. Try again when the doors open.';
-  const from = shipNow(), to = JUMP100_AT;
-  if (from > to + 20) return 'This game is already past the Last Light (Thursday, Day 4, ' + (LIGHT101_ON ? '19:30' : '14:00') + '). Start a new game to see it.';
-  if (sleeping) return 'Not while you are asleep.';
-  devmodeSettle();
-  if (to > from) {
-    const ex = Array.isArray(SHIP.flags['jump100.ex']) ? SHIP.flags['jump100.ex'].slice() : [];
-    if (typeof CAREER !== 'undefined' && typeof careerRota === 'function') for (let d = Math.floor(from / 1440) + 1; d <= Math.floor(to / 1440) + 1; d++) {
-      const b = (d - 1) * 1440 + CAREER.missBy;
-      if (d <= CAREER.grace || to < b || from >= b || !careerRota(d) || careerOff(d) || careerClockedIn(d)) continue;
-      ex.push(d);
-    }
-    SHIP.flags['jump100.ex'] = [...new Set(ex)];
-    for (let t = from; t < to;) { t = Math.min(to, t + DM_STEP); skipTo(t); }
-    nightT = nightAt(); if (typeof deckCrewFill === 'function') deckCrewFill();
-  }
-  let bow = null;
-  const c = LIGHT101_ON ? devmodeMove(2, () => { bow = Object.keys(ROOM_BOX).find(k => ROOMS[k] && /^Chart room$/i.test(ROOMS[k].name)); if (!bow) return null; const b = ROOM_BOX[bow]; return cellPos(b.i0 + 2, b.j1 + 1); }, r => !!ROOMS[r] && /^Science corridor$/i.test(ROOMS[r].name || ''))   // 0.99.101: the Science corridor on Deck 2, at the Chart room's door
-    : devmodeMove(3, () => { bow = Object.keys(ROOM_BOX).find(k => ROOMS[k] && /^Bow lounge$/i.test(ROOMS[k].name)); if (!bow) return null; const b = ROOM_BOX[bow]; return cellPos(Math.floor((b.i0 + b.i1) / 2), Math.floor((b.j0 + b.j1) / 2)); }, r => r !== bow && !devmodeSpine(3, r));
-  for (const k of NEED_KEYS) SHIP.player.needs[k] = Math.max(SHIP.player.needs[k], 70);   // a fair afternoon's needs, so the event is what you notice
-  if (typeof deckCrewFill === 'function') deckCrewFill();
-  updateClock(); saveGame();
-  toast('The Last Light', LIGHT101_ON ? 'Thursday, Day 4, ' + hhmm(SHIP.time.min) + '. The Captain speaks at 19:30, and Dr. Sato has a few people in the chart room to watch the beacon go by.' + (c ? ' The Chart room is the door beside you.' : '')
-    : 'Thursday, Day 4, ' + hhmm(SHIP.time.min) + '. The Captain speaks at 14:00 and the crew gather at the bow glass.' + (c ? ' The Bow lounge is just ahead.' : ''));
-  return null;
-}
+// 0.99.100's temporary "Jump to the Last Light (beta)" in Settings (JUMP100_ON, jump100Go) was taken out in 0.99.101 (the user, 2026-12-13).
+// What stays is for saves that used it: the workdays the jump passed are in SHIP.flags['jump100.ex'], and careerOff still reads them
+// here, so those days stay excused and never count as absences.
+function jump100Excused(d) { const x = SHIP.flags && SHIP.flags['jump100.ex']; return Array.isArray(x) && x.includes(d); }
 function devmodeTake(label, n, aim, ok) {
   devmodeDo('Take me to: ' + label, () => {
     const c = devmodeMove(n, aim, ok); if (!c) return 'Couldn\'t find a free spot for ' + label + '.';

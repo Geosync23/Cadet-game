@@ -3137,6 +3137,17 @@ def p5_pad_job(r, kind, mach, d, at, words, fails, tag):
         st = r.ev(f"({JOB_NOW})({json.dumps(s['id'])})")
         if st['work']: break
         if not st['card']:
+            # (0.99.101) someone's word in person can open here (Day 22, 09:15 to 10:00: Calder comes to find you about the night shift,
+            # 28a's night.on, when her day brings her within 6 m; it did with 0.99.101's events switches on and not before). A meeting
+            # hides the ring, as it should: go on through it with A, as a player would, then the job
+            if r.ev('!!DIALOGUE'):
+                met = r.ev('DIALOGUE.id')
+                for _ in range(20):
+                    if not r.ev('!!DIALOGUE'): break
+                    r.press('A'); r.step(6)
+                print(f"  {tag}: a meeting opened first ({met}); gone through by pad: {not r.ev('!!DIALOGUE')}")
+                if r.ev('!!DIALOGUE'): fails.append(f'{tag}: the meeting {met} could not be gone through with A'); return None
+                r.step(10)
             h = ring_and_A(r, words)
             if not h: fails.append(f'{tag}: the ring never named it ({hint_now(r)})'); return None
             said.append(h)
