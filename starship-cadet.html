@@ -18638,47 +18638,65 @@ if (TP997.n7) TRK_PLACES.push({ key: 'place:loo', get title() { return careerTex
 // and their tap only walked you beside the panel; (4) a press longer than HOLD_MS is a steer, never a tap. Now, while the lift is the
 // goal's next step (the goal is on another deck): a tap through a panel's box (drawn or not), on the pin, anywhere on the label (also
 // when the arrow is at the screen's edge or over a doorway on the way), or
-// within 34 px of the panel's middle on screen calls the lift; with no such goal, within 22 px of a drawn panel's middle. The box on
-// screen is only a helping hand: someone under the finger, a thing with a use of its own, a door, or the floor outside the car when
-// you stand in it keeps its tap. Nothing drawn changes.
+// within 34 px of the panel's middle on screen calls the lift; with no such goal, within 22 px of a drawn panel's middle. Order: a
+// drawn panel under the finger is the lift's whoever stands before it (0.99.100's rule); then a touch on someone's own body (feet to
+// head, a body's width: lift101Body) is theirs, before the label, the pins and the helping hand, except right on the pin's own
+// triangle; then the label and the pins; then the helping hand (a panel on a cut-away wall, the box on screen), which also gives way
+// to a thing with a use of its own, a door, the floor outside the car when you stand in it and, with no lift arrow, to anyone the
+// deck's tap would take (crewAtScreen). Nothing drawn changes.
 const LIFT101_HOLD_MS = 800, LIFT101_NEXT_PX = 34, LIFT101_PX = 22, _l1 = new THREE.Vector3();
 function lift101Next() { const g = typeof goalNow === 'function' ? goalNow() : null; return !!g && typeof deckDef !== 'undefined' && !!deckDef && g.deck !== deckDef.num; }
 function lift101Go() {
   if (typeof jobHere === 'function') { const jh = jobHere({ x: Infinity, z: Infinity }, true); if (jh && jh.go()) return true; }   // your job's stop in front of the lift first, as a tap on the panel itself does
-  enterLift(); return true;
+  PANEL101.want = PANELPICK101_ON ? panel101Tile(PANEL101.hit) : null;   // (0.99.101) the panel the tap was for
+  try { enterLift(); } finally { PANEL101.want = null; }
+  return true;
 }
 function lift101At(cx, cy) {                             // true: this tap is the lift panel's
   if (!LIFTTAP101_ON || typeof deckDef === 'undefined' || !deckDef || typeof enterLift !== 'function' || typeof ITEMS === 'undefined') return false;
   const next = lift101Next(), all = ITEMS.filter(i => i.lift && i.hit), shown = all.filter(i => isShown(i.hit)), its = next ? all : shown;
   if (!its.length) return false;
   let soft = false;                                      // in a helping-hand zone: the checks below can still give the tap to something else
+  PANEL101.hit = null;                                   // (0.99.101, PANELPICK101_ON) the panel this tap is for: toPanel walks you to that one
   if (next) {
     ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
-    if (shown.length && ray.intersectObjects(shown.map(i => i.hit), false).length) return true;   // a drawn panel under the finger (0.99.100's rule)
-    const P = LIFT101_PIN;
+    if (shown.length) { const hs = ray.intersectObjects(shown.map(i => i.hit), false); if (hs.length) { PANEL101.hit = panel101Pick(hs, cx, cy); return true; } }   // a drawn panel under the finger (0.99.100's rule)
+    const P = LIFT101_PIN, pinUp = performance.now() - P.t < 500 && P.on;
+    if (lift101Body(cx, cy) && !(pinUp && Math.abs(cx - P.x) < 14 && cy - P.y > -34 && cy - P.y < -4)) return false;   // (review) on someone's body: theirs (the pin's own triangle still the lift's)
     if (performance.now() - P.t < 500) {                 // the arrow is up: the whole of its label wherever it is drawn, and its pin (over a panel, 0.99.100's wide zone; over a doorway on the way, the pin alone)
       const el = document.getElementById('ixGoal'), r = el && !el.hidden ? el.children[2].getBoundingClientRect() : null;
-      if (r && r.width > 0 && cx > r.left - 6 && cx < r.right + 6 && cy > r.top - 6 && cy < r.bottom + 6) return true;
+      if (r && r.width > 0 && cx > r.left - 6 && cx < r.right + 6 && cy > r.top - 6 && cy < r.bottom + 6) { PANEL101.hit = panel101Under(all, cx, cy) || panel101Arrow(); return true; }
       const dx = cx - P.x, dy = cy - P.y;
-      if (P.on && (P.panel ? Math.abs(dx) < 110 && dy > -52 && dy < 42 : Math.abs(dx) < 28 && dy > -52 && dy < 28)) return true;
+      if (P.on && (P.panel ? Math.abs(dx) < 110 && dy > -52 && dy < 42 : Math.abs(dx) < 28 && dy > -52 && dy < 28)) { PANEL101.hit = panel101Under(all, cx, cy) || panel101Arrow(); return true; }
     }
-    soft = ray.intersectObjects(all.map(i => i.hit), false).length > 0;   // a panel on a cut-away wall: where it would be
+    { const hs = ray.intersectObjects(all.map(i => i.hit), false); soft = hs.length > 0; if (soft) PANEL101.hit = panel101Pick(hs, cx, cy); }   // a panel on a cut-away wall: where it would be
   }
   if (!soft) { const half = next ? LIFT101_NEXT_PX : LIFT101_PX;
-    for (const i of its) { i.hit.getWorldPosition(_l1).project(camera); if (Math.abs((_l1.x + 1) / 2 * innerWidth - cx) <= half && Math.abs((1 - _l1.y) / 2 * innerHeight - cy) <= half) { soft = true; break; } } }
+    for (const i of its) { i.hit.getWorldPosition(_l1).project(camera); if (Math.abs((_l1.x + 1) / 2 * innerWidth - cx) <= half && Math.abs((1 - _l1.y) / 2 * innerHeight - cy) <= half) { soft = true; PANEL101.hit = i.hit; break; } } }
   if (!soft) return false;
-  const a = crewAtScreen(cx, cy);                        // someone there: theirs with no lift arrow; under the arrow, only a tap on their own body
-  if (a && (!next || [.5, 1, 1.4].some(hy => { _l1.set(a.x, a.y + hy, a.z).project(camera); return Math.hypot((_l1.x + 1) / 2 * innerWidth - cx, (1 - _l1.y) / 2 * innerHeight - cy) < CREW_ON_PX; }))) return false;
+  if (!next && crewAtScreen(cx, cy)) return false;       // with no lift arrow, anyone the deck's tap would take keeps it (under the arrow: their body, above)
   const h = pick(cx, cy), ud = h ? h.object.userData : null;
   if (ud && (ud.walker || ud.door || ud.closedDoor || ud.youLock || ud.item && !ud.item.lift && !ud.item.see)) return false;   // a door, or a thing with a use of its own
   if (h && h.object === floor && typeof inLift === 'function' && inLift() && roomAt(...cellAt(h.point.x, h.point.z)) !== '@') return false;   // in the car, the floor outside is your way out
   return true;
+}
+function lift101Body(cx, cy) {                           // a touch on someone's body on screen: feet to head, a body's width either side (as 15b's adoorOnMe reads yours)
+  if (typeof DECK_CREW === 'undefined' || typeof crowd === 'undefined' || !crowd.visible) return false;
+  for (let k = 0; k < DECK_CREW.length; k++) {
+    const a = DECK_CREW[k], pose = a.settled && a.spot ? a.spot.pose : a.pose, h = pose === 'lie' ? .35 : pose === 'sit' ? 1.25 : 1.75;
+    _l1.set(a.x, a.y, a.z).project(camera); const ax = (_l1.x + 1) / 2 * innerWidth, ay = (1 - _l1.y) / 2 * innerHeight;
+    _l1.set(a.x, a.y + h, a.z).project(camera); const bx = (_l1.x + 1) / 2 * innerWidth, by = (1 - _l1.y) / 2 * innerHeight;
+    const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((cx - ax) * dx + (cy - ay) * dy) / l2));
+    if (Math.hypot(cx - ax - dx * t, cy - ay - dy * t) < Math.max(10, Math.sqrt(l2) * .19 * (1.75 / h))) return true;
+  }
+  return false;
 }
 function lift101Tap(cx, cy) { return lift101At(cx, cy) && lift101Go(); }
 function lift101Lead() {                                 // the lead arrow (its edge arrow, pin and label take the touch themselves) while it says "Tap the lift"
   const el = document.getElementById('ixGoal'); if (!el || el.hidden || !el.classList.contains('lead') || !lift101Next() || typeof enterLift !== 'function') return false;
   if (ride || FREEZE.frozen || typeof queueHeld === 'function' && queueHeld()) return true;   // as a tap on the deck: nothing mid-ride or frozen
   if (!liftEl.hidden) closeLiftPanel();
+  PANEL101.hit = panel101Arrow();                        // (0.99.101) the panel the lead arrow stands on, or leads to
   return lift101Go();
 }
 // ---- 0.99.101 (u101-nav): the arrow leads through doorways (DOORNAV101_ON) ----
@@ -60005,6 +60023,14 @@ function tourLift101Held() {
   const now = simNow(); if (U.tl101 == null) U.tl101 = now;        // the step is the ride up: his lines have this long
   return now - U.tl101 < TOURLIFT101_MAX;
 }
+// (review) a lift tap while it is held walks you to the tour's lift spot (INTRO_TOUR's 'lift', by the car: within its 2 tiles his lift
+// lines start), as that tap walked you to the panel before; already there, nothing. So a player who stops short and taps the lift
+// still moves the tour on
+function tourLift101Walk() {
+  const t = INTRO_TOUR.find(x => x.id === 'lift'); if (!t || typeof player === 'undefined' || deckDef.num !== t.deck) return false;
+  const me = player.here(); if (Math.max(Math.abs(me[0] - t.at[0]), Math.abs(me[1] - t.at[1])) <= 1) return false;
+  const c = cellPos(...t.at); return typeof frpLeadGo === 'function' ? frpLeadGo(c.x, c.z) : false;
+}
 const ZEKE100_ARROW_ON = true;                            // (0.99.100) the tour's arrow stays on Zeke through the device hand-over (off: it led to the lift as soon as the step turned)
 const dev97Late = () => DEV97_LATE_ON && typeof introHandBusy === 'function' && introHandBusy() && !(INTRO_UI.hand && INTRO_UI.hand.opened);
 function dlg97Hold() {
@@ -76343,7 +76369,7 @@ function tap(cx, cy) {
   }
   if (typeof ladderAimed === 'function' && ladderAimed(h) && ladderTap(null)) return;   // patch #5, playtest patch 1 #14: the ladder (all of it, through glass) or its hatch: into the ladder room and climb (LADDER_ON)
   if ((ud.liftDoor || ud.item && ud.item.lift) && typeof jobHere === 'function') { const jh = jobHere({ x: Infinity, z: Infinity }, true); if (jh && jh.go()) return; }   // your job's stop under the arrow's pin, in front of the lift (FB1: a lift lobby's vent; the lift took the tap). The tap's line only, not the floor near it (RV8)
-  if (ud.item && ud.item.lift) { enterLift(); return; }
+  if (ud.item && ud.item.lift) { PANEL101.want = PANELPICK101_ON ? panel101Tile(ud.item.hit) : null; try { enterLift(); } finally { PANEL101.want = null; } return; }   // (0.99.101, PANELPICK101_ON) to the panel you tapped
   if (ud.item && ud.item.see && ud.item.t === 'Spine ladder' && typeof ladderTap === 'function' && ladderTap(null)) return;   // patch #5: the ladder behind its glass takes you to its hatch (LADDER_ON)
   if (ud.item && ud.item.see) { if (typeof jobSpotTap === 'function' && jobSpotTap(h.point)) return; toast(ud.item.t, ud.item.x); return; }   // seen through glass: nothing to walk to (but your job's stop past it: section 15, 0.28.52)
   if (ud.item) {
@@ -76524,9 +76550,43 @@ function panelNear() {
 const panelTile = () => { const l = panelNear(); return l.length ? [l[0][0], l[0][1]] : null; };
 let panelAt = null;                                      // the panel you're going to (for facing it)
 function facePanel() { const p = player.obj.position, pn = panelAt || panelNear()[0]; if (pn) player.face = Math.atan2(pn[2] - p.x, pn[3] - p.z); }
-function toPanel(done) {
+// (0.99.101, PANELPICK101_ON; the user: "You should always go up to the panel that you actually clicked, not the one that's closest to
+// you... You could just have it go through the characters and just walk up") A tap on a panel (the deck's tap on a drawn one,
+// 15b's lift101At for the helping hand and the arrow's pin and label) says which of the car's two panels it was for (PANEL101.want,
+// set only for the length of that call); toPanel walks you to that panel's tile whoever stands on it or in the way (a walk planned
+// through people when the usual one, which goes round them, finds no way), and only with no way there at all to the other one, as
+// before. Taps on the lift's doors and the edge arrow say nothing: the nearer panel, as before. Off: the nearer panel always.
+const PANELPICK101_ON = true;
+const PANEL101 = { want: null, hit: null };
+const _pn101 = new THREE.Vector3();
+function panel101Tile(hit) {                             // the panel (a panelTiles row) a lift panel's tap box belongs to
+  if (!hit) return null; hit.getWorldPosition(_pn101); let best = null, bd = 1e9;
+  for (const pn of panelTiles()) { const d = Math.hypot(pn[2] - _pn101.x, pn[3] - _pn101.z); if (d < bd) { bd = d; best = pn; } }
+  return best;
+}
+function panel101Pick(hs, cx, cy) {                      // the finger's line passes through both panels' boxes (one behind the other on screen): the one whose middle is nearer the finger
+  let best = null, bd = 1e9;
+  for (const h of hs) { h.object.getWorldPosition(_pn101).project(camera); const d = Math.hypot((_pn101.x + 1) / 2 * innerWidth - cx, (1 - _pn101.y) / 2 * innerHeight - cy); if (d < bd) { bd = d; best = h.object; } }
+  return best;
+}
+function panel101Under(all, cx, cy) { const hs = ray.intersectObjects(all.map(i => i.hit), false); return hs.length ? panel101Pick(hs, cx, cy) : null; }   // on the arrow's label or pin and through a panel's box (drawn or not): that panel (lift101At has set the ray)
+function panel101Arrow() { return typeof IX_LPIN !== 'undefined' && performance.now() - IX_LPIN.t < 500 && IX_LPIN.hit ? IX_LPIN.hit : typeof ixLiftPanel === 'function' ? (ixLiftPanel() || {}).hit || null : null; }
+function panel101Walk(pt, cb) {                          // to that tile, through anyone standing on it or in the way
+  if (playerGo(pt, cb)) return true;
+  const p = free(...pt) ? findPath(player.here(), pt, null, player) : null; if (!p) return false;
+  player.path = p.length ? p : [pt]; player.goal = pt; player.onArrive = cb || null; adoorRoute(player, player.path);
+  const c = cellPos(...pt); marker.position.x = c.x; marker.position.z = c.z; marker.material.opacity = .9; marker.scale.setScalar(1);
+  return true;
+}
+function toPanel(done, want) {
   const here = player.here(), l = panelNear(); if (!l.length) return;
   const at = () => { facePanel(); done(); };
+  if (PANELPICK101_ON && want) {                         // the panel you tapped, first
+    const pt = [want[0], want[1]]; panelAt = want;
+    if (K(pt) === K(here) && !player.path.length) { at(); return; }
+    if (panel101Walk(pt, at)) return;
+    l.sort((a, b) => (a === want || a[0] === want[0] && a[1] === want[1] ? 1 : 0) - (b === want || b[0] === want[0] && b[1] === want[1] ? 1 : 0));   // no way to it at all: the other one first
+  }
   for (const pn of l) {                                  // the nearer panel, else the other if someone's at it
     const pt = [pn[0], pn[1]]; panelAt = pn;
     if (K(pt) === K(here) && !player.path.length) { at(); return; }
@@ -76541,9 +76601,9 @@ function toPanel(done) {
 }
 function enterLift() {
   if (ride) return;
-  if (TOURLIFT101_ON && tourLift101Held()) return;       // (0.99.101) the first lift of the game, before Zeke has told you to use it: not yet (section 21)
+  if (TOURLIFT101_ON && tourLift101Held()) { tourLift101Walk(); return; }   // (0.99.101) the first lift of the game, before Zeke has told you to use it: no deck list yet, but the tap walks you up to the lift, where he says so (section 21)
   if (typeof roofLiftTap === 'function' && roofLiftTap()) return;   // 24s: the lift roof job (Thursdays 15:30-16:30), or the car held for it
-  toPanel(openLiftPanel);
+  toPanel(openLiftPanel, PANEL101.want);
 }
 function pressPanel(n) {
   toPanel(() => { player.press = { t: 0, fired: false, cb: () => startRide(n) }; });
