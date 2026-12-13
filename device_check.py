@@ -327,14 +327,15 @@ def run(path):
             # the servery queue line says no made-up wait (0.35.27, the user: no invented numbers)
             check('In the queue for the servery: about' not in open(sys.argv[1]).read(), 'the servery queue line has no guessed wait')
             # tips: once each, saved, off in Settings; the card closes on a tap
-            tp = g.ev("""(() => { const D = SHIP.device; while (TIP_Q.length) tipDone(); D.tipsSeen = {}; const out = [tipShow('t1', 'First tip'), tipShow('t1', 'Again')];
+            # (0.99.101, DEVWAIT101_ON: the device is open here, and with it open only a tip about the device shows, so these use app-tip ids, 't:a-...'; any other id waits for the device to close)
+            tp = g.ev("""(() => { const D = SHIP.device; while (TIP_Q.length) tipDone(); D.tipsSeen = {}; const out = [tipShow('t:a-t1', 'First tip'), tipShow('t:a-t1', 'Again')];
               const c = document.getElementById('devTip'); out.push(!c.hidden && c.textContent.includes('First tip')); c.click(); out.push(c.hidden);
-              D.settings.tips = false; out.push(tipShow('t2', 'Off')); D.settings.tips = true; out.push(!!D.tipsSeen.t1); D.tipsSeen = {}; return out; })()""")
+              D.settings.tips = false; out.push(tipShow('t:a-t2', 'Off')); D.settings.tips = true; out.push(!!D.tipsSeen['t:a-t1']); D.tipsSeen = {}; return out; })()""")
             check(tp == [True, False, True, True, False, True], f'tips: once each, a tap closes, the switch: {tp}')
             # tipSeen (0.35.26, for section 21): seen without showing; a waiting tip is dropped, the one on screen stays
             ts = g.ev("""(() => { const D = SHIP.device; while (TIP_Q.length) tipDone(); D.tipsSeen = {}; const c = document.getElementById('devTip');
-              const out = [tipSeen('s1'), tipSeen('s1'), c.hidden, tipShow('s1', 'Never')];
-              tipShow('s2', 'On screen'); tipShow('s3', 'Waiting'); out.push(tipSeen('s3'), TIP_Q.length, tipSeen('s2'), TIP_Q.length, c.textContent.includes('On screen'), tipSeen(''), tipSeen(7));
+              const out = [tipSeen('t:a-s1'), tipSeen('t:a-s1'), c.hidden, tipShow('t:a-s1', 'Never')];
+              tipShow('t:a-s2', 'On screen'); tipShow('t:a-s3', 'Waiting'); out.push(tipSeen('t:a-s3'), TIP_Q.length, tipSeen('t:a-s2'), TIP_Q.length, c.textContent.includes('On screen'), tipSeen(''), tipSeen(7));
               c.click(); out.push(c.hidden, TIP_Q.length); D.tipsSeen = {}; return out; })()""")
             check(ts == [True, False, True, False, False, 1, False, 1, True, False, False, True, 0], f'tipSeen: marks without showing, drops a waiting tip, leaves the one on screen: {ts}')
             # Ship news (0.35.8): section 20's shipNews, newest first (a stand-in when this build has none); the News feed (0.28.44) shows them as Overheard
