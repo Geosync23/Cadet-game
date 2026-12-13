@@ -61165,7 +61165,7 @@ function fit101Tick(pn) {
 // queued card dev: true. A family of ids goes in DEVTIP101_PRE. Ordinary by decision (they wait): 't:lift', 't:fault', 't:bonus',
 // 't:offshift' (the device is a passing mention), every Schedule tracker card and the needs' cards (they are about the HUD).
 const DEVTIP101 = new Set([
-  'device',                                               // the first time the device opens
+  'device', 'device2',                                    // the first time the device opens (device2: the nine-app device's, DEVICE9_ON)
   'career.leave',                                         // raised from inside the Schedule page
   // (and the app tips, 't:a-...': DEVTIP101_PRE)
   't:devwork', 't:devwork2', 't:devwork3', 't:wait101a', 't:wait101b', 't:wait101c', 't:wait101d',   // "open your device" while a long job runs
