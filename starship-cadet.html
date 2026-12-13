@@ -14073,7 +14073,8 @@ requestAnimationFrame(tipClear);
 // edge, and (the food card only) the arrow's pin, which could put it mid-screen over a speech bubble. Now: with the device open as a
 // sheet across the bottom the card sits low too, over the sheet's foot above its Back, Home and Close keys; and with the device
 // shut the card takes the place nearest its usual one that covers no speech bubble on screen and not the arrow's pin or label:
-// its usual place, or just below or just above whatever is in the way (down to the screen's foot, never higher than the HUD's). It keeps the place it has while that
+// its usual place, or just below or just above whatever is in the way, down to the screen's foot and never above the middle of
+// the screen (a card pushed mid-screen by the mess hall's chatter was back over what you were tapping and over the talk there). It keeps the place it has while that
 // stays clear, and goes back down once its usual place has been clear for three quarters of a second, so it does not hop as
 // people walk. With nowhere clear it stays in its usual place. tip101Sheet(): the device is a sheet across the bottom (a phone).
 function tip101Sheet() { const d = document.getElementById('device'); if (!d || d.hidden) return false; const r = d.getBoundingClientRect(); return r.width >= innerWidth * .9 && r.bottom >= innerHeight - 4 && r.top > 120; }
@@ -14089,6 +14090,7 @@ function tip101Place(c, g, cr, topMost, sheet) {
     if (g && !g.hidden) for (const e of g.children) { const q = e.getBoundingClientRect(); if (q.width && q.height && q.right > cr.left && q.left < cr.right) O.push([q.top - 8, q.bottom + 8]); }
   }
   let floor = 128; for (const e of document.querySelectorAll('#needStrip, #trkBtn, #actBar')) { if (e.hidden || !e.offsetWidth) continue; const q = e.getBoundingClientRect(); if (q.bottom < innerHeight * .45) floor = Math.max(floor, q.bottom + 6); }
+  if (!sheet) floor = Math.max(floor, Math.round(innerHeight * .5));   // the lower half only: with no clear place there it keeps its usual one
   const yMax = sheet || topMost < usual ? y0 : Math.max(y0, innerHeight - 20);   // it may also sit lower than usual, down to the screen's foot, when nothing is there (no hand buttons, no toast)
   const ok = y => y <= yMax + .5 && y - h >= floor && !O.some(o => o[0] < y && o[1] > y - h);
   const P = TIP101_AT; if (P.id !== id) { P.id = id; P.y = null; P.n = 0; }
