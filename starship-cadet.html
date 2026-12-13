@@ -12548,6 +12548,9 @@ const BEDGAP101_MIN = 30;
 // (0.99.101, the user 2026-12-12: "just keep the tooltips coming that first week") three switches, each off = as before (the code is in section 21b's slot, "0.99.101: the first week's tips"):
 const NEEDSTIP101_ON = true;                             // Day 2, as your shift ends: the needs again (the panel opens and folds away; tap a need for an arrow to the closest place)
 const DEVTIPS101_ON = true;                              // what the device can do, one card a day at a calm moment: Days 3, 4, 5 and 7
+const FOODARROW101_ON = true;                            // (0.99.101, the user: "that arrow cannot go away until you get the food") the arrival evening's servery arrow stays until your food is in your hands (or dinner closes, 20:30), not 30 ship minutes
+const CAMTIP101_ON = true;                               // the Rotate / Walls / zoom tip ('t:view') never on the arrival evening: Day 1's morning, at the first calm moment; and no teaching tip of that evening before you have eaten
+const FOODTIP101_ON = true;                              // a card as the servery arrow goes up after the tour: where the food is, and that you eat a few times a day
 const WAITTIP101_ON = true;                              // Days 1 to 7, on some really long work steps (never two in a row, one a day, four in all): a good moment to check your device
 const JUMP100_ON = true;                                 // TEMPORARY (0.99.100, the user): Settings' "Jump to the Last Light (beta)", section 25's jump100Go; to be removed after the user has played the event
 const TITLESET100_ON = true;                             // (0.99.100, the user: "it's blocking me out completely") the title's Settings opens even with a save whose device is not yet issued (the arrival evening), with the short list
@@ -14034,6 +14037,7 @@ function tipClear() {
       const cr = c.getBoundingClientRect(); let topMost = innerHeight - 104;
       for (const e of [...document.querySelectorAll('#handBtns button, #putDown, #toast.show')]) { if (e.hidden || !e.offsetWidth) continue; const q = e.getBoundingClientRect(); if (q.right > cr.left && q.left < cr.right && q.bottom > innerHeight - 330) topMost = Math.min(topMost, q.top - 8); }
       if (g && !g.hidden) { const m2 = g.style.transform.match(/translate\(([-\d.]+)px, ?([-\d.]+)px\)/); if (m2 && +m2[2] > innerHeight - 180 && +m2[1] > cr.left - 48 && +m2[1] < cr.right + 48) topMost = Math.min(topMost, +m2[2] - 66); }
+      if (FOODTIP101_ON && g && !g.hidden && TIP_Q[0] && TIP_Q[0].id === 't:food101') { const m3 = g.style.transform.match(/translate\(([-\d.]+)px, ?([-\d.]+)px\)/); if (m3 && +m3[2] > cr.top - 44 && +m3[1] > cr.left - 48 && +m3[1] < cr.right + 48) topMost = Math.min(topMost, +m3[2] - 66); }   // (0.99.101) the food card says "follow the arrow": it climbs clear of the arrow wherever that is under it
       const want = Math.round(innerHeight - topMost);
       if (want > 104 && topMost - cr.height >= 210) bot = want + 'px';
     }
@@ -15463,7 +15467,7 @@ function playerUpdate(dt, t) {
   if (crouch || bent || player.crouch) player.crouch = crouch || bent;
   const go = n.bathroom <= 0;                            // bursting (0.28.41): the '+go' pose while it's at 0 (hands full keep their hold)
   if (go || player.needGo) player.needGo = go;
-  const pn = performance.now(); popupWatch(pn); needWarnTick(pn); teachTick(pn); if (TRAY101_ON || EATTALK101_ON || NIGHTWASH101_ON) tips101Tick(pn); if (NEEDSTIP101_ON || DEVTIPS101_ON) week101Tick(pn);   // a need getting low says so (0.28.41; it replaced the two slow-walk toasts), and the teaching tips (0.28.42)
+  const pn = performance.now(); popupWatch(pn); needWarnTick(pn); teachTick(pn); if (TRAY101_ON || EATTALK101_ON || NIGHTWASH101_ON) tips101Tick(pn); if (NEEDSTIP101_ON || DEVTIPS101_ON) week101Tick(pn); if (CAMTIP101_ON || FOODTIP101_ON) food101Tick(pn);   // a need getting low says so (0.28.41; it replaced the two slow-walk toasts), and the teaching tips (0.28.42)
   if (ACT) actUpdate(dt, t);
   needsSeen(); floatsTick();                             // a need that rose shows it (0.28.20; faded by frames, 0.28.23)
   actBar();                                              // and how long the activity has left (0.28.21)
@@ -17166,7 +17170,8 @@ function frpTips() { return typeof FRP_TIPS_ON !== 'undefined' && !!FRP_TIPS_ON;
 function frpTipsArrival(now) {
   const D = SHIP.device; if (!D || !D.settings.tips || typeof introOn !== 'function' || !introOn() || SHIP.time.day >= 1 || !SHIP.intro || !['free', 'tomas', 'night'].includes(SHIP.intro.step)) return null;   // dinner is over: the evening is yours
   if (devLocked() || POP.busy || POP.toast > now - TEACH_TOAST || now - POP.tip < 60000 || Math.max(POP.card, POP.warn) > now - 20000) return null;
-  for (const id of ['t:view', 't:needs', 't:pause']) { if (D.tipsSeen[id]) continue; const row = TEACH.find(r => r[0] === id); if (row && tipShow(id, bedText(row[2]))) { POP.tip = POP.card = now; return id; } }
+  if (CAMTIP101_ON && cam101Hold()) return null;          // (0.99.101) not before your dinner is eaten: the evening is about food till then
+  for (const id of ['t:view', 't:needs', 't:pause']) { if (D.tipsSeen[id] || CAMTIP101_ON && id === 't:view') continue; const row = TEACH.find(r => r[0] === id); if (row && tipShow(id, bedText(row[2]))) { POP.tip = POP.card = now; return id; } }
   return null;
 }
 // ---- end of slot: Player engineer ----
@@ -44086,6 +44091,8 @@ const LINES = JSON.parse([
   '{"text":"Tap someone and choose Talk a while. A proper chat builds friendship much faster than a hello.","id":"1e9b5sa"}]',
   ',"tip.eve.trad":[',
   '{"text":"{n} traditions on tonight. You can\'t go to them all, so pick one. They\'re on your Calendar.","id":"1hvvjze"}]',
+  ',"tip.food101":[',
+  '{"text":"Dinner time. Follow the arrow to the servery in the mess hall and tap it for a tray. You will want to eat a few times a day: breakfast is 07:00 to 09:00, dinner 17:00 to 20:30.","id":"19xk8aj"}]',
   ',"tip.garden":[',
   '{"text":"The garden\'s yours off shift too. Tending a bed counts as a hobby: it fills your leisure.","id":"1md0uy8"}]',
   ',"tip.hobby":[',
@@ -59278,7 +59285,8 @@ function introArrowWant(now) {
   if (introTeaPhase(now) === 'go') return 'tea';
   if (I.done['call:track'] !== undefined && I.done['call:end'] === undefined) return 'call';
   if (P.tray || ACT && (ACT.kind === 'queue' || ACT.kind === 'eat')) I.done['ate:last'] = Math.floor(now);   // the last minute you had food in hand (or were queueing, eating)
-  if (I.done['arrow:eat'] === undefined) {
+  if (FOODARROW101_ON && d < 1 && I.done['arrow:eat'] === undefined) { if (food101Want(I, late)) return 'eat'; }
+  else if (I.done['arrow:eat'] === undefined) {
     const at = typeof I.done['chief:end'] === 'number' ? I.done['chief:end'] : I.done['d1-dinner:said'];   // told to eat (null: walked away from the Chief)
     if (typeof at === 'number') { if (late || d > 1 || now >= at + INTRO_EAT_MINS || I.done['ate:last'] !== undefined && I.done['ate:last'] >= at - 60) fin('eat'); else return 'eat'; }
     else if (d > 1 || d === 1 && late) fin('eat');
@@ -60684,6 +60692,60 @@ function wait101Text(id) { const w = WAIT101.find(x => x[0] === id); return w ? 
 function wait101Shown(d, long) {
   const dn = SHIP.intro && SHIP.intro.done; if (!dn) return;
   dn.devwork97 = d; if (long) dn['wait101:at'] = dn['wait101:n'] || 0;
+}
+// ---- 0.99.101: food first on the arrival evening (the user, 2026-12-12: "It's really important to teach the player where to get
+// their food... that arrow cannot go away until you get the food"). Three switches, declared above section 19's TIP_Q; each off =
+// as before.
+// FOODARROW101_ON: the servery arrow of the arrival evening ("Get your dinner at the servery") was taken down by introArrowWant's
+//   own limit, INTRO_EAT_MINS: 30 ship minutes after the Chief's welcome (50 real seconds), for good ('arrow:eat' marked done), and
+//   also the moment you joined the queue. On Day 0 it now stands until your food is in your hands: a tray, a meal begun, or
+//   something off the grab shelf (I.done['food101:got'], saved), or until the dinner closes (20:30), or if you had eaten already
+//   before the welcome. It is wanted from the Chief's welcome ending (as before), and now also if you walked away from her or
+//   missed her (it was never shown then). introArrowTick raises it again four times a second, so it comes back by itself after a
+//   reload, a deck change (the lift's label and the doorway arrows lead as for any goal) or an arrow of your own choosing (a
+//   Tracked line, a Go there, a need's button) is put away; those are yours and are not taken down for it. Day 1's own dinner
+//   arrow ('d1-dinner:said') keeps its 30 minutes.
+// CAMTIP101_ON: 't:view' (Rotate, Walls, zoom) is one of the Fable review's three arrival-evening tips (frpTipsArrival: once the
+//   intro's step is 'free', the first quiet minute). 'free' begins at Zeke's goodnight, which is before your own dinner, and
+//   0.99.101's holds (the bedtime tip, the bunk arrow, the tracker tip all wait for your dinner now) left that minute empty, so
+//   the camera tip landed in it: at the table, the servery arrow up. Now none of the three shows on Day 0 before you have
+//   eaten (cam101Hold: 'ate:meal', or the dinner closed), and 't:view' never on Day 0: food101Tick shows it from 06:00 on Day 1,
+//   at the first calm moment (week101Calm: nothing up or queued, 90 real seconds since the last card). Its TEACH row stays.
+// FOODTIP101_ON: 't:food101', once, as the servery arrow stands on the arrival evening and nothing else is up: where the food
+//   is and that you eat a few times a day (the real hours: MEALS, breakfast 07:00-09:00 and dinner 17:00-20:30; there is no
+//   served lunch). Before 't:tray' ("You have your food. Now find a seat"). The card says "follow the arrow", so it never lies
+//   over it: section 15's tipClear lifts the low card clear of the arrow's pin while this card is the one up.
+const FOOD101_TIP = 'Dinner time. Follow the arrow to the servery in the mess hall and tap it for a tray. You will want to eat a few times a day: breakfast is 07:00 to 09:00, dinner 17:00 to 20:30.';
+function food101Got() {                                  // food in your hands, or being eaten
+  const P = SHIP.player; return !!(P.tray || ACT && (ACT.kind === 'eat' && ACT.o && ACT.o.fed || ACT.kind === 'grab' && ACT.phase === 'do'));
+}
+function food101Want(I, late) {                           // Day 0, 'arrow:eat' not done: is the servery arrow wanted now? (marks it done when it is over)
+  const dn = I.done, fin = () => { dn['arrow:eat'] = Math.floor(shipNow()); return false; };
+  const end = dn['chief:end'], told = typeof end === 'number' || end === null && 'chief:end' in dn || I.missed.includes('chief');
+  if (food101Got()) dn['food101:got'] = Math.floor(shipNow());
+  if (dn['food101:got'] !== undefined || dn['ate:meal'] !== undefined || late) return fin();
+  if (!told) return false;
+  if (typeof end === 'number' && dn['ate:last'] !== undefined && dn['ate:last'] >= end - 60 && dn['food101:told'] === undefined) return fin();   // you had eaten before the welcome (as before)
+  if (INTRO_UI.chiefD || typeof DIALOGUE !== 'undefined' && DIALOGUE) return false;
+  if (dn['food101:told'] === undefined) dn['food101:told'] = Math.floor(shipNow());
+  return true;
+}
+function cam101Hold() {                                  // Day 0, your dinner not yet eaten (and not yet closed)
+  const T = SHIP.time, dn = SHIP.intro && SHIP.intro.done; if (!dn || T.day >= 1) return false;
+  return dn['ate:meal'] === undefined && T.min < MEALS.dinner[1] || food101Got();
+}
+let FOOD101_CK = -1e9;
+function food101Tick(pn) {
+  if (pn - FOOD101_CK < 250) return; FOOD101_CK = pn;      // four times a second
+  const D = SHIP.device, T = SHIP.time; if (!D || !D.settings.tips || typeof tipShow !== 'function' || typeof player === 'undefined' || sleeping || TIP_Q.length) return;
+  if (FOODTIP101_ON && T.day < 1 && !D.tipsSeen['t:food101'] && typeof introOn === 'function' && introOn() && INTRO_UI.arrow === 'eat' && typeof IX_GOAL !== 'undefined' && IX_GOAL && IX_GOAL.label === INTRO_ARROWS.eat.label) {
+    if (typeof DIALOGUE !== 'undefined' && DIALOGUE || DEV.choose || DEV.open || devLocked() || POP.busy || typeof TITLE !== 'undefined' && TITLE.on) return;
+    if (tipShow('t:food101', introTapWords(introText('tip.food101', FOOD101_TIP)))) POP.tip = POP.card = pn;
+    return;
+  }
+  if (CAMTIP101_ON && !D.tipsSeen['t:view'] && (T.day > 1 || T.day === 1 && T.min >= 6 * 60) && typeof introOn === 'function' && introOn() && week101Calm(pn)) {
+    const row = TEACH.find(r => r[0] === 't:view'); if (row && tipShow('t:view', bedText(row[2]))) POP.tip = POP.card = pn;
+  }
 }
 // ---- end of slot: Onboarding engineer ----
 
