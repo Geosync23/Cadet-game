@@ -1190,7 +1190,7 @@ with sync_playwright() as pw:
         check(g.ev("document.querySelectorAll('.device .app span').length") > 4 and not wrap, f'no device app label wraps at 320 px ({wrap})')
         if g.ev("typeof HOBBIES !== 'undefined' && !!HOBBIES.film"):   # Watch a film (0.72.1, the user's): a device hobby exactly like reading
             g.ev("deviceShow('hobbies')"); g.step(2)
-            btns = g.ev("[...document.querySelectorAll('#devBody button')].map(b => b.textContent)")
+            btns = g.ev("[...document.querySelectorAll('#devBody button')].map(b => (b.querySelector('.rt') || b).textContent)")   # (the nine-app device: a row in Free time's list)
             check('Watch a film' in btns, f'the Hobbies app has a Watch a film button ({btns})')
             g.ev("deviceClose(); actEnd && ACT && actEnd(true); player.stop()"); g.step(2)
             f = g.ev("(() => { SHIP.player.needs.leisure = 20; const ok = hobbyStart('film'); return { ok, kind: ACT && ACT.kind, hobby: ACT && ACT.o.hobby, pose: ACT && ACT.pose, readPose: HOBBIES.read.stand } })()")

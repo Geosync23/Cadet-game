@@ -494,9 +494,9 @@ with sync_playwright() as pw:
     check(pg['ev'] in (None, []), f"with the events base off the career-beat guard sees no event day (Days 1-60: {pg['ev']})")
 
     tb = ev("""(() => { const r = worksTabAdd({ id: 'test', title: 'Test', order: 40, view: () => [{ kind: 'text', text: 'hello' }], act: (v, a) => { window.__tabAct = v + ':' + a; } });
-      WORKS_TAB = 'test'; const v = worksView(); deviceDo({ app: 'works', do: 'poke', arg: 7 }); const got = window.__tabAct;
+      WORKS_TAB = 'test'; const v = worksView(), d9 = typeof DEVICE9_ON !== 'undefined' && DEVICE9_ON, bar = d9 ? dev9Bar('works') : v.blocks[0]; deviceDo({ app: 'works', do: 'poke', arg: 7 }); const got = window.__tabAct;
       WORKS_TABS.splice(WORKS_TABS.findIndex(x => x.id === 'test'), 1); WORKS_TAB = 'training';
-      return { r, tabs: v.blocks[0].items.map(x => x.label), body: v.blocks[1] && v.blocks[1].text, got }; })()""")
+      return { r, tabs: (bar ? bar.items : []).filter(x => x.action.app === 'works').map(x => x.label), body: v.blocks[d9 ? 0 : 1] && v.blocks[d9 ? 0 : 1].text, got }; })()""")
     print('  worksTabAdd:', tb)
     check(tb['r'] and tb['tabs'][:3] == ['Training', 'Work log', 'Tools'] and 'Test' in tb['tabs'] and tb['tabs'].index('Test') >= 3 and tb['body'] == 'hello' and tb['got'] == 'poke:7', 'worksTabAdd: a tab shows, in order, and gets its verbs')   # (BM19) Step 6's Team tab (order after 40) may come after it
 
