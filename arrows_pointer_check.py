@@ -66,6 +66,7 @@ def run(path):
             MEM = "[scene.children.length, renderer.info.memory.geometries, renderer.info.memory.textures]"
             mem0 = g.ev(MEM)
             where = lambda sel=None: g.ev(f"({WHERE})({json.dumps(sel)})")
+            TILE = lambda a: g.ev(f"typeof dev9Tile === 'function' ? dev9Tile('{a}') : '{a}'")   # the nine-app device: the tile a page sits behind (Works behind Work, Needs behind Me, Mail behind Inbox)
             # (a) the path: Device button, the Works tile, the Tools tab
             g.ev("""(() => { worksInit(WORKS_START); WORKS_TAB = 'training'; deviceClose(); return pointAsk({ id: 'x:works', once: 1,
               path: [...pointToApp('works', 'Works: your tools'), { open: () => DEV.app === 'works' && WORKS_TAB === 'tools', el: () => buttonFor({ app: 'works', do: 'tab', arg: 'tools' }), label: 'Tools' }],
@@ -78,9 +79,9 @@ def run(path):
             tip = g.ev("(() => { const c = document.getElementById('devTip'); return !!c && !c.hidden; })()"); p = where()
             if tip: check(not p['up'] or not g.ev(f"(() => {{ const q = document.getElementById('devTip').getBoundingClientRect(), r = POINT.aim.getBoundingClientRect(); return q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top; }})()"), f'a tip over the button hides the pointer ({p})')
             g.ev("while (TIP_Q.length) tipDone()"); g.step(2)   # the device's first tip goes (a tap or 9 seconds)
-            p = where('#devBody button.app[data-app="works"]'); shot('works-tile')
+            p = where(f'#devBody button.app[data-app="{TILE("works")}"]'); shot('works-tile')
             check(p['up'] and p['target'] and p['around'] and p['onScreen'], f'device open: on the Works tile ({p})')
-            g.page.click('#devBody button.app[data-app="works"]'); g.step(2)
+            g.page.click(f'#devBody button.app[data-app="{TILE("works")}"]'); g.step(2)
             tab = g.ev("(() => { const b = buttonFor({ app: 'works', do: 'tab', arg: 'tools' }); if (b) b.id = '__tab'; return !!b; })()")
             p = where('#__tab'); shot('works-tab')
             check(tab and p['up'] and p['target'] and p['around'] and p['onScreen'] and p['label'] == 'Tools', f'Works open: on the Tools tab ({p})')
@@ -93,14 +94,14 @@ def run(path):
             g.ev("deviceShow('mail'); pointAsk({ id: 'x:back', path: pointToApp('needs', 'Needs'), done: () => DEV.app === 'needs' })"); g.step(2)
             p = where('#devBack'); shot('back')
             check(p['up'] and p['target'] and p['label'] == 'Back to your apps' and p['onScreen'], f'in another app: on Back ({p})')
-            g.page.click('#devBack'); g.step(2); p = where('#devBody button.app[data-app="needs"]')
+            g.page.click('#devBack'); g.step(2); p = where(f'#devBody button.app[data-app="{TILE("needs")}"]')
             check(p['up'] and p['target'] and p['label'] == 'Needs', f'then on the Needs tile ({p})')
-            g.page.click('#devBody button.app[data-app="needs"]'); g.step(2); p = where()
+            g.page.click(f'#devBody button.app[data-app="{TILE("needs")}"]'); g.step(2); p = where()
             check(not p['up'], f'Needs opened: gone ({p})')
             # a meeting hides a device pointer
             g.ev("deviceShow('home'); pointAsk({ id: 'x:meet', path: pointToApp('mail', 'Mail') }); deviceDialogue({ title: 'Test', name: 'Someone', text: 'Hello.' })"); g.step(2)
             p = where(); check(not p['up'] and p['now'] is None, f'a meeting on screen hides it ({p})')
-            g.ev("deviceDialogue(null)"); g.step(2); p = where('#devBody button.app[data-app="mail"]')
+            g.ev("deviceDialogue(null)"); g.step(2); p = where(f'#devBody button.app[data-app="{TILE("mail")}"]')
             check(p['up'] and p['target'], f'and it comes back after ({p})')
             # covered (RV2): the pause card over the Device button, and a panel laid over a tile: no ring while covered
             g.ev("pointDrop('x:meet'); deviceClose(); pointAsk({ id: 'x:cover', path: pointToApp('mail', 'Mail') })"); g.step(2)
@@ -115,7 +116,7 @@ def run(path):
               document.body.appendChild(c); })()"""); g.step(2); p = where()
             check(not p['up'], f'covered: a panel over the tile should hide it ({p})')
             g.ev("document.getElementById('__cover').remove()"); g.step(2)
-            check(where('#devBody button.app[data-app="mail"]')['up'], 'covered: back once the panel goes')
+            check(where(f'#devBody button.app[data-app="{TILE("mail")}"]')['up'], 'covered: back once the panel goes')
             g.ev("pointDrop('x:cover'); deviceClose()"); g.step(2)
             check(not where()['up'], 'pointDrop ends it')
             # (b) a choice card's k-th button

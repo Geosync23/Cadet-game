@@ -973,7 +973,7 @@ with sync_playwright() as pw:
     ml = g.ev(r"""(() => { SHIP.mail = []; device.refresh(); const b = document.getElementById('devMail'), out = [b.hidden];
       mailSend({ from: 'Stores', subject: 'Filters low', body: 'Two left.' }); mailSend({ at: shipNow() - 5, from: 'Galley', subject: 'Cake tonight', body: 'Tomas turns 24.' });
       out.push(b.hidden, b.textContent, mailUnread(), SHIP.mail.map(m => m.subject));
-      device.open(); const tile = document.querySelector('#devBody .app[data-app="mail"]'); device.show('mail'); const body = document.getElementById('devBody');
+      device.open(); const tile = document.querySelector('#devBody .app[data-app="' + (typeof dev9Tile === 'function' ? dev9Tile('mail') : 'mail') + '"]'); device.show('mail'); const body = document.getElementById('devBody');
       out.push([tile.querySelector('span').textContent, tile.querySelector('b').textContent], body.querySelectorAll('button.row').length);
       body.querySelector('button.row').click(); out.push(mailUnread(), document.getElementById('devBody').textContent.includes('Two left.'));
       device.show('status'); device.close(); return out; })()""")

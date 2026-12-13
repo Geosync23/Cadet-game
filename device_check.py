@@ -660,6 +660,59 @@ def run(path):
             print('  the lift badge at 320 px:', lb)
             check(lb and lb['em'] <= lb['btn'] and lb['text'] == '→ Tracked', f'the lift\'s "→ Tracked" badge (0.92.6 #12) fits inside its deck button at 320 px (0.92.3 #14, RV11): {lb}')
             check(not any('mind out' in w.lower() for w in nm['words']) and len(nm['words']) == 4, f'the bump line "Mind out" removed, the others kept (0.92.3 #2): {nm["words"]}')
+            if D9:   # the nine-app device (DEVICE9_ON): Today's two parts, old ids, badges, Back, and the pages that moved
+                n9 = g.ev("""(() => { const o = {}, body = () => document.getElementById('devBody'), txt = () => body().textContent, head = () => document.getElementById('devT').textContent,
+                  btn = t => [...body().querySelectorAll('button')].find(b => b.textContent === t || b.querySelector('.rt') && b.querySelector('.rt').textContent === t),
+                  bar = () => [...body().querySelector('.btns').querySelectorAll('button')].map(b => b.textContent), tile = id => document.querySelector('#devBody .app[data-app="' + id + '"] b');
+                  while (TIP_Q.length) tipDone(); clearGoal(); const R = SHIP.device.calendarRemind, d0 = SHIP.time.day; R.on = true; apptDraft = null; schedDay = null; DEV.notes = {};
+                  deviceShow('home'); deviceShow('today'); o.today = [DEV.app, head()]; o.bar = bar(); o.days = body().querySelectorAll('.btns')[1].querySelectorAll('button').length;
+                  deviceShow('calendar'); o.cal = DEV.app; deviceShow('tracked'); o.trk = DEV.app;
+                  const it = trkItems().find(x => x.sec === 'on' && !x.later && x.goal), row = () => it && [...body().querySelectorAll('button.row')].find(b => DEVICE_SKIN.actOf(b).arg === it.key);
+                  if (row()) { row().click(); o.goal = !!(IX_GOAL && IX_GOAL.trk === it.key); o.shut = !DEV.open; deviceShow('schedule'); o.says = /Tracking|The arrow points here/.test(txt()); row().click(); o.stop = !IX_GOAL && DEV.open; }
+                  let d = d0 + 1, x = null; for (; d < d0 + 7 && !x; d++) x = devDay(d).find(q => q.kind === 'tradition' && !/^appt-/.test(q.tkind || '')); d--;
+                  if (x) { const k = x.tkind, rb = () => [...body().querySelectorAll('.btns button')].find(b => { const a = DEVICE_SKIN.actOf(b); return a && a.do === 'remind' && a.arg === k; });
+                    delete R.per[k]; deviceShow('schedule'); deviceDo({ app: 'schedule', do: 'day', arg: d }); o.dayHead = [...body().querySelectorAll('p.head')].some(p => p.textContent.includes(d === d0 + 1 ? 'Tomorrow' : 'Day ' + d)); o.rem = [rb() && rb().textContent];
+                    rb().click(); o.rem.push(R.per[k], rb().textContent, txt().includes('no reminder')); rb().click(); o.rem.push(R.per[k], txt().includes('remind me, even on shift')); rb().click(); o.rem.push(R.per[k]); delete R.per[k];
+                    o.bars = !!body().querySelector('.tl'); o.foot = [...body().querySelectorAll('.btns')].pop().textContent;
+                    btn('Make an appointment').click(); o.draft = [DEV.app, !!apptDraft && apptDraft.day === d, head()]; deviceDo({ app: 'appointments', do: 'cancel' }); }
+                  const who = apptPeople()[0].id, pl = apptPlaces()[0], at = d0 * 1440 + 1080, keep = SHIP.device.appts.slice();
+                  SHIP.device.appts.push({ id: 9001, with: [who], at, len: 30, where: pl.id, kind: 'invite', status: 'asked', by: who });
+                  deviceShow('home'); o.badge = (tile('today') || {}).textContent; deviceShow('appointments'); o.barN = bar()[1]; o.heads = [...body().querySelectorAll('p.head')].map(p => p.textContent);
+                  o.wait = txt().includes(apptName(who)) && !!btn('Accept') && !!btn('Decline'); btn('Accept').click(); o.booked = SHIP.device.appts.find(a => a.id === 9001).status === 'yes' && !!btn('Cancel it') && bar()[1] === 'Appointments';
+                  const made = apptAdd({ id: 'check9', with: [who], at: at + 120, len: 30, where: pl.deck + '|' + pl.room, kind: 'checkup', status: 'yes', by: who, title: 'Health check' });
+                  deviceRefresh(); o.ship = !!made && txt().includes('Health check') && txt().includes('booked for you') && [...body().querySelectorAll('button')].filter(b => b.textContent === 'Cancel it').length === 1;
+                  deviceShow('schedule'); deviceDo({ app: 'schedule', do: 'day', arg: d0 + 1 }); const rows = [...body().querySelectorAll('.row')].map(r => r.textContent);
+                  o.onDay = [rows.some(r => /booked$/.test(r) && !/Health check/.test(r)), rows.some(r => /Health check/.test(r) && /booked for you/.test(r))];
+                  SHIP.device.appts = keep; schedDay = null;
+                  DEV.notes = {}; deviceShow('home'); const b0 = (tile('today') || {}).textContent; deviceNotify({ app: 'calendar', text: 'x', urgent: false }); deviceNotify({ app: 'appointments', text: 'x', urgent: false }); deviceRefresh();
+                  o.notes = [b0 || null, (tile('today') || {}).textContent]; deviceShow('appointments'); deviceShow('home'); o.notes.push((tile('today') || {}).textContent); deviceShow('calendar'); deviceShow('home'); o.notes.push(!!tile('today'));
+                  o.titles = ['calendar', 'roster', 'memos', 'works', 'maps', 'settle', 'wallet'].map(id => dev9Name(DEVICE_APPS.get(dev9Tile(id)), true));
+                  deviceShow('tiles'); document.getElementById('devBack').click(); o.back = [DEV.app]; deviceShow('padsettings'); document.getElementById('devBack').click(); o.back.push(DEV.app); deviceShow('ship'); document.getElementById('devBack').click(); o.back.push(DEV.app);
+                  deviceShow('me'); o.me = [DEV.app, bar()]; deviceShow('wallet'); o.carry = [DEV.app === (DEVICE_APPS.has('pockets') ? 'pockets' : 'wallet'), /credits/.test(txt()), head()];
+                  deviceShow('record'); o.story = [head(), txt().includes('Reputation'), !txt().includes('Jobs on the recent record') && !txt().includes('No jobs on your record')];
+                  deviceShow('work'); o.work = [DEV.app, head(), txt().includes('On your record') || dev9Parts('work').includes('works')];
+                  deviceShow('maps'); o.quick = [head(), txt().includes('Quick places'), !!btn('Your bunk')]; btn('Your bunk').click(); o.quick.push(!!IX_GOAL && IX_GOAL.trk === 'place:bed', !DEV.open); clearGoal();
+                  deviceShow('hobbies'); o.free = [head(), !!btn('Tiles'), !!btn('Read') || body().querySelectorAll('button.row').length >= 5, !txt().includes('With your own things'), txt().includes('crew store')]; btn('Tiles').click(); o.free.push(DEV.app);
+                  deviceShow('people'); o.people = [DEV.app, bar()]; deviceShow('roster'); o.people.push(head(), !btn('Everyone'), txt().includes('Command') || txt().includes('Works'));
+                  deviceShow('inbox'); o.inbox = [DEV.app, bar().map(s => s.replace(/ \\(.*/, ''))]; deviceShow('memos'); o.inbox.push(!!btn('New note')); deviceShow('ship'); o.inbox.push(!txt().includes('Around you') && txt().includes('Systems'));
+                  deviceShow('home'); o.home = [...body().querySelectorAll('p')].length >= 3 && !txt().includes('Settling in:'); return o; })()""")
+                print('  nine-app device:', n9)
+                check(n9['today'] == ['schedule', 'Today'] and n9['bar'] == ['Schedule', 'Appointments'] and n9['days'] == 7, f'nine: Today opens on the Schedule, two parts, seven days: {n9["today"]} {n9["bar"]} {n9["days"]}')
+                check(n9['cal'] == 'schedule' and n9['trk'] == 'schedule', f'nine: the old Calendar and tracker ids open Today\'s Schedule: {n9["cal"]} {n9["trk"]}')
+                check('goal' not in n9 or (n9['goal'] and n9['shut'] and n9['says'] and n9['stop']), f'nine: a row today leads the arrow (the device closes), says so, and a second tap stops: {n9}')
+                check('rem' in n9 and n9['dayHead'] and n9['rem'] == ["Don't remind me", False, 'Remind me', True, True, True, False] and n9['bars'] and 'Make an appointment' in n9['foot'], f'nine: a later day, the reminder\'s three states, the time bar, the foot: {n9.get("rem")} {n9.get("foot")}')
+                check(n9.get('draft') == ['appointments', True, 'New appointment'], f'nine: Make an appointment opens the form on that day: {n9.get("draft")}')
+                check(n9['badge'] == '1' and n9['barN'] == 'Appointments (1 waiting)' and n9['heads'][:2] == ['Waiting for your answer', 'Booked'] and n9['wait'] and n9['booked'], f'nine: an invitation waits (badge, the button, Accept and Decline), then is booked with Cancel it: {n9["badge"]} {n9["barN"]} {n9["heads"]}')
+                check(n9['ship'] and n9['onDay'] == [True, True], f'nine: a ship-made appointment is "booked for you" with no Cancel; both are on that day\'s Schedule: {n9["ship"]} {n9["onDay"]}')
+                check(n9['notes'] == [None, '2', '1', False], f'nine: badges sent to calendar and appointments show on Today and clear page by page: {n9["notes"]}')
+                check(n9['titles'] == ['Today', 'People', 'Inbox', 'Work', 'Map', 'Welcome aboard', 'Me'], f'nine: a pop-up is titled by its tile: {n9["titles"]}')
+                check(n9['back'] == ['hobbies', 'settings', 'home'], f'nine: Back from Tiles and Controller returns to the app, from a part to Home: {n9["back"]}')
+                check(n9['me'] == ['needs', ['Needs', 'Carrying', 'My story']] and n9['carry'] == [True, True, 'Me'] and n9['story'] == ['Me', True, True], f'nine: Me: {n9["me"]} {n9["carry"]} {n9["story"]}')
+                check(n9['work'] == ['jobs', 'Work', True], f'nine: Work opens on the job, with the record\'s job history: {n9["work"]}')
+                check(n9['quick'] == ['Map', True, True, True, True], f'nine: Map\'s quick places, a tap leads the arrow: {n9["quick"]}')
+                check(n9['free'] == ['Free time', True, True, True, True, 'tiles'], f'nine: Free time is one list, Tiles opens its page: {n9["free"]}')
+                check(n9['people'] == ['crew', ['People I know', 'Full crew roster'], 'People', True, True], f'nine: People: {n9["people"]}')
+                check(n9['inbox'] == ['mail', ['Mail', 'Ship news', 'Notes'], True, True] and n9['home'], f'nine: Inbox: {n9["inbox"]}; Home: {n9["home"]}')
             errs = g.ev("DEV.errors")
             check(not errs, f'no app errors: {errs}')
             check(not g.errors, f'no page errors: {g.errors[:5]}')

@@ -1105,9 +1105,11 @@ with sync_playwright() as pw:
         g.ev("clearGoal(); if (myJob()) SHIP.player.track = myJob().id"); g.step(3)   # as Take it at the board does (no other arrow up)
         g.page.click('#devBtn'); g.step(3); g.ev("deviceShow('home')"); g.step(1)
         first = g.ev("(document.querySelector('.device .app span') || {}).textContent || ''")
-        check(first.lower() == 'schedule tracker', f'the Schedule tracker (was Tracked; the user, 0.92.3 #14) is the first app on the device ({first})')
+        check(first.lower() == ('today' if g.ev("typeof DEVICE9_ON !== 'undefined' && DEVICE9_ON") else 'schedule tracker'), f'the Schedule tracker (was Tracked; the user, 0.92.3 #14) is the first app on the device ({first})')
         ROWS = "JSON.stringify([...document.querySelectorAll('#devBody .list .row')].map(r => [r.querySelector('.rt').textContent, r.classList.contains('hot'), r.tagName === 'BUTTON']))"
-        OPEN = "deviceShow('tracked')"
+        # (the nine-app device, DEVICE9_ON: the tracker app has no tile and its id opens Today's Schedule; its page is still registered and
+        # Today's rows and Map's quick places tap through it, so this part takes the redirect away and tests the page itself)
+        OPEN = "(typeof DEV9_GO !== 'undefined' && delete DEV9_GO.tracked, deviceShow('tracked'))"
         def tap(text):
             return g.ev(f"(() => {{ const r = [...document.querySelectorAll('#devBody .list button.row')].find(b => b.querySelector('.rt').textContent.includes({json.dumps(text)})); if (r) r.click(); return !!r; }})()")
         g.ev(OPEN); g.step(2)
@@ -1466,7 +1468,7 @@ with sync_playwright() as pw:
     r = g.ev("""(() => { clearGoal(); const o = {}, its = trkItems(), t = its.find(x => x.sec === 'on' && /^Tomorrow/.test(x.sub) && x.goal), n = its.find(x => x.sec === 'on' && !/^Tomorrow/.test(x.sub) && x.goal);
       o.has = [!!t, !!n]; if (!t) return o;
       o.tap = trkTap(t.key); o.goal = !!IX_GOAL; o.panelSub = (trkOpen(), [...trkList.querySelectorAll('button')].find(b => b.textContent.includes(t.title)).textContent);
-      trkClose(); deviceShow('tracked'); o.appSub = document.getElementById('devBody').textContent.includes("That's tomorrow"); deviceClose();
+      trkClose(); (typeof DEV9_GO !== 'undefined' && delete DEV9_GO.tracked, deviceShow('tracked')); o.appSub = document.getElementById('devBody').textContent.includes("That's tomorrow"); deviceClose();
       if (n) { o.todayTap = trkTap(n.key); o.todayGoal = !!(IX_GOAL && IX_GOAL.trk === n.key); clearGoal(); }
       return o; })()""")
     print('  ', r)
@@ -1480,7 +1482,7 @@ with sync_playwright() as pw:
       const lit = () => { trkOpen(); const b = [...trkList.querySelectorAll('button.goal')].map(x => x.textContent); trkClose(); return b; };
       o.none = lit();
       setGoal({ deck: 5, item: /job board/i, room: 'w', label: 'Take your first round at the job board' });   // as the round guide sets it
-      o.lit = lit(); deviceShow('tracked'); o.app = document.getElementById('devBody').textContent.includes('The Works bay, Deck 5 · The arrow points here'); deviceClose();
+      o.lit = lit(); (typeof DEV9_GO !== 'undefined' && delete DEV9_GO.tracked, deviceShow('tracked')); o.app = document.getElementById('devBody').textContent.includes('The Works bay, Deck 5 · The arrow points here'); deviceClose();
       clearGoal(); const k = trkItems().find(x => x.key === 'place:board'); trkTap(k.key); o.tracked = lit(); clearGoal(); P.track = t0;
       return o; })()""")
     print('  ', r)

@@ -412,14 +412,14 @@ with sync_playwright() as pw:
     ev("if (typeof GUIDE_ON !== 'undefined' && GUIDE_ON) { GUIDE.tq.length = 0; guideToast = () => false; }")   # The teaching arrows are on from 0.92.0: here every pop-up shows at once (the pop-up queue is arrows_check's)
 
     print('(a) Step 1 as built: no sub-blocks, nothing opens:')
-    hidden = ev("deviceApps().some(a => a.id === 'works')")
+    hidden = ev("typeof DEVICE9_ON !== 'undefined' && DEVICE9_ON ? dev9Parts('work').includes('works') : deviceApps().some(a => a.id === 'works')")
     r = ev(f"({PAPER})({{ plan: 'none', days: 14 }})")
     ops = [x['op'] for x in r['days'] if x['op']]
     print(f"  the Works app on Day 1 morning: {'shown' if hidden else 'hidden'}; opened {ops}, trained {r['trained']}, head: {r['head']}")
     check(not hidden, 'the Works app shows before Day 1\'s shift has ended')
     check(not ops and not r['trained'] and not r['occ'], 'with no mechanic in the build a ladder row opened')
     check(r['works'] is not None, 'SHIP.works not made after Day 1')
-    shown = ev("deviceApps().some(a => a.id === 'works')")
+    shown = ev("typeof DEVICE9_ON !== 'undefined' && DEVICE9_ON ? dev9Parts('work').includes('works') : deviceApps().some(a => a.id === 'works')")
     check(shown, 'the Works app is hidden once SHIP.works exists')
 
     print('(b) A steady player, every row with a stand-in sub-block, Days 1-9:')

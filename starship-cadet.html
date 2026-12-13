@@ -13941,7 +13941,7 @@ function clockButton(want) {                             // the time clock scree
 }
 // path steps, for the askers: the Device button, an app (its tile on the home grid, else Back to it), a button in it
 const pointDevice = () => ({ open: () => DEV.open, el: () => document.getElementById('devBtn'), label: 'Open your device' });
-const pointApp = (app, label) => ({ open: () => DEV.open && DEV.app === app, el: () => DEV.app === 'home' ? tileFor(app) : dev9BarButton(app) || document.getElementById('devBack'),
+const pointApp = (app, label) => ({ open: () => DEV.open && DEV.app === app || app === 'works' && dev9WorksUp(), el: () => DEV.app === 'home' ? tileFor(app) : dev9BarButton(app) || document.getElementById('devBack'),
   label: () => DEV.app === 'home' || dev9BarButton(app) ? label : 'Back to your apps' });
 const pointToApp = (app, label) => [pointDevice(), pointApp(app, label)];
 const pointBoard = (id, label) => [{ open: () => typeof ixBoard !== 'undefined' && ixBoard.isOpen, el: () => null }, { el: () => boardButton(id), label }];
@@ -14178,6 +14178,7 @@ function dev9Bar(id) {                                   // a hub page's row of 
   }
   return items.length > 1 ? { kind: 'buttons', items } : null;
 }
+function dev9WorksUp() { return DEV.open && (DEV.app === 'works' || DEVICE9_ON && DEV.app === 'jobs' && dev9Parts('work').includes('works')); }   // the Works tabs' buttons are on screen (Work's Job page has them too)
 function dev9BarButton(app) {                            // for the panel pointer: on another page of the same hub, the row's button that opens `app`
   if (!DEVICE9_ON || !DEV.open || !DEV9_OF[app] || DEV9_OF[DEV.app] !== DEV9_OF[app] || DEV.app === app) return null;
   const box = document.querySelector('#devBody .btns'); if (!box) return null;
@@ -18738,7 +18739,7 @@ function guideTakeable() {                               // the board's jobs wit
 }
 const guideClock = label => ({ deck: 5, place: '5-timeclock-1', label });
 function guideWorksTab(tab, label) {                     // a device pointer: Device, the Works app, its tab
-  return [...pointToApp('works', 'Work'), { el: () => DEV.open && DEV.app === 'works' && typeof buttonFor === 'function' ? buttonFor({ app: 'works', do: 'tab', arg: tab }) : null, label }];
+  return [...pointToApp('works', 'Work'), { el: () => dev9WorksUp() && typeof buttonFor === 'function' ? buttonFor({ app: 'works', do: 'tab', arg: tab }) : null, label }];
 }
 function guideShiftWords(now, P) {                       // S8 and S9
   const W = SHIP.works; if (!W) return;
