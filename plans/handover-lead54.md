@@ -79,3 +79,4 @@ When it reports: merge into claude/u101, `names_check`, `content_gen --check`, `
 - The Review links are still on 0.99.100 (Version 6). Not published: the redesign, the later tip changes and the removals have had no reviewer pass (helpers blocked until Dec 19, 3 AM Eastern). Waiting for the user's word on whether to publish without it.
 - **The user, Dec 13 about 5 PM Eastern: the "every change gets a reviewer" rule is removed** (now in CLAUDE.md "How we work"). Reviewers only when the user agrees, case by case. So the Review links were published after the clean round.
 - Review links published Dec 13 about 5:15 PM Eastern: both Version 7 = 0.99.101-review (frozen d4938209; no reset button; Dev page has the DEV script). Next: the user plays it on a phone.
+- **The user, Dec 13 evening: Fable is available again (weekly reset used), but the lead keeps working alone.** No helpers unless the user asks; no major team changes planned.
