@@ -26,7 +26,7 @@ subject: This week aboard
 
 == open
 - Here's the week ahead aboard the Dugnad.
-- The week ahead, all in one place. Mark the ones you like on your Calendar.
+- The week ahead, all in one place. Set a reminder for the ones you like in Today.
 - A new week aboard. Here's what's on.
 
 == season
@@ -49,12 +49,12 @@ subject: This week aboard
 - {trad}: not this {weekday}, as something rarer is on.
 
 == weekly
-- And all the usual weekly ones: the Calendar has them.
-- Plus the usual weekly ones. They're on your Calendar.
+- And all the usual weekly ones: Today has them.
+- Plus the usual weekly ones. They're in Today on your device.
 
 == quiet
 // a week with nothing but the weekly ones
-- A quiet week: just the usual weekly ones, on your Calendar.
+- A quiet week: just the usual weekly ones, in Today.
 - Nothing special this week. Sometimes that's the best kind.   #warm
 
 == close

@@ -48,7 +48,7 @@
 == tp997.pockets.full
 - Your pockets are full, so you have {item} on the way out.
 == tp997.pockets.paid
-- You pay {n} credits for {item}. It's in your Pockets, on your device, for later.
+- You pay {n} credits for {item}. It's in your pockets: open Me on your device.
 == tp997.pockets.busy
 - Not now: finish what you're doing first.
 

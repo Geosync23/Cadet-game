@@ -6,7 +6,7 @@
 
 // the beats: the notice as your night starts, a crew member in person, the Mail (the record), the ring lines, the hourly notice
 == m24.notice
-- Tonight you lead the coil swap. Pick your team: Works, the Team tab.
+- Tonight you lead the coil swap. Pick your team: Work, the Team tab.
 == m24.say
 // one of the night crew, near you before you've picked
 - Calder says the coil swap's yours tonight. Pick your team, boss.

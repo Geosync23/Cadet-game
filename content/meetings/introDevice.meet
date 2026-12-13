@@ -4,10 +4,10 @@
 // Section 21 hands the device over as the first line shows (introDeviceGive).
 title: Your device
 from: Zeke Torres
-gist: Torres handed you your device: Mail, your Schedule, the Map and your Needs.
+gist: Torres handed you your device: Today, the Map, your Inbox and Me.
 == lines
 torres-zeke > you: And this is yours. Your device.   [gesture]
-torres-zeke: Mail, Schedule, the Map, your Needs. The lot. Don't lose it.
+torres-zeke: Today, the Map, your Inbox. The lot. Don't lose it.
 ? choice
 * What do I do first?   rel:torres-zeke+1 flavour:practical
   torres-zeke: Dinner. Always dinner first. Then everything else.   [nod]

@@ -186,7 +186,7 @@
 ? flag:walk.job.take
 - Every fault on the ship lands on that board. Pick one.
 - Glass office is the Chief's. She sees the whole bay.
-- That one's ours. It's on your device now, under Jobs.
+- That one's ours. It's on your device now, under Work.
 - Follow the arrow. I'm right behind you. Promise.
 // step: fetch (main storage)
 ? flag:walk.job.fetch
@@ -211,7 +211,7 @@
 - Tea corner's behind the racks. One o'clock. It's sacred.   #funny
 // Head writer 5 (the user's request): reputation, in order, after the first turn-in.
 - Turned in. A job done well nudges your reputation up.
-- Have a look. Device, then Record. It's under Reputation.
+- Have a look. Device, then Me. It's under Reputation.
 - That's how you rank up. Better jobs. Trickier ones.   #warm
 - Next one's yours to lead. I'll just follow.   #warm
 
@@ -755,7 +755,7 @@
 ? flag:walk.follow.19
 - Ask Calder about storms. Actually, wait till she asks you.   #funny
 ? flag:walk.follow.20
-- Always something on in the evening. Check your Calendar.
+- Always something on in the evening. Check Today.
 ? flag:walk.follow.21
 - After your first shift there's the beam. You'll see.   #warm
 ? flag:walk.follow.22
@@ -765,9 +765,9 @@
 ? flag:walk.follow.24
 - Everyone here's friendly. Say hello. Talk a while.
 ? flag:walk.follow.25
-- Your device has the lot. Jobs, Mail, Calendar, people.
+- Your device has the lot. Today, Work, Inbox, People.
 ? flag:walk.follow.26
-- Your Record keeps what you've done. It adds up, honestly.
+- Your Work log keeps what you've done. It adds up, honestly.
 ? flag:walk.follow.27
 - Get stuck, ask anyone. Asking isn't failing.   #warm
 ? flag:walk.follow.28
@@ -870,7 +870,7 @@
 
 // Zeke's welcome Mail on your device (the arrival evening: he tells you to open it). "Subject | body", unsigned.
 == mail.zeke.cabin
-- Everything I didn't say | Your device has the lot: Mail, Schedule, Calendar, the Map and your Needs. Breakfast's from seven till nine. Shift starts at nine in the Works bay; Calder's briefing is at ten to nine. Clean clothes live in your wardrobe: change each morning, and do your laundry on Deck 4 when they run out. Tea and biscuits at one. Ask me anything, any time.
+- Everything I didn't say | Your device has the lot: Today, the Map, your Inbox and Me. Breakfast's from seven till nine. Shift starts at nine in the Works bay; Calder's briefing is at ten to nine. Clean clothes live in your wardrobe: change each morning, and do your laundry on Deck 4 when they run out. Tea and biscuits at one. Ask me anything, any time.
 
 // Name on the beam (first Monday after shift, the Works bay cross beam; seat T's flags trad.beam.<n>, in order).
 // Restored in playtest 1: 2799442 (0.48.82) cut these by mistake. He hands you the pen and tells you to tap the beam.
@@ -963,7 +963,7 @@
 - There. Officially handed over. I'm a witness.   #funny
 - Most important thing you'll own aboard.
 - More than your boots. Slightly less than your mug.   #funny
-- Mail, Schedule, the Map, your Needs. The lot. Don't lose it.
+- Today, the Map, your Inbox. The lot. Don't lose it.
 - It knows where you're meant to be before you do.
 - Annoying, but useful.
 - The Roster's in there. Every name aboard. Mine's best.   #funny

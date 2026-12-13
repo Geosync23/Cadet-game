@@ -77,7 +77,7 @@
 - Pick another hour
 // a job that needs a shutdown, tapped before it's booked (the ring and the toast)
 == sd.needbook
-- This needs the power off. Book a shutdown first: Works app, Shutdowns.
+- This needs the power off. Book a shutdown first: Work, Shutdowns.
 
 // ---- warnings ----
 // the notice on a warned person's device ({name}: you; {time}; {where})
@@ -110,4 +110,4 @@
 - Your shutdown | The hour came and went. People had moved their day for it. Book it again, and be there. I'd rather hear why from you.
 // the Training tab
 == m18.trained
-- Shutdowns: you can book them now. Works app, Shutdowns tab.
+- Shutdowns: you can book them now. Work, Shutdowns tab.
