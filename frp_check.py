@@ -211,7 +211,8 @@ def part_words(ctx, src):                               # F12: the wording slips
         # the Calendar's button
         pg.ev("deviceShow('calendar')"); pg.step(10)
         bt = pg.ev("[...document.querySelectorAll('#devBody button')].map(b => b.textContent.trim())")
-        ok(("Don't remind me" in bt) == on and ("Don't" in bt) == (not on), tag + f'the Calendar button says {"Don" + chr(39) + "t remind me" if on else "Don" + chr(39) + "t"} ({sorted(set(bt))[:6]})')
+        d9 = pg.ev("typeof DEVICE9_ON !== 'undefined' && DEVICE9_ON")   # the nine-app device: Today's Schedule always says "Don't remind me"
+        ok(("Don't remind me" in bt) == (on or d9) and ("Don't" in bt) == (not on and not d9), tag + f'the Calendar button says {"Don" + chr(39) + "t remind me" if on else "Don" + chr(39) + "t"} ({sorted(set(bt))[:6]})')
         shot(pg, 'f12-calendar-' + ('after' if on else 'before')); pg.ev('deviceClose()')
         # a calibrate chore's title, the grab shelf's plate, and a small job's pop-up (read from the game's own makers)
         cal = pg.ev("(SHIP.jobs || []).map(j => j.title).filter(t => /^Calibrate/.test(t))")

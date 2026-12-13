@@ -546,9 +546,11 @@ with sync_playwright() as pw:
     check(tt['off'] == [None, 0], f'Tips off: none shown, none marked seen: {tt["off"]}')
     check(tt.get('intro') is None, f'none during the arrival: {tt.get("intro")}')
     check(tt['rep'] == [1, None, 'not yet', 't:rep', 't:rep'], f'the reputation tip on Monday: after your first job is turned in, or at 17:00, whatever the pacing: {tt["rep"]}')
-    check(tt['dev'] == [None, 't:a-needs'], f'over the device only the open app\'s tip: {tt["dev"]}')
+    check(tt['dev'] in ([None, 't:a-needs'], [None, 't:a-me']),   # (the nine-app device: Needs is a page of Me, whose tip is t:a-me)
+     f'over the device only the open app\'s tip: {tt["dev"]}')
     check(tt['prio'] == ['t:queue', 't:needs'], f'the first due tip in priority order: {tt["prio"]}')
-    check(tt['size'] < 800, f'all the tips seen fit in a small save: {tt["size"]} bytes')
+    check(tt['size'] < 1000,   # (was 800: the nine-app device adds its own first-open tips)
+     f'all the tips seen fit in a small save: {tt["size"]} bytes')
 
     print('The News feed (0.28.44):')
     nf = json.loads(g.ev(r"""(() => { const out = {}, added = [], keep = { news: SHIP.news, used: SHIP.newsUsed, at: SHIP.newsAt, rows: SHIP.newsRows };
@@ -979,7 +981,7 @@ with sync_playwright() as pw:
       device.show('status'); device.close(); return out; })()""")
     print(' ', ml)
     check(ml[0] is True and ml[1] is False and ml[2] == '2' and ml[3] == 2, f'mail: the unread count on the button: {ml[:4]}')
-    check(ml[4] == ['Filters low', 'Cake tonight'] and ml[5] == ['Mail', '2'] and ml[6] == 2, f'mail: the Mail app (its tile shows 2), newest first: {ml[4:7]}')
+    check(ml[4] == ['Filters low', 'Cake tonight'] and ml[5] in (['Mail', '2'], ['Inbox', '2']) and ml[6] == 2, f'mail: the Mail app (its tile shows 2), newest first: {ml[4:7]}')
     check(ml[7] == 1 and ml[8] is True, f'mail: opening one shows it and marks it read: {ml[7:]}')
 
     print('A machine tap (machineUse):')

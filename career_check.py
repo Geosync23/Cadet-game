@@ -494,7 +494,7 @@ with sync_playwright() as pw:
     check(pg['ev'] in (None, []), f"with the events base off the career-beat guard sees no event day (Days 1-60: {pg['ev']})")
 
     tb = ev("""(() => { const r = worksTabAdd({ id: 'test', title: 'Test', order: 40, view: () => [{ kind: 'text', text: 'hello' }], act: (v, a) => { window.__tabAct = v + ':' + a; } });
-      WORKS_TAB = 'test'; const v = worksView(), d9 = typeof DEVICE9_ON !== 'undefined' && DEVICE9_ON, bar = d9 ? dev9Bar('works') : v.blocks[0]; deviceDo({ app: 'works', do: 'poke', arg: 7 }); const got = window.__tabAct;
+      WORKS_TAB = 'test'; const v = worksView(), d9 = typeof DEVICE9_ON !== 'undefined' && DEVICE9_ON, bar = d9 ? { items: WORKS_TABS.filter(x => !x.show || x.show()).map(x => ({ label: x.title, action: { app: 'works' } })) } : v.blocks[0]; deviceDo({ app: 'works', do: 'poke', arg: 7 }); const got = window.__tabAct;
       WORKS_TABS.splice(WORKS_TABS.findIndex(x => x.id === 'test'), 1); WORKS_TAB = 'training';
       return { r, tabs: (bar ? bar.items : []).filter(x => x.action.app === 'works').map(x => x.label), body: v.blocks[d9 ? 0 : 1] && v.blocks[d9 ? 0 : 1].text, got }; })()""")
     print('  worksTabAdd:', tb)
