@@ -41,6 +41,7 @@ When it reports: merge into claude/u101, `names_check`, `content_gen --check`, `
 - TEMPORARY `JUMP100_ON` is still in the build.
 
 ## Standing rules added this stretch
+- **At most two workers at a time** (the user, 2026-12-13: "You and two workers", confirmed as two helpers in total). Queue the rest.
 - Tell the user about any change that could affect existing saves before it ships. Known: saves that straddle this update can miss Tamsin's party or Sato's address once.
 - The user considers the game feature complete: polish only.
 - No emojis, plain language, US Eastern times.
@@ -54,3 +55,12 @@ When it reports: merge into claude/u101, `names_check`, `content_gen --check`, `
 - A "library of old saves" check for save compatibility (later job).
 - Older: frame-rate numbers per Graphics level, Low's shadow lag, shuttle Tern rename, Dugnad lines, what "tontey" meant.
 - Still owed: performance measurements to plans/lite-measure.md; device clean-up plan. Paused: update 2, the trailer, main/integration.
+
+## Update, Dec 13 about 2:30 AM Eastern
+- The second full round (frozen 1b0e1b36, sha256 ad51b2a7...) was stopped by the lead about 90 minutes in: device_check failed (TIPLOW101: the first-open tip card sits over the device's Record tile and blocks the tap), and ctl_G3 showed three m19 failures ("the ring never named it") not on the known-old list. Partial rows: S/round/summary-101b-partial.md.
+- Running (the two allowed): tips engineer on the tip card fix (claude/u101-eve); nav engineer on the m19 question (claude/u101-nav).
+- Stopped, to resume two at a time (each is resumable with SendMessage, work may be uncommitted in its worktree):
+  1. Removals for 0.99.101 (agent a77335714203dcf8a, worktree /home/user/u102, branch claude/u102): shadows button, crew button (NOSHADBTN101_ON, NOCREWBTN101_ON) and the Jump to the Last Light setting out; a save that used the jump keeps `SHIP.flags['jump100.ex']`.
+  2. Device redesign audit, read-only (agent a3b3910b4fc0ad722): writes plans/device-redesign-audit.md.
+  3. Device redesign builder (agent aeea80766424aa8ba, worktree /home/user/dev9, branch claude/device9, switch DEVICE9_ON): 22 apps to 9; step 1 is the foundation and Today. NOT to be merged anywhere until the audit is done and the user has seen it. Mock-up the user approved: https://claude.ai/artifact/Hw6J54qL4ZxLKJPyC3VR2o (copy in /home/user/dev9/plans/device-redesign-mock.html). The user asked for the "Today aboard" traditions line to stay on Home.
+- Then: merge the fixes and removals into claude/u101, preview Version 14, new app (gameCode 99103), ONE full round.
