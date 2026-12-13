@@ -36,6 +36,7 @@ A cozy starship-life sim: a single-file three.js game (`starship-cadet.html`) se
     4. a runner finishes early: offer to take a check from the slowest runner, agree it between them, copy the lead, and never run a check twice by accident;
     5. any FAIL that isn't on the known-old list (today backlog 12 and 14): tell the build master and the lead at once, without waiting for the end of the share.
   Results go in plans/checks-crN.md; each runner sends its final OK/FAIL to the lead and the build master. The full steps are in plans/testing-guide.md.
+- **No reviewer by default (the user, 2026-12-13).** A change no longer needs its own independent reviewer before the round or before publishing: the builder's checks and the full round are the gate. The old "every change reviewed by a reviewer" rule was for last-mile and optimization work and is removed (it cost a lot of usage). A full reviewer is still an option for big or risky work: ask the user first, each time.
 - **The user's "current save" Dev link (the user, 2026-10-24):** https://claude.ai/artifact/6daNCLCJAcsLCZn27CEthq (Version 11 = 0.92.2), where their longer playthrough is saved. When the user asks for "my current save dev link", give this one. Never publish over it unless the user says so.
 - Keep `DEV_NOTES.md` current so a fresh session can pick up from it.
 - **Update `design-doc.md` when a design decision is made,** in the same commit as the work that depends on it: edit the section it belongs to, and move answered questions out of its Open questions.
