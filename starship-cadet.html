@@ -13603,6 +13603,16 @@ function devNewAct(verb) {
   devNewSure = false; return false;
 }
 deviceOn('close', () => { devNewSure = false; });
+// SAVEIO101_ON (0.99.101, the user: "Import, export, save... within the settings in the menu that's even accessible with limited
+// functionality in the beginning before you receive your device"): Settings (the full page and the short one before you have your
+// device, the main menu's included) ends with Export my save and Import a save. They are the Saves app's own Download my save and
+// Load a save file (section 13's slotsAct 'download' and 'load'), so the page turns to Saves, where what happened is said.
+const SAVEIO101_ON = true;
+function saveIO101Blocks() {
+  if (!SAVEIO101_ON || typeof DEVICE_APPS === 'undefined' || !DEVICE_APPS.has('saves')) return [];
+  return [{ kind: 'text', text: 'Your save: export it to a file to keep it or move it to another phone or a new version, and import it again from there.' },
+    { kind: 'buttons', items: [...(SAVED || !(typeof TITLE !== 'undefined' && TITLE.on) ? [{ label: 'Export my save', action: { app: 'saves', do: 'download' } }] : []), { label: 'Import a save', action: { app: 'saves', do: 'load' } }] }];
+}
 deviceApp({ id: 'settings', title: 'Settings', icon: 'gear', order: 99,
   act(verb, arg) { if (JUMP100_ON && verb === 'jump100') { let why = null; try { why = jump100Go(); } catch (e) { why = 'The jump failed: ' + String(e && e.message || e); } if (why) toast('Jump to the Last Light', why); return; }
     if (devNewAct(verb)) return; if (GFX100_ON && gfxSettingsAct(verb, arg)) return; if (SND.settingsAct(verb, arg)) return; const st = SHIP.device.settings; if (verb === 'phosphor' && PHOSPHORS[arg]) { st.phosphor = arg; devPhosphorPage(); deviceFire('phosphor'); } else if (verb === 'fx') st.fx = !!arg; else if (verb === 'tips') st.tips = !!arg; else if (verb === 'quiet') st.quiet = !!arg;
@@ -13618,7 +13628,7 @@ deviceApp({ id: 'settings', title: 'Settings', icon: 'gear', order: 99,
       { kind: 'text', text: 'Screen colour' },
       { kind: 'buttons', items: Object.entries(PHOSPHORS).map(([k, label]) => ({ label, action: { app: 'settings', do: 'phosphor', arg: k }, on: st.phosphor === k })) },
       { kind: 'text', text: 'Screen effects (flicker and roll)' }, { kind: 'buttons', items: on(st.fx, 'fx') },
-      { kind: 'text', text: 'The rest of the settings are on your device, once you have it aboard.' }].concat(typeof padSetBlocks === 'function' ? padSetBlocks() : []) };
+      { kind: 'text', text: 'The rest of the settings are on your device, once you have it aboard.' }].concat(saveIO101Blocks()).concat(typeof padSetBlocks === 'function' ? padSetBlocks() : []) };
     return { title: 'Settings', blocks: [
       ...(GFX100_ON ? gfxSettingsBlocks() : []),          // GFX1 (0.99.100): Graphics, Frame rate limit, Show frame rate
       { kind: 'text', text: 'Screen colour' },
@@ -13635,7 +13645,7 @@ deviceApp({ id: 'settings', title: 'Settings', icon: 'gear', order: 99,
       { kind: 'text', text: 'Meals and your shift too' }, { kind: 'buttons', items: on(R.everyday, 'everyday') },
       ...(teachShown() ? [{ kind: 'text', text: 'Teaching arrows (pointers that show you something new)' },
         { kind: 'buttons', items: Object.entries(TEACH_MODES).map(([k, label]) => ({ label, action: { app: 'settings', do: 'teach', arg: k }, on: teachMode() === k })) }] : [])].concat(JUMP100_ON && !(typeof TITLE !== 'undefined' && TITLE.on) ? [{ kind: 'text', text: LIGHT101_ON ? 'For testing only (temporary): skip ahead to the Last Light on Thursday, Day 4. You arrive outside the Chart room on Deck 2 at 19:22, after dinner; the days in between are skipped.' : 'For testing only (temporary): skip ahead to the ship-wide event on Thursday, Day 4. You arrive outside the Bow lounge at 13:52; the days in between are skipped.' }, { kind: 'buttons', items: [{ label: 'Jump to the Last Light (beta)', action: { app: 'settings', do: 'jump100' } }] }] : [])
-      .concat(typeof padSetBlocks === 'function' ? padSetBlocks() : []) };   // the Controller page's button, once a pad is seen (section 26, P4)
+      .concat(saveIO101Blocks()).concat(typeof padSetBlocks === 'function' ? padSetBlocks() : []) };   // the Controller page's button, once a pad is seen (section 26, P4)
   } });
 
 // Wallet: credits and your locker (0.28.10)
