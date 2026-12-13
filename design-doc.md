@@ -668,6 +668,13 @@ at 20:30); nothing times it out. A card comes with it: follow the arrow to the s
 times a day (breakfast 07:00 to 09:00, dinner 17:00 to 20:30). No other teaching tip shows before you have eaten, and the tip about
 turning the view and zooming waits for the next morning.
 
+**After the user played the arrival evening** (2026-12-13). Nothing pops when the servery arrow goes up after the welcome:
+Zeke finishes, and the arrow alone shows the way. The food tip comes on Day 1 instead, after Name on the beam, a little way into
+dinner: short, with a Go to the mess button. Tip cards sit low on the screen, with the device open too, and never over a speech
+bubble or the arrow: a card moves just below or just above whatever is in its way. The bunk arrow ("Head to your bunk when
+you're done looking around") stands from when it is first due until you are asleep: it comes straight back after any other
+arrow has been put away.
+
 **Fitness, the morning shower and optional events** (the user, 2026-12-13). The first morning's washroom card also says there
 is a shower in there, that one shower a day is all you need at whatever time suits, and that Sunrise stretch is at 06:30 if you
 would rather catch it. No tip ever suggests a shower after exercise or more than one a day. The first morning's "traditions are

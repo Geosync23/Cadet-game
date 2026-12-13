@@ -122,3 +122,9 @@
 // OPTTIP101_ON: the first morning's second tracker card (tip.d1.trk97.2's place)
 == tip.d1.trk101.2
 - Ship traditions are optional, and there are plenty: you cannot do them all, so go to the ones you fancy. Work is the one thing expected of you: the Works bay, Deck 5, by 08:50 this morning.
+
+// FOODTIPLATE101_ON (the user 2026-12-13: "more succinct... after the Beam event, a little bit into dinner"): Day 1's dinner (or Day 2's breakfast), with a button
+== tip.food101.late
+- Meals are in the mess hall on Deck 3: tap the servery for a tray. Eat a few times a day: breakfast is 07:00 to 09:00, dinner 17:00 to 20:30.
+== tip.food101.late.button
+- Go to the mess

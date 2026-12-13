@@ -12554,6 +12554,9 @@ const FOODTIP101_ON = true;                              // a card as the server
 const FITTIP101_ON = true;                               // (0.99.101, the user: "remind players about fitness") Day 2's morning after breakfast, a calm moment: the gym, and what Fitness does
 const SHOWERTIP101_ON = true;                            // the first morning's washroom card also says there is a shower in there, one a day is all you need, now or later (Sunrise stretch is at 06:30); and Day 1's evening shower card is not said if you showered that day
 const OPTTIP101_ON = true;                               // the first morning's "traditions are optional" card also says there are plenty and you cannot do them all
+const FOODTIPLATE101_ON = true;                          // (0.99.101, the user: "It's too much... let Zeke finish") the food tip not on the arrival evening: once, on the Name on the beam day (Day 1), after the event, a little way into dinner
+const TIPLOW101_ON = true;                               // tip cards low on the screen with the device open too (over the sheet's foot), and never over a speech bubble or the arrow's pin and label
+const BEDSTICK101_ON = true;                             // the arrival evening's bunk arrow comes back after anything else has had the arrow, and stands till you are asleep
 const WAITTIP101_ON = true;                              // Days 1 to 7, on some really long work steps (never two in a row, one a day, four in all): a good moment to check your device
 const JUMP100_ON = true;                                 // TEMPORARY (0.99.100, the user): Settings' "Jump to the Last Light (beta)", section 25's jump100Go; to be removed after the user has played the event
 const TITLESET100_ON = true;                             // (0.99.100, the user: "it's blocking me out completely") the title's Settings opens even with a save whose device is not yet issued (the arrival evening), with the short list
@@ -14041,7 +14044,8 @@ function tipClear() {
   if (c && c.style.top !== top) c.style.top = top;
   if (c && c.style.pointerEvents !== through) c.style.pointerEvents = through;
   if (typeof TIPLOW97_ON !== 'undefined' && TIPLOW97_ON) {   // (0.99.97) low on the screen, unless the device is open
-    const low = !(typeof DEV !== 'undefined' && DEV.open) && !document.body.classList.contains('tiDev');
+    const sheet101 = TIPLOW101_ON && typeof DEV !== 'undefined' && DEV.open && tip101Sheet();
+    const low = (!(typeof DEV !== 'undefined' && DEV.open) || sheet101) && !document.body.classList.contains('tiDev');
     if (document.body.classList.contains('tiplow') !== low) document.body.classList.toggle('tiplow', low);
     // the open tracker ends just above a tip that's up (it scrolls), so the card never lies over its lines or its Close
     // (review) the low card climbs clear of what is showing under it: the hand buttons, Put down, a tall toast, the arrow at the bottom edge and its label
@@ -14050,9 +14054,10 @@ function tipClear() {
       const cr = c.getBoundingClientRect(); let topMost = innerHeight - 104;
       for (const e of [...document.querySelectorAll('#handBtns button, #putDown, #toast.show')]) { if (e.hidden || !e.offsetWidth) continue; const q = e.getBoundingClientRect(); if (q.right > cr.left && q.left < cr.right && q.bottom > innerHeight - 330) topMost = Math.min(topMost, q.top - 8); }
       if (g && !g.hidden) { const m2 = g.style.transform.match(/translate\(([-\d.]+)px, ?([-\d.]+)px\)/); if (m2 && +m2[2] > innerHeight - 180 && +m2[1] > cr.left - 48 && +m2[1] < cr.right + 48) topMost = Math.min(topMost, +m2[2] - 66); }
-      if (FOODTIP101_ON && g && !g.hidden && TIP_Q[0] && TIP_Q[0].id === 't:food101') { const m3 = g.style.transform.match(/translate\(([-\d.]+)px, ?([-\d.]+)px\)/); if (m3 && +m3[2] > cr.top - 44 && +m3[1] > cr.left - 48 && +m3[1] < cr.right + 48) topMost = Math.min(topMost, +m3[2] - 66); }   // (0.99.101) the food card says "follow the arrow": it climbs clear of the arrow wherever that is under it
+      if (FOODTIP101_ON && !TIPLOW101_ON && g && !g.hidden && TIP_Q[0] && TIP_Q[0].id === 't:food101') { const m3 = g.style.transform.match(/translate\(([-\d.]+)px, ?([-\d.]+)px\)/); if (m3 && +m3[2] > cr.top - 44 && +m3[1] > cr.left - 48 && +m3[1] < cr.right + 48) topMost = Math.min(topMost, +m3[2] - 66); }   // (0.99.101) the food card says "follow the arrow": it climbs clear of the arrow wherever that is under it
       const want = Math.round(innerHeight - topMost);
-      if (want > 104 && topMost - cr.height >= 210) bot = want + 'px';
+      if (TIPLOW101_ON) bot = tip101Place(c, g, cr, topMost, sheet101);   // (0.99.101) and clear of speech bubbles and the arrow
+      else if (want > 104 && topMost - cr.height >= 210) bot = want + 'px';
     }
     if (c && c.style.bottom !== bot) c.style.bottom = bot;
     const tp = document.getElementById('trkPanel'), up = low && !!c && !c.hidden && c.offsetHeight > 0 && !!tp && !tp.hidden;
@@ -14062,6 +14067,40 @@ function tipClear() {
   }
 }
 requestAnimationFrame(tipClear);
+// (0.99.101, TIPLOW101_ON; the user: "The tips, I like them at the lower part of the screen... they're still blocking speech
+// bubbles") where the low card goes. Before: a card was low (104 px up) unless the device was open (then at the top, over the
+// HUD and whoever was talking above the sheet), and it climbed for the hand buttons, Put down, a tall toast, an arrow at the bottom
+// edge, and (the food card only) the arrow's pin, which could put it mid-screen over a speech bubble. Now: with the device open as a
+// sheet across the bottom the card sits low too, over the sheet's foot above its Back, Home and Close keys; and with the device
+// shut the card takes the place nearest its usual one that covers no speech bubble on screen and not the arrow's pin or label:
+// its usual place, or just below or just above whatever is in the way (down to the screen's foot, never higher than the HUD's). It keeps the place it has while that
+// stays clear, and goes back down once its usual place has been clear for three quarters of a second, so it does not hop as
+// people walk. With nowhere clear it stays in its usual place. tip101Sheet(): the device is a sheet across the bottom (a phone).
+function tip101Sheet() { const d = document.getElementById('device'); if (!d || d.hidden) return false; const r = d.getBoundingClientRect(); return r.width >= innerWidth * .9 && r.bottom >= innerHeight - 4 && r.top > 120; }
+const TIP101_AT = { id: null, y: null, n: 0 };
+function tip101Place(c, g, cr, topMost, sheet) {
+  const h = cr.height, id = TIP_Q[0] ? TIP_Q[0].id : null, usual = innerHeight - 104, O = [];
+  let y0 = topMost < usual && topMost - h >= 210 ? topMost : usual;   // the usual place: 104 px up, or above the hand buttons, a toast, an arrow at the bottom edge (as before)
+  if (sheet) {                                           // over the sheet's foot, above its keys
+    let k = innerHeight; for (const e of document.querySelectorAll('#device .keys')) { const q = e.getBoundingClientRect(); if (q.width) k = Math.min(k, q.top); }
+    y0 = Math.min(usual + 60, k - 8);
+  } else {
+    try { for (const b of bubbles.list) { if (b.el.style.display === 'none') continue; const q = b.el.getBoundingClientRect(); if (q.width && q.right > cr.left && q.left < cr.right) O.push([q.top - 6, q.bottom + 14]); } } catch (e) { /* section 8b not ready */ }
+    if (g && !g.hidden) for (const e of g.children) { const q = e.getBoundingClientRect(); if (q.width && q.height && q.right > cr.left && q.left < cr.right) O.push([q.top - 8, q.bottom + 8]); }
+  }
+  let floor = 128; for (const e of document.querySelectorAll('#needStrip, #trkBtn, #actBar')) { if (e.hidden || !e.offsetWidth) continue; const q = e.getBoundingClientRect(); if (q.bottom < innerHeight * .45) floor = Math.max(floor, q.bottom + 6); }
+  const yMax = sheet || topMost < usual ? y0 : Math.max(y0, innerHeight - 20);   // it may also sit lower than usual, down to the screen's foot, when nothing is there (no hand buttons, no toast)
+  const ok = y => y <= yMax + .5 && y - h >= floor && !O.some(o => o[0] < y && o[1] > y - h);
+  const P = TIP101_AT; if (P.id !== id) { P.id = id; P.y = null; P.n = 0; }
+  let y = y0;
+  if (O.length && !ok(y0)) {
+    if (P.y !== null && ok(P.y)) y = P.y;
+    else { let best = null; for (const o of O) for (const q of [o[0], o[1] + h]) if (ok(q) && (best === null || Math.abs(q - y0) < Math.abs(best - y0))) best = q; y = best === null ? y0 : best; }   // the clear place nearest its usual one
+    P.n = 0;
+  } else if (P.y !== null && Math.abs(P.y - y0) > 1 && ok(P.y) && ++P.n < 45) y = P.y;   // its usual place is clear again: back down after a moment
+  P.y = y;
+  const b = Math.round(innerHeight - y); return b === 104 ? '' : b + 'px';
+}
 // 0.99.7 note 54 (TP1 for lead 49; TP997.n54): "Mark all as read" at the top of Mail while any is unread (one tap marks
 // them all read; the badge and the LED follow mailUnread). Wraps the Mail app's view and act; off: Mail as it was
 if (TP997.n54) (() => {
@@ -44142,6 +44181,10 @@ const LINES = JSON.parse([
   '{"text":"Keep an eye on your Fitness too. Half an hour on a treadmill or the weights in the gym on Deck 3, before or after your shift, keeps you quick on your feet. Sunrise stretch counts a little as well.","id":"47ozd4"}]',
   ',"tip.food101":[',
   '{"text":"Dinner time. Follow the arrow to the servery in the mess hall and tap it for a tray. You will want to eat a few times a day: breakfast is 07:00 to 09:00, dinner 17:00 to 20:30.","id":"19xk8aj"}]',
+  ',"tip.food101.late":[',
+  '{"text":"Meals are in the mess hall on Deck 3: tap the servery for a tray. Eat a few times a day: breakfast is 07:00 to 09:00, dinner 17:00 to 20:30.","id":"33uhyt"}]',
+  ',"tip.food101.late.button":[',
+  '{"text":"Go to the mess","id":"18nfkwf"}]',
   ',"tip.garden":[',
   '{"text":"The garden\'s yours off shift too. Tending a bed counts as a hobby: it fills your leisure.","id":"1md0uy8"}]',
   ',"tip.hobby":[',
@@ -59091,15 +59134,15 @@ function introBedTip() {
 function introBedTick() {
   const I = SHIP.intro; if (BED101_ON && I.done['bed101:due'] !== undefined) bed101Tick(I);   // (0.99.101) the bedtime tip, owed since the bunk's arrow first went up
   if (I.done.bed !== undefined || typeof setGoal !== 'function') return;
-  const now = Math.floor(shipNow()), on = ((now < introAbs(1, 0) && I.done.goodnight !== undefined) || (now >= introAbs(1, 19 * 60) && now < introAbs(2, 0))) && !(typeof flcBusy === 'function' && flcBusy(now));   // patch #26: not while First Light Cocoa is on
+  const now = Math.floor(shipNow()), on = ((now < introAbs(1, BEDSTICK101_ON ? 360 : 0) && I.done.goodnight !== undefined) || (now >= introAbs(1, 19 * 60) && now < introAbs(2, 0))) && !(typeof flcBusy === 'function' && flcBusy(now));   // patch #26: not while First Light Cocoa is on
   const bed = typeof playerBed === 'function' ? playerBed() : '4-B1-4', pl = (DECKS[4].places || []).find(q => q.id === bed), me = player.here();
   // (reviewer 1: only when you have no arrow of your own, and it never clears one it didn't set)
   const mine = typeof IX_GOAL !== 'undefined' && IX_GOAL && IX_GOAL.label === INTRO_BED_GOAL;
-  if ((typeof sleeping !== 'undefined' && sleeping) || (pl && deckDef.num === 4 && Math.hypot(me[0] - pl.at[0], me[1] - pl.at[1]) <= 1.5)) {
+  if ((typeof sleeping !== 'undefined' && sleeping) || (pl && deckDef.num === 4 && Math.hypot(me[0] - pl.at[0], me[1] - pl.at[1]) <= 1.5 && !(BEDSTICK101_ON && now < introAbs(1, 360)))) {   // (0.99.101) on the arrival night standing by your bunk is not being in bed: the arrow stays till you sleep
     I.done.bed = now; if (INTRO_UI.bed) { INTRO_UI.bed = false; if (mine) clearGoal(); } return;
   }
   if (BEDARROW101_ON && BED101_ON && on && I.done['bed101:due'] === undefined) I.done['bed101:due'] = now;   // (0.99.101) the tip is owed from when the arrow is wanted, held back or not
-  if (on && !INTRO_UI.goal && !INTRO_UI.bed && !(typeof IX_GOAL !== 'undefined' && IX_GOAL) && !(BEDARROW101_ON && bedArrow101Hold(I))) { setGoal({ deck: 4, place: bed, label: INTRO_BED_GOAL }); INTRO_UI.bed = true; if (!BED101_ON) introBedTip(); else if (I.done['bed101:due'] === undefined) I.done['bed101:due'] = now; }
+  if (on && !INTRO_UI.goal && (!INTRO_UI.bed || BEDSTICK101_ON && now < introAbs(1, 360)) && !(typeof IX_GOAL !== 'undefined' && IX_GOAL) && !(BEDARROW101_ON && bedArrow101Hold(I))) { setGoal({ deck: 4, place: bed, label: INTRO_BED_GOAL }); INTRO_UI.bed = true; if (!BED101_ON) introBedTip(); else if (I.done['bed101:due'] === undefined) I.done['bed101:due'] = now; }
   else if (!on && INTRO_UI.bed) { INTRO_UI.bed = false; if (mine) clearGoal(); }
 }
 const introWalker = () => typeof DECK_CREW !== 'undefined' ? DECK_CREW.find(a => a.p && a.p.id === SHIP.intro.escort) || null : null;
@@ -60796,11 +60839,36 @@ function cam101Hold() {                                  // Day 0, your dinner n
   const T = SHIP.time, dn = SHIP.intro && SHIP.intro.done; if (!dn || T.day >= 1) return false;
   return dn['ate:meal'] === undefined && T.min < MEALS.dinner[1] || food101Got();
 }
+// FOODTIPLATE101_ON (the user, after playing it: "the dinner tip. It's too much... let Zeke finish... Put it after the name, the
+// Beam event... a little bit into dinner"): nothing pops as the servery arrow goes up on the arrival evening (the arrow alone
+// shows the way; FOODARROW101_ON is as it was). 't:food101' comes once on Day 1, the day of Name on the beam (the Works tradition
+// at 17:05 to 17:40, asked from eventsOn): from five minutes after the event's end and at least twenty into the dinner service
+// (so 17:45), till half an hour before dinner closes, at the first moment nothing else is up and no card has been for 40 real
+// seconds; missing the event changes nothing. If you already have your dinner by then (a tray, a meal begun: I.done['food101:d1'])
+// or the evening passes, it comes at Day 2's breakfast instead (from 07:20, not once you have that meal in hand); after Day 2's
+// breakfast it is dropped. Shorter words that fit either meal, with a Go to the mess button (the need's own arrow: need98Go).
+const FOOD101_LATE = 'Meals are in the mess hall on Deck 3: tap the servery for a tray. Eat a few times a day: breakfast is 07:00 to 09:00, dinner 17:00 to 20:30.', FOOD101_GAP = 40000;
+function food101Late(pn, D, T) {                         // true: nothing else from this tick
+  const dn = SHIP.intro && SHIP.intro.done; if (!dn || T.day < 1 || typeof introOn !== 'function' || !introOn()) return false;
+  if (T.day > 2 || T.day === 2 && T.min >= MEALS.breakfast[1]) { tipSeen('t:food101'); return false; }
+  const got = food101Got(); let due = false;
+  if (T.day === 1) {
+    if (got && T.min >= MEALS.dinner[0]) dn['food101:d1'] = Math.floor(shipNow());
+    let end = MEALS.dinner[0]; try { const e = eventsOn(1).find(x => /^name-on-the-beam/.test(x.id)); if (e) end = Math.max(end, e.to); } catch (e) { /* section 18 not ready */ }
+    due = dn['food101:d1'] === undefined && T.min >= Math.max(MEALS.dinner[0] + 20, end + 5) && T.min < MEALS.dinner[1] - 30 && !(typeof introHoldNudges === 'function' && introHoldNudges());
+  } else due = T.min >= MEALS.breakfast[0] + 20;
+  if (!due || got) return false;
+  if (typeof DIALOGUE !== 'undefined' && DIALOGUE || DEV.choose || DEV.open || DEV.hu || devLocked() || POP.busy || typeof TITLE !== 'undefined' && TITLE.on) return true;
+  if (pn - POP.card < FOOD101_GAP || Math.max(POP.toast, POP.warn) > pn - WEEK101_QUIET || ACT && ACT.phase !== 'do') return true;
+  if (tipShow('t:food101', introTapWords(introText('tip.food101.late', FOOD101_LATE)), { label: introText('tip.food101.late.button', 'Go to the mess'), fn: () => need98Go('hunger') })) POP.tip = POP.card = pn;
+  return true;
+}
 let FOOD101_CK = -1e9;
 function food101Tick(pn) {
   if (pn - FOOD101_CK < 250) return; FOOD101_CK = pn;      // four times a second
   const D = SHIP.device, T = SHIP.time; if (!D || !D.settings.tips || typeof tipShow !== 'function' || typeof player === 'undefined' || sleeping || TIP_Q.length) return;
-  if (FOODTIP101_ON && T.day < 1 && !D.tipsSeen['t:food101'] && typeof introOn === 'function' && introOn() && INTRO_UI.arrow === 'eat' && typeof IX_GOAL !== 'undefined' && IX_GOAL && IX_GOAL.label === INTRO_ARROWS.eat.label) {
+  if (FOODTIP101_ON && FOODTIPLATE101_ON && !D.tipsSeen['t:food101']) { if (food101Late(pn, D, T)) return; }
+  else if (FOODTIP101_ON && T.day < 1 && !D.tipsSeen['t:food101'] && typeof introOn === 'function' && introOn() && INTRO_UI.arrow === 'eat' && typeof IX_GOAL !== 'undefined' && IX_GOAL && IX_GOAL.label === INTRO_ARROWS.eat.label) {
     if (typeof DIALOGUE !== 'undefined' && DIALOGUE || DEV.choose || DEV.open || devLocked() || POP.busy || typeof TITLE !== 'undefined' && TITLE.on) return;
     if (tipShow('t:food101', introTapWords(introText('tip.food101', FOOD101_TIP)))) POP.tip = POP.card = pn;
     return;
