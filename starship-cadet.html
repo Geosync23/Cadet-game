@@ -15379,10 +15379,23 @@ function actProgress(A = ACT) {
   const tk = A.kind === 'eat' && typeof CHAT !== 'undefined' && CHAT && CHAT.talk && !CHAT.talk.end ? CHAT : null;   // talking while you eat: one bar for both (playtest 1)
   return { title: tk ? 'Eating, talking with ' + shortName(tk.p) : title, frac: Math.max(0, Math.min(1, A.done / A.def.mins)), left: Math.max(0, (A.def.mins - A.done) / needEffects().task) };
 }
+// BARGLOW101_ON (0.99.101, the user: "the first few times the progress meter pops up it should glow and radiate a little bit, so
+// it's noticeable"): the bar glows the first BARGLOW101_EACH times for each kind of activity (your first meal, your first job...),
+// BARGLOW101_ALL times at most in all; counted in SHIP.intro.done (saved). A steady glow under reduced motion.
+const BARGLOW101_ON = true, BARGLOW101_EACH = 2, BARGLOW101_ALL = 6;
+let BAR101_UP = false;
+function barGlow101(el) {
+  const d = SHIP.intro && SHIP.intro.done, k = 'bar101:' + (ACT && ACT.kind || 'x'); let on = false;
+  if (d && (d['bar101:n'] || 0) < BARGLOW101_ALL && (d[k] || 0) < BARGLOW101_EACH) { d[k] = (d[k] || 0) + 1; d['bar101:n'] = (d['bar101:n'] || 0) + 1; on = true; }
+  if (on && !document.getElementById('bar101Css')) { const st = document.createElement('style'); st.id = 'bar101Css';
+    st.textContent = '#actBar.glow101{border-color:#ffd66b;animation:bar101 1.5s ease-in-out infinite}@keyframes bar101{0%,100%{box-shadow:0 0 0 0 rgba(255,214,107,.75),0 0 10px 2px rgba(255,214,107,.45)}50%{box-shadow:0 0 0 9px rgba(255,214,107,0),0 0 18px 6px rgba(255,214,107,.3)}}'
+      + '@media (prefers-reduced-motion:reduce){#actBar.glow101{animation:none;box-shadow:0 0 12px 3px rgba(255,214,107,.55)}}'; document.head.appendChild(st); }
+  el.classList.toggle('glow101', on);
+}
 function actBar() {
   let el = document.getElementById('actBar');
   const pr = actProgress();
-  if (!pr) { if (el && !el.hidden) el.hidden = true; return; }
+  if (!pr) { BAR101_UP = false; if (el && !el.hidden) el.hidden = true; return; }
   if (!el) {
     needFxLayer();
     const st = document.createElement('style');
@@ -15393,6 +15406,7 @@ function actBar() {
     el = document.createElement('div'); el.id = 'actBar'; el.setAttribute('role', 'progressbar'); el.setAttribute('aria-valuemin', 0); el.setAttribute('aria-valuemax', 100);
     el.innerHTML = '<span></span><i><b></b></i>'; document.body.appendChild(el); BAR_TXT = '';
   }
+  if (BARGLOW101_ON && !BAR101_UP) { BAR101_UP = true; barGlow101(el); }
   const A = ACT, txt = pr.title + ' · ' + (pr.left < 1 ? 'nearly done' : Math.ceil(pr.left) + ' min');
   if (txt !== BAR_TXT) { BAR_TXT = txt; el.children[0].textContent = txt; el.setAttribute('aria-label', txt); }
   el.children[1].children[0].style.transform = 'scaleX(' + pr.frac.toFixed(3) + ')'; el.setAttribute('aria-valuenow', Math.round(pr.frac * 100));
@@ -73959,6 +73973,7 @@ const BUBBLE_MAX = 2;
 // each one lagged by however far the camera moved that frame, and on a phone's uneven frames that lag changed every frame); placed
 // with a fractional-pixel transform, not whole-pixel left/top; and two overlapping bubbles keep their order and their stacking until
 // they are clearly apart (pair, below). tick(dt) only counts their time down (crowd.update, while the ship runs)
+const BUBLIFT101_ON = true, BUBLIFT101_UP = 84;          // (0.99.101) a speech bubble keeps above the lift panel the arrow points at (px above the arrow's point)
 const bubbles = { list: [], hidden: false, el: null, v: new THREE.Vector3(), on: [], pair: null,
   tick(dt) {
     for (const b of this.list.slice()) { b.t -= dt; if (b.t <= 0) { b.el.remove(); this.list.splice(this.list.indexOf(b), 1); } }
@@ -73980,6 +73995,10 @@ const bubbles = { list: [], hidden: false, el: null, v: new THREE.Vector3(), on:
     }
     // 0.43.30: two bubbles that would cover each other move apart sideways, as far as their tails can still reach their
     // speakers, and if that isn't enough the older one sits higher
+    if (BUBLIFT101_ON && LIFTTAP101_ON && LIFT101_PIN.panel && now - LIFT101_PIN.t < 500) for (const b of on) {   // (0.99.101, the user: Zeke's bubbles in the car covered the panel) while the "Tap the lift" arrow stands on a panel, a bubble over it sits higher: clear of the panel, the pin and its label
+      const py = LIFT101_PIN.y, to = Math.max(b.hh + 20, py - BUBLIFT101_UP);
+      if (Math.abs(b.x - LIFT101_PIN.x) < b.w / 2 + 30 && b.y > to && b.y - 9 - b.hh < py + 30) b.y = to;
+    }
     if (on.length === 2) {
       // the same two as last frame keep their left-to-right order unless their speakers are clearly the other way round now,
       // and once stacked they stay stacked until they'd be 12 px apart side by side (0.47.9: no flipping from frame to frame)
