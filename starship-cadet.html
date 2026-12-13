@@ -14041,11 +14041,12 @@ function tipClear() {
       if (x > r.left - 48 && x < r.right + 48 && y > T - 44 && y < T + h + 40) { if (!low && y + 48 + h <= innerHeight - 110) top = Math.round(y + 48) + 'px'; else through = 'none'; }
     }
   }
+  if (TIPLOW101_ON && c && !c.hidden && typeof DEV !== 'undefined' && DEV.open && tip101Sheet()) top = tip101Top(c, top);   // (0.99.101) the device open as a sheet: above it, clear of anyone speaking there
   if (c && c.style.top !== top) c.style.top = top;
   if (c && c.style.pointerEvents !== through) c.style.pointerEvents = through;
   if (typeof TIPLOW97_ON !== 'undefined' && TIPLOW97_ON) {   // (0.99.97) low on the screen, unless the device is open
-    const sheet101 = TIPLOW101_ON && typeof DEV !== 'undefined' && DEV.open && tip101Sheet();
-    const low = (!(typeof DEV !== 'undefined' && DEV.open) || sheet101) && !document.body.classList.contains('tiDev');
+    const sheet101 = false;                              // (the full round: low over the sheet's foot it lay on the home grid's tiles and took their taps; with the device open the card is above the sheet again: tip101Top)
+    const low = !(typeof DEV !== 'undefined' && DEV.open) && !document.body.classList.contains('tiDev');
     if (document.body.classList.contains('tiplow') !== low) document.body.classList.toggle('tiplow', low);
     // the open tracker ends just above a tip that's up (it scrolls), so the card never lies over its lines or its Close
     // (review) the low card climbs clear of what is showing under it: the hand buttons, Put down, a tall toast, the arrow at the bottom edge and its label
@@ -14071,12 +14072,25 @@ requestAnimationFrame(tipClear);
 // bubbles") where the low card goes. Before: a card was low (104 px up) unless the device was open (then at the top, over the
 // HUD and whoever was talking above the sheet), and it climbed for the hand buttons, Put down, a tall toast, an arrow at the bottom
 // edge, and (the food card only) the arrow's pin, which could put it mid-screen over a speech bubble. Now: with the device open as a
-// sheet across the bottom the card sits low too, over the sheet's foot above its Back, Home and Close keys; and with the device
+// sheet across the bottom the card stays above the sheet, never on the device's tiles and keys (tip101Top, below; a first
+// version sat it low over the sheet's foot, where it took the home grid's taps: device_check); and with the device
 // shut the card takes the place nearest its usual one that covers no speech bubble on screen and not the arrow's pin or label:
 // its usual place, or just below or just above whatever is in the way, down to the screen's foot and never above the middle of
 // the screen (a card pushed mid-screen by the mess hall's chatter was back over what you were tapping and over the talk there). It keeps the place it has while that
 // stays clear, and goes back down once its usual place has been clear for three quarters of a second, so it does not hop as
 // people walk. With nowhere clear it stays in its usual place. tip101Sheet(): the device is a sheet across the bottom (a phone).
+// tip101Top(c, top): the device open as a sheet across the bottom. The card never lies on the device (its tiles, rows, buttons and
+// keys stay free): it keeps its old place at the top (128 px down, or where the arrow's rule above put it), and if a speech
+// bubble showing above the sheet would be under it there, it takes the nearest place above the sheet that is clear of the
+// bubbles (just below or just above one). With none clear it keeps the old place: over the HUD rather than over the device.
+function tip101Top(c, top) {
+  const d = document.getElementById('device'), dr = d.getBoundingClientRect(), cr = c.getBoundingClientRect(), h = cr.height, base = top ? parseFloat(top) : 128, O = [];
+  try { for (const b of bubbles.list) { if (b.el.style.display === 'none') continue; const q = b.el.getBoundingClientRect(); if (q.width && q.right > cr.left && q.left < cr.right && q.top < dr.top) O.push([q.top - 6, q.bottom + 14]); } } catch (e) { /* section 8b not ready */ }
+  const hit = t => O.some(o => o[0] < t + h && o[1] > t), max = dr.top - h - 6;
+  if (!O.length || !hit(base)) return top;
+  let best = null; for (const o of O) for (const t of [o[1], o[0] - h]) if (t >= 4 && t <= max && !hit(t) && (best === null || Math.abs(t - base) < Math.abs(best - base))) best = t;
+  return best === null ? top : Math.round(best) + 'px';
+}
 function tip101Sheet() { const d = document.getElementById('device'); if (!d || d.hidden) return false; const r = d.getBoundingClientRect(); return r.width >= innerWidth * .9 && r.bottom >= innerHeight - 4 && r.top > 120; }
 const TIP101_AT = { id: null, y: null, n: 0 };
 function tip101Place(c, g, cr, topMost, sheet) {

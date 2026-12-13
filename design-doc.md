@@ -670,7 +670,7 @@ turning the view and zooming waits for the next morning.
 
 **After the user played the arrival evening** (2026-12-13). Nothing pops when the servery arrow goes up after the welcome:
 Zeke finishes, and the arrow alone shows the way. The food tip comes on Day 1 instead, after Name on the beam, a little way into
-dinner: short, with a Go to the mess button. Tip cards sit low on the screen, with the device open too, and never over a speech
+dinner: short, with a Go to the mess button. Tip cards sit low on the screen (with the device open they stay above it, never on its tiles or keys), and never over a speech
 bubble or the arrow: a card moves just below or just above whatever is in its way. The bunk arrow ("Head to your bunk when
 you're done looking around") stands from when it is first due until you are asleep: it comes straight back after any other
 arrow has been put away.
