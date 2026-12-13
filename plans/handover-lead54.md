@@ -73,3 +73,7 @@ When it reports: merge into claude/u101, `names_check`, `content_gen --check`, `
 - Frozen build sha256 d4938209...; prep.sh now also turns DEVICE9_ON off (37 switches). Preview link at Version 14. App: S/StarshipCadet-0.99.101-review-c.apk (gameCode 99103, current key), sent to the user.
 - **The full round started 12:57 PM Eastern Dec 13** on that frozen build; about 3.5 hours. Then plans/round-099101r.md and, if clean, the two Review links.
 - Not done on the redesign: the user has not yet reviewed it in play; the builder's own report never arrived (cut off), so its judgement calls are only in DEV_NOTES ("Device redesign: nine apps") and design-doc.md.
+
+## Update, Dec 13 about 5 PM Eastern
+- The full round on 0.99.101-review (frozen d4938209, claude/u101 c073f6d4) finished 4:02 PM Eastern: clean for the game. Results and the six check fixes are in `plans/round-099101r.md` on claude/u101 (head 20824114; controller_check.py and machine_check.py changed, the game file did not).
+- The Review links are still on 0.99.100 (Version 6). Not published: the redesign, the later tip changes and the removals have had no reviewer pass (helpers blocked until Dec 19, 3 AM Eastern). Waiting for the user's word on whether to publish without it.
