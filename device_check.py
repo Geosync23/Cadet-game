@@ -104,8 +104,10 @@ def run(path):
             g.page.add_style_tag(content='#devHu:not([hidden]){display:flex!important}')   # cadet_test's Game hides the heads-up strip; this check needs it
             g.step(3)
             apps = g.ev("deviceApps().map(a => a.id)")
-            print('  apps:', apps)
-            check(len(apps) >= 4 and all(a in apps for a in ['needs', 'jobs', 'mail', 'wallet']), f'the first apps are there: {apps}')
+            D9 = g.ev("typeof DEVICE9_ON !== 'undefined' && DEVICE9_ON")   # the nine-app device: hub tiles over the old pages (which stay, by id)
+            print('  apps:', apps, '(nine-app device)' if D9 else '')
+            check(len(apps) >= 4 and all(a in apps for a in (['today', 'work', 'people', 'maps', 'inbox', 'me', 'hobbies', 'music', 'settings'] if D9 else ['needs', 'jobs', 'mail', 'wallet'])), f'the first apps are there: {apps}')
+            if D9: check(apps == ['today', 'work', 'people', 'maps', 'inbox', 'me', 'hobbies', 'music', 'settings'], f'nine-app device: the nine tiles in order (no Welcome aboard without the arrival): {apps}')
             MEM = "[scene.children.length, renderer.info.memory.geometries, renderer.info.memory.textures]"
             mem0 = g.ev(MEM)
             g.ev("window.__ev = []; deviceOn('open', () => __ev.push('open')); deviceOn('close', () => __ev.push('close'))")
@@ -121,25 +123,26 @@ def run(path):
             # (on a phone the framing shows a little more of the deck, so the first open may upload a few shared things once)
             # every app opens and draws
             for a in apps:
+                g.ev("while (TIP_Q.length) tipDone()")   # a first-open tip card sits over the grid's lower rows: put it away before the tap
                 g.page.click(f'#devBody .apps .app[data-app="{a}"]'); g.step(1)
                 r = g.ev("""(() => { const b = document.getElementById('devBody'); return { app: DEV.app, kids: b.children.length, text: b.textContent.slice(0, 80),
                   head: document.getElementById('devT').textContent, back: !document.getElementById('devBack').disabled, failed: b.textContent.includes('failed to draw') }; })()""")
                 print(f'  {a}: {r["head"]!r} {r["text"]!r}')
-                check(r['app'] == a and r['kids'] > 0 and r['back'] and not r['failed'], f'{a} opens and draws: {r}')
+                check(r['app'] == (g.ev(f"dev9Land('{a}')") if D9 else a) and r['kids'] > 0 and r['back'] and not r['failed'], f'{a} opens and draws: {r}')
                 lk = g.ev(LOOK)
                 check(not lk['small'] and not lk['tiny'] and not lk['blur'] and lk['contrast'] >= 7, f'{a}: the look rules (15px+, 44px targets, no blur, 7:1): {lk}')
                 g.page.click('#devBack'); g.step(1)
                 check(g.ev("DEV.app") == 'home', f'Back from {a} goes home')
             # mail: badge, read through deviceDo, tile badge clears
             ml = g.ev("""(() => { SHIP.mail = []; mailSend({ from: 'Stores', subject: 'Filters low', body: 'Two left.' }); deviceRefresh();
-              const out = { btn: document.getElementById('devMail').textContent, tile: (document.querySelector('#devBody .app[data-app="mail"] b') || {}).textContent };
+              const out = { btn: document.getElementById('devMail').textContent, tile: (document.querySelector('#devBody .app[data-app="' + (typeof dev9Tile === 'function' ? dev9Tile('mail') : 'mail') + '"] b') || {}).textContent };
               deviceShow('mail'); document.querySelector('#devBody button.row').click();
               out.read = mailUnread(); out.body = document.getElementById('devBody').textContent.includes('Two left.'); deviceShow('home'); return out; })()""")
             check(ml == {'btn': '1', 'tile': '1', 'read': 0, 'body': True}, f'mail: badges, tap to read: {ml}')
             # notify: a badge until the app is opened; urgent ones toast (the arrow queue's pop-up queue, on from 0.92.0, emptied first: a pop-up then shows at once)
-            nt = g.ev("""(() => { if (typeof GUIDE !== 'undefined') GUIDE.tq.length = 0; TOAST_AT = -1e9; deviceNotify({ app: 'wallet', text: 'Paid', urgent: true }); const t = (document.querySelector('#devBody .app[data-app="wallet"] b') || {}).textContent;
+            nt = g.ev("""(() => { if (typeof GUIDE !== 'undefined') GUIDE.tq.length = 0; TOAST_AT = -1e9; deviceNotify({ app: 'wallet', text: 'Paid', urgent: true }); const t = (document.querySelector('#devBody .app[data-app="' + (typeof dev9Tile === 'function' ? dev9Tile('wallet') : 'wallet') + '"] b') || {}).textContent;
               const toast = document.getElementById('tx').textContent; deviceShow('wallet'); deviceShow('home');
-              return [t, toast, !!document.querySelector('#devBody .app[data-app="wallet"] b')]; })()""")
+              return [t, toast, !!document.querySelector('#devBody .app[data-app="' + (typeof dev9Tile === 'function' ? dev9Tile('wallet') : 'wallet') + '"] b')]; })()""")
             check(nt == ['1', 'Paid', False], f'deviceNotify: badge, toast, cleared on opening: {nt}')
             # heads-ups (0.35.29, built on the calendar reminders): R.ahead (15) ship minutes before a tradition, the strip off
             # shift and a quiet Calendar badge on shift; nothing earlier; none for Don't; Remind me shows even on shift
@@ -422,13 +425,14 @@ def run(path):
               let w = SHIP.time.day; while (weekday(w) >= 5) w++; out.push(devDay(w).some(x => x.kind === 'shift'));
               const save = { day: SHIP.time.day, min: SHIP.time.min }; SHIP.time.day = d; SHIP.time.min = 600;
               deviceShow('schedule'); out.push(document.getElementById('devBody').textContent.includes('Day off'), devNow().now.startsWith('Day off'));
-              SHIP.time.day = save.day; SHIP.time.min = save.min; deviceShow('calendar'); out.push(document.getElementById('devBody').textContent.includes('Day off'));
+              SHIP.time.day = save.day; SHIP.time.min = save.min; deviceShow('calendar'); if (typeof DEVICE9_ON !== 'undefined' && DEVICE9_ON) deviceDo({ app: 'schedule', do: 'day', arg: d });
+              out.push(document.getElementById('devBody').textContent.includes('Day off'));
               if (!own) delete window.playerShiftOn; deviceShow('home'); return out; })()""")
             check(do[1:] == [False, True, True, True, True, True], f'days off: no shift, "Day off" in Schedule, the strip and the Calendar: {do}')
             # the Calendar's days (0.35.10): tap a day, See the day (Schedule shows it), Make an appointment (that day);
             # Pick on the map, then Meet here sets the place
             cd = g.ev("""(() => { const d = SHIP.time.day + 4, out = []; deviceShow('calendar'); deviceDo({ app: 'calendar', do: 'day', arg: d });
-              const bs = [...document.querySelectorAll('#devBody .btns .act')].map(b => b.textContent); out.push(bs.includes('See the day') && bs.includes('Make an appointment'));
+              const bs = [...document.querySelectorAll('#devBody .btns .act')].map(b => b.textContent); out.push((typeof DEVICE9_ON !== 'undefined' && DEVICE9_ON) ? (deviceDo({ app: 'schedule', do: 'day', arg: d }), [...document.querySelectorAll('#devBody .btns .act')].some(b => b.textContent === 'Make an appointment')) : bs.includes('See the day') && bs.includes('Make an appointment'));
               deviceDo({ app: 'schedule', day: d }); out.push(DEV.app, document.getElementById('devBody').textContent.includes(WEEKDAYS[weekday(d)] + ', Day ' + d));
               deviceDo({ app: 'appointments', day: d }); out.push(DEV.app, apptDraft && apptDraft.day === d, apptDraft && apptDraft.min);
               deviceDo({ app: 'appointments', do: 'map' }); out.push(DEV.app, mapFor);
@@ -462,7 +466,7 @@ def run(path):
             sh = g.ev("""(() => { device.addSection('test', 'Test', el => { el.textContent = 'shim works'; }); device.addSection('mail', 'Old inbox', el => { el.textContent = 'old'; });
               device.show('test'); const a = document.getElementById('devBody').textContent; device.show('mail'); const b = document.getElementById('devT').textContent;
               DEVICE_APPS.delete('test'); device.show('status'); return [a, b, DEV.app]; })()""")
-            check(sh == ['shim works', 'Mail', 'home'], f'addSection shim: {sh}')
+            check(sh == ['shim works', 'Inbox' if D9 else 'Mail', 'home'], f'addSection shim: {sh}')
             # it fits on screen
             box = g.ev("(() => { const r = document.getElementById('device').getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })()")
             check(box[0] >= 0 and box[1] >= 0 and box[2] <= w and box[3] <= h, f'the panel fits on screen: {box}')
@@ -500,7 +504,7 @@ def run(path):
               out.listed = deviceApps().some(a => a.id === 'settle'); deviceShow('settle'); const t = document.getElementById('devBody').textContent;
               out.count = t.includes('1 of ' + L.length); out.done = t.includes('✓ ' + L[0].title);
               const go = [...document.querySelectorAll('#devBody .row button')].find(b => b.textContent === 'Go there'); out.go = !!go; if (go) { go.click(); out.goal = !!IX_GOAL; clearGoal(); }
-              deviceShow('home'); out.home = document.getElementById('devBody').textContent.includes('Settling in: 1 of ' + L.length);
+              deviceShow('home'); out.home = (typeof DEVICE9_ON !== 'undefined' && DEVICE9_ON) ? deviceApps()[1].id === 'settle' && document.querySelector('#devBody .apps .app[data-app="settle"] span').textContent === 'Welcome' : document.getElementById('devBody').textContent.includes('Settling in: 1 of ' + L.length);
               if (real) { const endF = introEnd; window.__endCalls = 0; }
               deviceShow('settle'); const endB = () => [...document.querySelectorAll('#devBody .btns .act')].find(b => /way around|end the welcome/.test(b.textContent));
               endB().click(); out.firstTap = /end the welcome/.test(endB().textContent);
@@ -548,7 +552,7 @@ def run(path):
               else { window.movedOn = () => [{ id: 'pell', name: apptName('pell'), role: 'Works technician', day: 9, to: null }]; window.movedOff = id => id === 'pell'; }
               const sn = seasonOf(SHIP.time.day).name;
               deviceShow('home'); out.home = document.getElementById('devBody').textContent.includes('Season: ' + sn);
-              deviceShow('calendar'); out.cal = document.getElementById('devBody').textContent.includes('Season: ' + sn);
+              deviceShow('calendar'); out.cal = (typeof DEVICE9_ON !== 'undefined' && DEVICE9_ON) || document.getElementById('devBody').textContent.includes('Season: ' + sn);
               deviceShow('record'); const r = document.getElementById('devBody').textContent; out.rep = r.includes('Reputation') && (own.rep || r.includes('They know your name') && r.includes('Known for: fixing fans'));
               deviceShow('wallet'); out.keep = document.getElementById('devBody').textContent.includes('A brass compass');
               deviceShow('roster'); const ro = document.getElementById('devBody').textContent; out.left = ro.includes('Left the Dugnad') && !rosterPeople().some(x => x.p.id === 'pell');

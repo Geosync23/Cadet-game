@@ -12533,7 +12533,7 @@ function deviceShow(id) {
   const t100 = TITLESET100_ON && id === 'settings' && typeof TITLE !== 'undefined' && TITLE.on && TITLE.away;   // (0.99.100) Settings from the title screen always opens, device issued or not (its short list)
   if (!DEV.open && devLocked() && !t100) { try { if (typeof deviceLockedTap === 'function') deviceLockedTap(); } catch (e) { /* section 15's */ } return; }
   if (!DEV.open && !t100 && !SHIP.device.booted && devTry(() => SHIP.intro && SHIP.intro.on && !SHIP.intro.skipped)) { SHIP.device.booted = true; id = 'boot'; }
-  if (DEVICE9_ON) id = dev9Land(id);
+  if (DEVICE9_ON) { delete DEV.notes[id]; id = dev9Land(id); }   // (a badge sent to an old id clears when its page is looked at)
   if (!DEVICE_APPS.has(id)) id = 'home';
   if (id !== 'settle') settleSure = false; if (id !== 'settings') devNewSure = false;               // 0.35.24 (reviewer 2): the end-the-welcome confirm never outlives the screen
   DEV.app = id; delete DEV.notes[id];
