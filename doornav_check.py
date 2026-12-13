@@ -187,8 +187,15 @@ def part_b(g):
     # someone standing by the panel
     who = g.ev("(() => { const a = DECK_CREW.find(c => !c.settled) || DECK_CREW[0]; if (!a) return null; const c = cellPos(20, 9); a.x = c.x; a.z = c.z; a.path = []; a.settled = true; a.update = () => true; a.h.set({ x: a.x, y: a.y, z: a.z }, a.face, 'stand'); return a.p.id; })()")
     if who:
-        g.quiet(3); res = [(n, touch(g, st, x, y)[0]) for n, x, y in arrow_points(a)]
-        check(all(c == 'L' for _, c in res), f'with {who} standing in the car: ' + ', '.join(f'{n} {c}' for n, c in res))
+        # (review) a touch on their own body is theirs (they talk); every other touch on the arrow's point, pin and label is still the lift's
+        g.quiet(3); body = g.ev("(() => { const a = DECK_CREW.find(c => c.settled && Math.abs(c.x - cellPos(20, 9).x) < .1 && Math.abs(c.z - cellPos(20, 9).z) < .1); const v = new THREE.Vector3(a.x, a.y + 1, a.z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; })()")
+        res = [(n, touch(g, st, x, y)[0], g.ev(f'lift101Body({x}, {y})')) for n, x, y in arrow_points(a)]
+        check(all(c == 'L' or on for _, c, on in res) and sum(c == 'L' for _, c, _ in res) >= 2, f'with {who} standing in the car: ' + ', '.join(f"{n} {c}{' (on their body)' if on else ''}" for n, c, on in res))
+        cb = touch(g, st, body[0], body[1])[0]
+        pan = [L for L in g.ev(LIFTS) if not g.ev(f"lift101Body({L['s'][0]}, {L['s'][1]})") and 2 < L['s'][0] < 388 and 135 < L['s'][1] < 730]
+        cp = touch(g, st, pan[0]['s'][0], pan[0]['s'][1])[0] if pan else None
+        check(cb == 'c' and cp == 'L', f'a goal on another deck and {who} by the panels: a touch on their body ({round(body[0])}, {round(body[1])}) talks to them ({cb}), a touch on a panel still calls the lift ({cp})')
+    g.ev("(() => { const a = DECK_CREW.find(c => c.settled && c.update && Math.abs(c.x - cellPos(20, 9).x) < .1 && Math.abs(c.z - cellPos(20, 9).z) < .1); if (a) { a.x = cellPos(2, 9).x; a.h.set({ x: a.x, y: a.y, z: a.z }, a.face, 'stand'); } })()"); g.quiet(3)   # (they step well away for the rest)
     # the lead arrow of the tour (stood in for: frpLeadGoalIs true): its pin and label are page elements
     g.ev("window.__lead = frpLeadGoalIs; frpLeadGoalIs = () => true"); g.quiet(5); a = g.ev(ARROW)
     res = [(n, ) + touch(g, st, x, y) for n, x, y in arrow_points(a)]
@@ -225,6 +232,42 @@ def part_b(g):
         if g.ev('!liftEl.hidden'): opened = True; break
     check(opened, f"nothing stood in for: a touch on the pin from the west lobby walks you in and the deck list opens (you at {g.ev('player.here()')})")
     g.shot('doornav_lift.png'); g.ev('closeLiftPanel()')
+    # PANELPICK101_ON: a touch on each of the car's two panels walks you to that panel, not the nearer one
+    if g.ev("typeof PANELPICK101_ON !== 'undefined' && PANELPICK101_ON"):
+        PAN = r"""(() => { const P = new THREE.Vector3(), T = panelTiles(); return ITEMS.filter(i => i.lift && i.hit).map(i => { i.hit.getWorldPosition(P); const k = Math.hypot(T[1][2] - P.x, T[1][3] - P.z) < Math.hypot(T[0][2] - P.x, T[0][3] - P.z) ? 1 : 0; P.project(camera);
+          return { k, tile: [T[k][0], T[k][1]], shown: isShown(i.hit), s: [(P.x + 1) / 2 * innerWidth, (1 - P.y) / 2 * innerHeight] }; }); })()"""
+        def walk_to(x, y, start):
+            g.ev(f"(() => {{ if (!liftEl.hidden) closeLiftPanel(); if (typeof CHAT !== 'undefined' && CHAT) chatClose(); player.stop(); player.obj.position.copy(cellPos({start[0]}, {start[1]})); }})()"); g.quiet(3)
+            g.page.touchscreen.tap(x, y)
+            for _ in range(40):
+                g.quiet(8)
+                if g.ev('!liftEl.hidden'): break
+            r = g.ev("({ open: !liftEl.hidden, me: player.here() })"); g.ev("if (!liftEl.hidden) closeLiftPanel(); if (typeof CHAT !== 'undefined' && CHAT) chatClose()"); return r
+        got = {0: [], 1: []}; T = g.ev("panelTiles().map(p => [p[0], p[1]])")
+        for turn in range(4):
+            for start in ((19, 9), (22, 9)):
+                g.ev(GOAL5); g.ev(f"player.stop(); player.obj.position.copy(cellPos({start[0]}, {start[1]}))"); g.quiet(120); g.ev(NOGUIDE); g.ev(GOAL5); g.quiet(3)
+                for p in g.ev(PAN):
+                    x, y = p['s']
+                    if not (4 < x < 386 and 135 < y < 730) or g.ev(f'!!crewAtScreen({x}, {y})'): continue   # (someone passing under the finger: not this try)
+                    if not p['shown'] and g.ev(f"(() => {{ ndc.set({x} / innerWidth * 2 - 1, -({y} / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObjects(ITEMS.filter(i => i.lift && i.hit && isShown(i.hit)).map(i => i.hit), false).length > 0; }})()"): continue   # (the drawn panel stands in front of this cut-away one here: the finger is on the drawn one)
+                    r = walk_to(x, y, start)
+                    if r['open']: got[p['k']].append((turn, start, 'drawn' if p['shown'] else 'cut away', r['me'] == p['tile']))
+            g.ev("document.getElementById('rot').onclick()"); g.quiet(60)
+        for k in (0, 1):
+            check(len(got[k]) >= 2 and all(x[3] for x in got[k]), f"real touches on the panel at {T[k]} from both lobbies and all four turns walk you to that panel ({sum(x[3] for x in got[k])} of {len(got[k])}; cut away in {sum(x[2] == 'cut away' for x in got[k])})")
+        # someone standing on the tapped panel's own tile does not send you to the other one; only no way there at all does
+        g.ev(GOAL5); g.ev("player.stop(); player.obj.position.copy(cellPos(22, 9))"); g.quiet(120); g.ev(NOGUIDE); g.ev(GOAL5); g.quiet(3)
+        dr = [p for p in g.ev(PAN) if 4 < p['s'][0] < 386 and 135 < p['s'][1] < 730]
+        if check(bool(dr), 'a lift panel in view from the east lobby'):
+            p = dr[0]; other = T[1 - p['k']]
+            who = g.ev(f"(() => {{ const a = DECK_CREW.find(c => !c.settled) || DECK_CREW[0]; if (!a) return null; const c = cellPos({p['tile'][0]}, {p['tile'][1]}); a.x = c.x; a.z = c.z; a.path = []; a.settled = true; a.spot = {{ id: 'dn-test', walk: [{p['tile'][0]}, {p['tile'][1]}], onTile: true, pose: 'stand', x: c.x, z: c.z }}; a.update = () => true; a.h.set({{ x: a.x, y: a.y, z: a.z }}, a.face, 'stand'); return [a.p.id, occupiedBy(player).has('{p['tile'][0]},{p['tile'][1]}')]; }})()")
+            pin = g.ev(ARROW)['at']; r = walk_to(pin[0], pin[1] - 19, (22, 9))   # the arrow's pin (their body may cover the panel itself)
+            check(bool(who) and who[1] and r['open'] and r['me'] == p['tile'], f"with {who and who[0]} standing on the panel's tile {p['tile']} (taken: {who and who[1]}), a touch on the arrow's pin over that panel still walks you up to it (you at {r['me']})")
+            g.ev("(() => { const a = DECK_CREW.find(c => c.spot && c.spot.id === 'dn-test'); if (a) { a.spot = null; a.settled = false; a.x = cellPos(2, 9).x; } })()"); g.quiet(3)
+            g.ev("player.stop(); player.obj.position.copy(cellPos(22, 9))"); g.quiet(120); pin = g.ev(ARROW)['at']
+            g.ev(f"BLOCKED.add('{p['tile'][0]},{p['tile'][1]}')"); r = walk_to(pin[0], pin[1] - 19, (22, 9)); g.ev(f"BLOCKED.delete('{p['tile'][0]},{p['tile'][1]}')")
+            check(r['open'] and r['me'] == other, f"with no way at all to the panel's tile (blocked for the test), the same touch walks you to the other panel {other} (you at {r['me']})")
 
 def part_c(pw, path):
     print('C. Each switch off, in a copy')
