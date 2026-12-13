@@ -12551,6 +12551,9 @@ const DEVTIPS101_ON = true;                              // what the device can 
 const FOODARROW101_ON = true;                            // (0.99.101, the user: "that arrow cannot go away until you get the food") the arrival evening's servery arrow stays until your food is in your hands (or dinner closes, 20:30), not 30 ship minutes
 const CAMTIP101_ON = true;                               // the Rotate / Walls / zoom tip ('t:view') never on the arrival evening: Day 1's morning, at the first calm moment; and no teaching tip of that evening before you have eaten
 const FOODTIP101_ON = true;                              // a card as the servery arrow goes up after the tour: where the food is, and that you eat a few times a day
+const FITTIP101_ON = true;                               // (0.99.101, the user: "remind players about fitness") Day 2's morning after breakfast, a calm moment: the gym, and what Fitness does
+const SHOWERTIP101_ON = true;                            // the first morning's washroom card also says there is a shower in there, one a day is all you need, now or later (Sunrise stretch is at 06:30); and Day 1's evening shower card is not said if you showered that day
+const OPTTIP101_ON = true;                               // the first morning's "traditions are optional" card also says there are plenty and you cannot do them all
 const WAITTIP101_ON = true;                              // Days 1 to 7, on some really long work steps (never two in a row, one a day, four in all): a good moment to check your device
 const JUMP100_ON = true;                                 // TEMPORARY (0.99.100, the user): Settings' "Jump to the Last Light (beta)", section 25's jump100Go; to be removed after the user has played the event
 const TITLESET100_ON = true;                             // (0.99.100, the user: "it's blocking me out completely") the title's Settings opens even with a save whose device is not yet issued (the arrival evening), with the short list
@@ -15467,7 +15470,7 @@ function playerUpdate(dt, t) {
   if (crouch || bent || player.crouch) player.crouch = crouch || bent;
   const go = n.bathroom <= 0;                            // bursting (0.28.41): the '+go' pose while it's at 0 (hands full keep their hold)
   if (go || player.needGo) player.needGo = go;
-  const pn = performance.now(); popupWatch(pn); needWarnTick(pn); teachTick(pn); if (TRAY101_ON || EATTALK101_ON || NIGHTWASH101_ON) tips101Tick(pn); if (NEEDSTIP101_ON || DEVTIPS101_ON) week101Tick(pn); if (CAMTIP101_ON || FOODTIP101_ON) food101Tick(pn);   // a need getting low says so (0.28.41; it replaced the two slow-walk toasts), and the teaching tips (0.28.42)
+  const pn = performance.now(); popupWatch(pn); needWarnTick(pn); teachTick(pn); if (TRAY101_ON || EATTALK101_ON || NIGHTWASH101_ON) tips101Tick(pn); if (NEEDSTIP101_ON || DEVTIPS101_ON) week101Tick(pn); if (CAMTIP101_ON || FOODTIP101_ON) food101Tick(pn); if (FITTIP101_ON) fit101Tick(pn);   // a need getting low says so (0.28.41; it replaced the two slow-walk toasts), and the teaching tips (0.28.42)
   if (ACT) actUpdate(dt, t);
   needsSeen(); floatsTick();                             // a need that rose shows it (0.28.20; faded by frames, 0.28.23)
   actBar();                                              // and how long the activity has left (0.28.21)
@@ -44061,6 +44064,8 @@ const LINES = JSON.parse([
   '{"text":"Ship traditions, like Sunrise stretch or Film night, are how the crew makes a long voyage feel like home. They are just for fun: join in if you like, skip them if you don\'t.","id":"5h714"}]',
   ',"tip.d1.trk.5":[',
   '{"text":"The one thing you are expected at is work. Your first shift is this morning: be at the Works bay on Deck 5 by 08:50.","id":"7hqo0j"}]',
+  ',"tip.d1.trk101.2":[',
+  '{"text":"Ship traditions are optional, and there are plenty: you cannot do them all, so go to the ones you fancy. Work is the one thing expected of you: the Works bay, Deck 5, by 08:50 this morning.","id":"sz9wi1"}]',
   ',"tip.d1.trk97.1":[',
   '{"text":"Open your Schedule tracker (the glowing button) and tap any line: an arrow leads you there. You also get a heads-up 15 minutes before each thing; change that in Settings on your device.","id":"kzeg12"}]',
   ',"tip.d1.trk97.2":[',
@@ -44091,6 +44096,8 @@ const LINES = JSON.parse([
   '{"text":"Tap someone and choose Talk a while. A proper chat builds friendship much faster than a hello.","id":"1e9b5sa"}]',
   ',"tip.eve.trad":[',
   '{"text":"{n} traditions on tonight. You can\'t go to them all, so pick one. They\'re on your Calendar.","id":"1hvvjze"}]',
+  ',"tip.fit101":[',
+  '{"text":"Keep an eye on your Fitness too. Half an hour on a treadmill or the weights in the gym on Deck 3, before or after your shift, keeps you quick on your feet. Sunrise stretch counts a little as well.","id":"47ozd4"}]',
   ',"tip.food101":[',
   '{"text":"Dinner time. Follow the arrow to the servery in the mess hall and tap it for a tray. You will want to eat a few times a day: breakfast is 07:00 to 09:00, dinner 17:00 to 20:30.","id":"19xk8aj"}]',
   ',"tip.garden":[',
@@ -44197,6 +44204,10 @@ const LINES = JSON.parse([
   '{"text":"First thing, though: use the washrooms before you dress. They are just along the corridor from your bunk.","id":"i70a1"}]',
   ',"tip.wash98.button":[',
   '{"text":"Go to the washrooms","id":"1i0hxpw"}]',
+  ',"tip.washam101":[',
+  '{"text":"First thing: the washrooms, just along the corridor from your bunk. There is a shower in there too. One a day is all you need, so now or later: Sunrise stretch is at 06:30 if you want to catch it.","id":"nqaqm0"}]',
+  ',"tip.washam101.plain":[',
+  '{"text":"First thing: the washrooms, just along the corridor from your bunk. There is a shower in there too. One a day is all you need, at whatever time suits you.","id":"nh6tvv"}]',
   ',"tool.due.logger":[',
   '{"text":"Your logger\'s due a check. Bench, when you can.","id":"osomse"}]',
   ',"tool.due.pipekit":[',
@@ -59922,7 +59933,7 @@ function trk95Next(key, arr) {
   for (let i = 0; i < arr.length; i++) {
     if (D.tipsSeen[id(i)]) continue;
     if (i && TIP_Q.some(x => x.id === id(i - 1))) return;
-    try { tipShow(id(i), introText('tip.' + (key === 'n0trk' ? 'n0' : 'd1') + (TIPS97_ON ? '.trk97.' : '.trk.') + (i + 1), arr[i])); } catch (e) { /* the tips aren't ours */ }
+    try { tipShow(id(i), OPTTIP101_ON && TIPS97_ON && key === 'd1trk' && i === 1 ? introText('tip.d1.trk101.2', OPT101_TIP) : introText('tip.' + (key === 'n0trk' ? 'n0' : 'd1') + (TIPS97_ON ? '.trk97.' : '.trk.') + (i + 1), arr[i])); } catch (e) { /* the tips aren't ours */ }
     return;
   }
 }
@@ -60088,7 +60099,8 @@ const WASH98_TIP = 'First thing, though: use the washrooms before you dress. The
 const SHOWER98_TIP = 'A quiet moment: a good time for a shower. It keeps your Hygiene up, and the crew notice. The showers are in the washrooms on Deck 4.';
 function wash98Tick() {
   const D = SHIP.device, T = SHIP.time; if (T.day !== 1 || !D || !D.settings.tips || sleeping || typeof tipShow !== 'function') return;
-  if (!D.tipsSeen['t:wash98'] && T.min < 10 * 60) { if (T.min >= 6 * 60 && TIP_Q.some(x => x.id === 'clothes')) tipShow('t:wash98', introText('tip.wash98', WASH98_TIP), { label: introText('tip.wash98.button', 'Go to the washrooms'), fn: () => need98Go('bathroom') }); return; }
+  if (!D.tipsSeen['t:wash98'] && T.min < 10 * 60) { if (T.min >= 6 * 60 && TIP_Q.some(x => x.id === 'clothes')) tipShow('t:wash98', SHOWERTIP101_ON ? wash101amText() : introText('tip.wash98', WASH98_TIP), { label: introText('tip.wash98.button', 'Go to the washrooms'), fn: () => need98Go('bathroom') }); return; }
+  if (SHOWERTIP101_ON && SHIP.player.wash && SHIP.player.wash.shower !== null && SHIP.player.wash.shower >= introAbs(1, 0)) return;   // (0.99.101) you have showered today: one a day is all you need
   if (D.tipsSeen['t:shower98'] || T.min < 19 * 60 || TIP_Q.length || ACT || typeof DIALOGUE !== 'undefined' && DIALOGUE || POP.busy || typeof DEV !== 'undefined' && DEV.open || SHIP.player.tray) return;
   if (typeof workingNow === 'function' && workingNow() || typeof introHoldNudges === 'function' && introHoldNudges() || typeof washCooling === 'function' && washCooling() || typeof goalNow === 'function' && goalNow()) return;
   if (DEV.hu || Math.max(POP.toast, POP.card, POP.warn) > performance.now() - WARN_GAP || typeof flcBusy === 'function' && flcBusy(shipNow()) || typeof TITLE !== 'undefined' && TITLE.on) return;   // (review) not on top of a heads-up or a fresh message, nor as First Light Cocoa is on
@@ -60743,9 +60755,33 @@ function food101Tick(pn) {
     if (tipShow('t:food101', introTapWords(introText('tip.food101', FOOD101_TIP)))) POP.tip = POP.card = pn;
     return;
   }
-  if (CAMTIP101_ON && !D.tipsSeen['t:view'] && (T.day > 1 || T.day === 1 && T.min >= 6 * 60) && typeof introOn === 'function' && introOn() && week101Calm(pn)) {
+  if (CAMTIP101_ON && !D.tipsSeen['t:view'] && (T.day > 1 || T.day === 1 && T.min >= 6 * 60) && typeof introOn === 'function' && introOn() && pn - POP.card >= WEEK101_GAP && week101Calm(pn)) {   // (90 real seconds since any card was up: not on the heels of the morning's washroom card)
     const row = TEACH.find(r => r[0] === 't:view'); if (row && tipShow('t:view', bedText(row[2]))) POP.tip = POP.card = pn;
   }
+}
+// ---- 0.99.101: fitness, the morning shower, optional events (the user, 2026-12-13). Three switches, each off = as before.
+// FITTIP101_ON: 't:fit101', once, Day 2's morning after breakfast has opened (07:30 to 08:50; missed: the same window on Days 3
+//   and 4), at a calm moment (week101Calm). Fitness only (the user: no shower after exercise, "one shower a day is all you need").
+//   Before it, fitness was only taught once the need had fallen under half ('t:gym', marked seen when this shows).
+// SHOWERTIP101_ON: the first morning's washroom card ('t:wash98', its button as before) in new words: there is a shower in the
+//   washrooms too, one a day is all you need, now or later; and, when Sunrise stretch is really on that morning (eventsOn), that
+//   it is at 06:30. Day 1's evening shower card ('t:shower98') is not said if you have showered that day.
+// OPTTIP101_ON: the first morning's second tracker card ('t:d1trk2', "Ship traditions are optional...") in new words: there are
+//   plenty, you cannot do them all, go to the ones you fancy. No new card.
+const FIT101_TIP = 'Keep an eye on your Fitness too. Half an hour on a treadmill or the weights in the gym on Deck 3, before or after your shift, keeps you quick on your feet. Sunrise stretch counts a little as well.';
+const WASH101AM_TIP = 'First thing: the washrooms, just along the corridor from your bunk. There is a shower in there too. One a day is all you need, so now or later: Sunrise stretch is at 06:30 if you want to catch it.';
+const WASH101AM_PLAIN = 'First thing: the washrooms, just along the corridor from your bunk. There is a shower in there too. One a day is all you need, at whatever time suits you.';
+const OPT101_TIP = 'Ship traditions are optional, and there are plenty: you cannot do them all, so go to the ones you fancy. Work is the one thing expected of you: the Works bay, Deck 5, by 08:50 this morning.';
+function wash101amText() {
+  let on = false; try { on = eventsOn(1).some(e => e.id === 'sunrise-stretch' && e.from === 390); } catch (e) { on = false; }
+  return on ? introText('tip.washam101', WASH101AM_TIP) : introText('tip.washam101.plain', WASH101AM_PLAIN);
+}
+let FIT101_CK = -1e9;
+function fit101Tick(pn) {
+  if (pn - FIT101_CK < 250) return; FIT101_CK = pn;        // four times a second
+  const D = SHIP.device, T = SHIP.time; if (!D || D.tipsSeen['t:fit101'] || T.day < 2 || T.day > 4 || T.min < 7 * 60 + 30 || T.min >= 8 * 60 + 50) return;
+  if (typeof introOn !== 'function' || !introOn() || pn - POP.card < WEEK101_GAP || !week101Calm(pn)) return;
+  if (tipShow('t:fit101', introText('tip.fit101', FIT101_TIP))) { POP.tip = POP.card = pn; tipSeen('t:gym'); }
 }
 // ---- end of slot: Onboarding engineer ----
 
