@@ -60938,8 +60938,21 @@ function fit101Tick(pn) {
 //    window, or that come round again (the needs', 't:offshift', 't:shift', 't:dayoff', the bedtime tip, 't:eattalk101', 't:view'),
 //    simply come once the device is shut. 't:tray' is for the tray in your hands: still there when the device shuts, it shows; eaten,
 //    it is stale and is not said. The wait tips ("open your device") are moot with the device open.
-const DEVTIP101 = new Set(['device', 't:mail', 't:devwork', 't:devwork2', 't:devwork3', 't:wait101a', 't:wait101b', 't:wait101c', 't:wait101d', 't:dev101a', 't:dev101b', 't:dev101c', 't:dev101d']);
-const devTip101 = id => typeof id === 'string' && (DEVTIP101.has(id) || id.startsWith('t:a-'));
+// The list (plans/device-redesign-audit.md, A19). The first three lines can only ever show with the device open; the rest name an
+// app to open and stay up while you look for it. To add one: put its id here, or call devTip101Add(id) from anywhere, or give the
+// queued card dev: true. A family of ids goes in DEVTIP101_PRE. Ordinary by decision (they wait): 't:lift', 't:fault', 't:bonus',
+// 't:offshift' (the device is a passing mention), every Schedule tracker card and the needs' cards (they are about the HUD).
+const DEVTIP101 = new Set([
+  'device',                                               // the first time the device opens
+  'career.leave',                                         // raised from inside the Schedule page
+  // (and the app tips, 't:a-...': DEVTIP101_PRE)
+  't:devwork', 't:devwork2', 't:devwork3', 't:wait101a', 't:wait101b', 't:wait101c', 't:wait101d',   // "open your device" while a long job runs
+  't:dev101a', 't:dev101b', 't:dev101c', 't:dev101d',     // what the device can do
+  't:mail', 't:hu', 't:eve-hobby', 't:eve-trad',          // read it in Mail; set it in Settings; open Hobbies; pick one in the Calendar
+]);
+const DEVTIP101_PRE = ['t:a-'];
+function devTip101Add(...ids) { for (const id of ids) if (typeof id === 'string' && id) DEVTIP101.add(id); }
+const devTip101 = id => typeof id === 'string' && (DEVTIP101.has(id) || DEVTIP101_PRE.some(p => id.startsWith(p)));
 const LAST101_MINS = 15;
 const LAST101 = { 't:d1trk': [1, 500], 't:eve-talk': [1, 1320], 't:shower98': [1, 1440], 't:eve-hobby': [2, 1320], 't:997call': [2, 1320], 't:laund2': [2, 1440], 't:food101': [2, 540], 't:wash101': [3, 180],
   't:eve-trad': [3, 1260], 't:997trk': [3, 1440], 't:needs101': [3, 1440], 't:eve-call': [4, 1320], 't:fit101': [4, 530], 't:dev101a': [10, 1260], 't:dev101b': [10, 1260], 't:dev101c': [10, 1260], 't:dev101d': [10, 1260] };
@@ -60947,7 +60960,7 @@ function last101(id) {                                   // in the last minutes 
   const e = LAST101[id]; if (!e) return false; const end = (e[0] - 1) * 1440 + e[1], now = shipNow(); return now >= end - LAST101_MINS && now < end;
 }
 function devWait101On() { return typeof DEV !== 'undefined' && !!DEV.open && !(typeof TITLE !== 'undefined' && TITLE.on) && !document.body.classList.contains('tiDev'); }
-function devWait101Show(x) { return !!x && (devTip101(x.id) || last101(x.id)); }
+function devWait101Show(x) { return !!x && (x.dev === true || devTip101(x.id) || last101(x.id)); }
 function devWait101Hold(t) { return devWait101On() && !devWait101Show(t); }
 function devWait101Head(t) {                             // the device open and the card at the head must wait: one further back that may show goes in front
   if (!devWait101On() || t !== TIP_Q[0] || devWait101Show(t)) return t;
