@@ -307,7 +307,8 @@ def part_tips(ctx, src):                                # F10: the view, needs a
             f.run(min(end, pg.ev('shipNow()') + 10)); pg.page.wait_for_timeout(1200)   # tips close on a real-time timer: give it some
         t = pg.ev('window.__tips'); ids = [x[1] for x in t]
         print('   tips shown on the arrival evening:', t)
-        ok(('t:view' in ids) == on and ('t:needs' in ids) == on, tag + f'Rotate/Walls/zoom and the needs strip {"are" if on else "are not"} taught on the arrival evening')
+        cam = 'const CAMTIP101_ON = true;' in src   # (0.99.101) with CAMTIP101_ON the Rotate/Walls/zoom tip is never said on the arrival evening: it comes on Day 1's morning (food101Tick); without it, as before
+        ok(('t:view' in ids) == (on and not cam) and ('t:needs' in ids) == on, tag + f'the needs strip {"is" if on else "is not"} taught on the arrival evening, and Rotate/Walls/zoom {"is too" if on and not cam else "is not (it waits for Day 1: CAMTIP101_ON)" if on else "is not"}')
         if on: ok(all(x[0] >= '18:00' for x in t if x[1] in ('t:view', 't:needs', 't:pause')), 'on: only once the walk and dinner are over')
         r = pg.ev("(() => { const row = TEACH.find(r => r[0] === 't:sleep'); return [row[1]({ S: { woke: true }, min: 400 }), row[1]({ S: { woke: true }, min: 902 })]; })()")
         ok(r == [True, not on], tag + f'"Slept well?" {"only before 09:00" if on else "at any hour, as before"} ({r})')

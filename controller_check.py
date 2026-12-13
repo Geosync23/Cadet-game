@@ -3091,7 +3091,7 @@ def part_edge(pw, src, tag):
         r.ev("seekEnd()")
     # B over the open device: the tip first, then Back
     r.press('Y'); r.step(6)
-    r.ev("(() => { SHIP.device.settings.tips = true; delete SHIP.device.tipsSeen['wa-test']; tipShow('wa-test', 'A test tip.'); })()"); r.step(2)
+    r.ev("(() => { SHIP.device.settings.tips = true; delete SHIP.device.tipsSeen['t:a-wa-test']; tipShow('t:a-wa-test', 'A test tip.'); })()"); r.step(2)   # (0.99.101, DEVWAIT101_ON) an app tip's id: with the device open only a tip about the device shows, any other waits for it to close
     if not r.ev("padShown(document.getElementById('devTip'))"): fails.append('setup: the tip card did not show over the device')
     else:
         r.press('B'); r.step(3); st = r.ev("({ tip: padShown(document.getElementById('devTip')), dev: DEV.open })"); print(f'  tip over the device, B: {st}')
