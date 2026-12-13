@@ -1192,7 +1192,7 @@ with sync_playwright() as pw:
             setShipNow(t); machinesNow();
             if (mine && t >= until) { const j = SHIP.jobs.find(x => x.id === mine); if (j && j.claimedBy === 'you' && j.status === 'claimed') { const bf = shipHealthRows()[0].value, upLeft = SYSTEMS.reduce((a, k) => a + (SHIP.upkeep[k] || 0), 0); jobStops(j).forEach((x, k) => jobStepDone(j.id, k)); finishJob(j.id);
                 out.jobs++; const ms = j.meters || [], main = jobMeterSys(j)[0], none = bf >= 97 || upLeft < 1; if (none) out.topped++;   // nothing left to show: the board at 97+, or the ship's upkeep already all done (JB3 for lead 49: the 0.99.7 calendar keeps the machines at ~95.7, so the board can sit at 96 with no upkeep left)
-                if (!ms.length) { if (!none) out.noMeters.push(j.id); } else { if (!SYSTEMS.includes(main)) out.notMain.push(j.id + ' ' + main); if (ms[0].gain < 1 && !none) out.small.push(j.id + ' ' + ms[0].gain); } } mine = null; }
+                if (!ms.length) { if (!none) out.noMeters.push(j.id); } else { if (!SYSTEMS.includes(main)) out.notMain.push(j.id + ' ' + main); if (ms[0].gain < 1 && !none && (SHIP.upkeep[ms[0].key] || 0) > 1e-6) out.small.push(j.id + ' ' + ms[0].gain);   /* (0.99.101) a step under 1 that took that system's upkeep to none left is all there was to show (4-junction-2 at board 96, Power 0.8 left) */ } } mine = null; }
             const d = SHIP.time.day, md = t % 1440;
             if (md === 1080) out.byDay.push(Math.round(shipHealthRows()[0].value));
             if (!mine && d >= 2 && playerShiftOn(d) && md >= DAY_SHIFT[0] && md < DAY_SHIFT[1]) { const o = openJobs('you')[0]; if (o && claimJob(o.id)) { mine = o.id; until = t + Math.max(30, o.mins + 20); } }

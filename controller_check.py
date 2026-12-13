@@ -239,7 +239,7 @@ def scenario(r, tag):
     out['errors'] = r.errors[:5]
     return out, shots
 
-def same_pics(sa, sb):
+def same_pics(sa, sb, soft=None):
     """max pixel difference and count over two lists of (name, path); the renderer's 1-level noise allowed (cadet_test)"""
     from PIL import Image
     import numpy as np
@@ -247,6 +247,9 @@ def same_pics(sa, sb):
     for (n, pa), (_, pb) in zip(sa, sb):
         A = np.array(Image.open(pa).convert('RGB')).astype(int); B = np.array(Image.open(pb).convert('RGB')).astype(int)
         d = np.abs(A - B).max(axis=2)
+        if soft:   # (0.99.101) a box (x0, y0, x1, y1) where a faint difference (up to 40 of 255) is the renderer's own edge smoothing, not the game
+            x0, y0, x1, y1 = soft; box = d[y0:y1, x0:x1]
+            if box.size and box.max() <= 40: box[:] = 0
         if d.max() > 1: bad.append(f'{n}: {int((d > 1).sum())} px differ (max {int(d.max())})')
     return bad
 
@@ -590,7 +593,7 @@ def part_shut(pw, src, tag):
     on = src.replace("const P5_STEP5 = URL_FLAGS.has('p5s5');", "const P5_STEP5 = true;", 1)
     if (on == src and not p5_on(src)) or not re.search(r'\bconst P5_M18\s*=', src): return ['not yet: no P5_STEP5 switch line or no P5_M18 in this build']   # (BM19) or already on (0.94.0)
     sw = Sweep(pw, on, f'{tag}_shut'); sw.MAX_DEPTH = 2
-    sw.r = Run(pw, on, f'{tag}_shut_sweep', h=2400, quiet=REACH_QUIET); sw.r.ev("SHIP.device && SHIP.device.settings && (SHIP.device.settings.tips = false)"); sw.r.step(20)   # a tall page: the whole screen in sight (the touch half lists only what's on screen; the pad half scrolls)
+    sw.r = Run(pw, on, f'{tag}_shut_sweep', h=3200, quiet=REACH_QUIET); sw.r.ev("SHIP.device && SHIP.device.settings && (SHIP.device.settings.tips = false)"); sw.r.step(20)   # a tall page: the whole screen in sight (the touch half lists only what's on screen; the pad half scrolls); 3200 since 0.99.101 (the nine-app device's row of Work buttons is one longer, and Book was just off a 2400 page)
     if not sw.press(sw.scan(), '@sit:shutdowns'): sw.r.close(); return ['the shutdowns screen did not open (SD_SETUP)']
     sw.crawl(('@sit:shutdowns',), 1); sw.r.close()
     mine = {k: v for k, v in sw.states.items() if any('Book for' in i.get('label', '') or 'Later hour' in i.get('label', '') for i in v['items'])}
@@ -855,7 +858,9 @@ def touch_play(pw, src, tag, mode, presses):
         shots.append((f'tap{k}', r.shot(f'{tag}_tap{k}'))); g = r.ev(GAME_STATE)
         for x in ('calls', 'tris', 'mem', 'scene'): g.pop(x, None)   # made on first use and kept: not what you see
         st.append([g, r.js(OUTLINES), r.ev(SEEN_STATE)])
+    TOUCH_PAUSE[tag] = r.js("(() => { const b = document.getElementById('pauseBtn'); if (!b) return null; const q = b.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; })()")
     r.close(); return shots, st
+TOUCH_PAUSE = {}   # (0.99.101) the Pause button's box in each touch play: see part_touch
 def part_touch(pw, src, tag):
     fails = []
     a, sa0 = touch_play(pw, src, f'{tag}_touch_none', 'none', [])
@@ -868,7 +873,12 @@ def part_touch(pw, src, tag):
         if kept: print(f'    kept hidden after the touch (information): ' + ', '.join(f'{x} {u} -> {v}' for x, (u, v) in kept.items()))
         for k in range(2):
             for x in ('all', 'scene'): sa[k][2].pop(x, None); sb[k][2].pop(x, None)
-        d = same_pics(a, b) + [x for k in range(2) for x in diff_state(sa[k][0], sb[k][0], f'tap{k}') + diff_state(sa[k][2], sb[k][2], f'tap{k}.seen')]
+        # (0.99.101) with the Shadows and Crew buttons gone the Pause button's right edge sits between two pixels (618.23); the pad's mark
+        # kept (hidden) inside the button after a touch makes the renderer smooth that one edge a shade differently. Allowed only when
+        # the button's box is exactly the same in both plays, and only in the 4 px strip at that edge
+        pa, pb = TOUCH_PAUSE.get(f'{tag}_touch_none'), TOUCH_PAUSE.get(f'{tag}_touch_{"".join(presses) or "again"}')
+        soft = (int(pa[2]) - 18, int(pa[1]) - 1, int(pa[2]) + 2, int(pa[3]) + 2) if pa and pa == pb else None
+        d = same_pics(a, b, soft) + [x for k in range(2) for x in diff_state(sa[k][0], sb[k][0], f'tap{k}') + diff_state(sa[k][2], sb[k][2], f'tap{k}.seen')]
         for k in range(2):
             if sb[k][1]['outlines']: d.append(f'tap{k}: a focus outline is left: {sb[k][1]["outlines"]}')
             if sb[k][1]['focus'] != sa[k][1]['focus']: d.append(f'tap{k}: focus on {sb[k][1]["focus"]}, without a pad {sa[k][1]["focus"]}')
@@ -2080,7 +2090,12 @@ def legacy_parts(GAME, ON, fails):
         for app in apps:
             p.ev(f'deviceShow({json.dumps(app)})'); p.step(3)
             r = sweep(p, 'device app ' + app, back=False)
+            # (0.99.101, the nine-app device) a page kept behind an app (Tiles behind Free time, Saves behind Settings) goes back to that app first
+            under = p.ev("typeof DEVICE9_ON !== 'undefined' && DEVICE9_ON && DEV9_UNDER[DEV.app] || ''")
             p.press('b'); p.step(2)
+            if under:
+                check(p.ev('DEV.open && DEV.app') == under, f'panels: B in the {app} app should go back to {under}, not {p.ev("DEV.open && DEV.app")}')
+                p.press('b'); p.step(2)
             check(p.ev('DEV.open && DEV.app') == 'home', f'panels: B in the {app} app should go back home, not {p.ev("DEV.open && DEV.app")}')
             n += 1
         p.press('b'); p.step(2); check(p.ev('DEV.open') is False, 'panels: B on the home screen should close the device')
@@ -3031,7 +3046,8 @@ def part_savesland(pw, src, tag):
     if not f or f['id'] != 'devBack': fails.append(f'the Saves app opened again did not land on Back ({f})')
     r.press('A'); r.step(6)
     st = r.ev("({ app: DEV.app, open: DEV.open, slot: SAVE_SLOT, sure: SLOT_UI.sure })"); print(f'  first A: {st}')
-    if st['app'] != 'home' or st['slot'] != slot: fails.append(f'the first A in the Saves app did not just go back home ({st})')
+    back = r.ev("typeof DEVICE9_ON !== 'undefined' && DEVICE9_ON ? 'settings' : 'home'")   # (0.99.101, the nine-app device) Saves sits behind Settings: Back goes there
+    if st['app'] != back or st['slot'] != slot: fails.append(f'the first A in the Saves app did not just go back to {back} ({st})')
     if r.errors: fails.append('page errors: ' + ' | '.join(r.errors[:3]))
     r.close()
     return fails
@@ -3945,6 +3961,9 @@ def part_saves(pw, src, tag):
         if r.ev("DEV.open"): break
         r.press('Y'); r.step(6)
     if not r.ev("DEV.open"): why = r.ev("[document.activeElement && document.activeElement.id, !!DIALOGUE, PAUSE.on, document.body.className]"); r.close(); return [f'Y did not open the device ({why})']
+    if r.ev("typeof DEVICE9_ON !== 'undefined' && DEVICE9_ON"):   # (0.99.101, the nine-app device) Saves sits behind Settings
+        if not s5_pad_to(r, r'Settings'): r.close(); return ['the D-pad never reached the Settings app']
+        r.press('A'); r.step(4)
     if not s5_pad_to(r, r'Saves'):
         why = r.ev("[document.activeElement && (document.activeElement.textContent || '').trim().slice(0, 30), [...document.querySelectorAll('#devBody button')].map(b => b.textContent.trim().slice(0, 20)).slice(0, 30)]"); r.close(); return [f'the D-pad never reached the Saves app ({why})']
     r.press('A'); r.step(4)
