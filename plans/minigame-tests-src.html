@@ -1,5 +1,5 @@
 <title>Repair minigame tests</title>
-<meta name="claude:search" content="Eight playable test minigames for Starship Cadet's first repair jobs: servicing the galley extractor's fan belt, repairing the light relays and tuning the oven. Each job is tried in several ways: picture-in-picture over the game, full screen, in the world, and on the device screen, in detailed and cartoon styles. A touch prototype for comparing approaches.">
+<meta name="claude:search" content="Eighteen playable test minigames for Starship Cadet's first repair jobs: servicing the galley extractor's fan belt, repairing the light relays and tuning the oven. Each job is tried in several ways: picture-in-picture over the game, full screen, in the world, and on the device screen, in detailed and cartoon styles. A touch prototype for comparing approaches.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* layout: a one-screen test bench. A list of tests grouped by job; a test takes the whole screen like the game does on a phone. */
@@ -47,7 +47,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 
 <div id="menu">
   <h1>Repair minigame tests</h1>
-  <p class="lede">Eight short tests for three of the first jobs. In the game you would still take the job, fetch the part and walk to the machine exactly as now; each test replaces only the moment where you stand at the machine and wait. Nothing here is in the game yet. Play them on your phone and tell me which ones feel right.</p>
+  <p class="lede">Eighteen short tests. The first eight try three jobs in different ways; the next ten are all picture-in-picture, the way you liked. In the game you would still take the job, fetch the part and walk to the machine exactly as now; each test replaces only the moment where you stand at the machine and wait. Nothing here is in the game yet. Play them on your phone and tell me which ones feel right.</p>
   <div id="list"></div>
 </div>
 
@@ -378,11 +378,290 @@ function tuneToon() {
   };
 }
 
+// =====================================================================
+// The next ten: all picture-in-picture, detailed
+// =====================================================================
+function dial(c, r, v, b0, b1, label, red) {
+  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 10; g.shadowOffsetY = 4; const gr = g.createRadialGradient(c.x - r * .3, c.y - r * .3, r * .1, c.x, c.y, r); gr.addColorStop(0, '#fbfcf8'); gr.addColorStop(1, '#c9cec3'); g.fillStyle = gr; g.beginPath(); g.arc(c.x, c.y, r, 0, TAU); g.fill(); g.restore();
+  g.strokeStyle = '#4b545c'; g.lineWidth = Math.max(3, r * .09); g.beginPath(); g.arc(c.x, c.y, r, 0, TAU); g.stroke();
+  const A = u => lerp(Math.PI * .75, Math.PI * 2.25, u); g.lineCap = 'butt';
+  g.strokeStyle = '#3bb273'; g.lineWidth = r * .13; g.beginPath(); g.arc(c.x, c.y, r * .72, A(b0), A(b1)); g.stroke();
+  if (red) { g.strokeStyle = '#d9534f'; g.beginPath(); g.arc(c.x, c.y, r * .72, A(red), A(1)); g.stroke(); }
+  g.strokeStyle = '#2b3238'; g.lineWidth = 1.5; for (let k = 0; k <= 10; k++) { const a = A(k / 10); g.beginPath(); g.moveTo(c.x + Math.cos(a) * r * .8, c.y + Math.sin(a) * r * .8); g.lineTo(c.x + Math.cos(a) * r * .9, c.y + Math.sin(a) * r * .9); g.stroke(); }
+  const a = A(clamp(v, 0, 1)); g.strokeStyle = '#c0392b'; g.lineWidth = Math.max(2, r * .05); g.lineCap = 'round'; g.beginPath(); g.moveTo(c.x - Math.cos(a) * r * .15, c.y - Math.sin(a) * r * .15); g.lineTo(c.x + Math.cos(a) * r * .7, c.y + Math.sin(a) * r * .7); g.stroke();
+  g.fillStyle = '#2b3238'; g.beginPath(); g.arc(c.x, c.y, r * .09, 0, TAU); g.fill();
+  if (label) text(label, c.x, c.y + r * .5, '600 ' + Math.max(9, r * .17) + 'px ' + FONT, '#3a4248');
+}
+function trayLabel(s, x, y) { text(s, x, y, '600 10px ' + FONT, '#93a6ae'); }
+function shadowOn(b, y) { g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = b || 10; g.shadowOffsetY = y == null ? 4 : y; }
+
+// 1. Oven: heating element
+function elementPip() {
+  const S = { step: 0, plug: [1, 1], pa: [1, 1], old: { dx: 0, dy: 0, grab: null, gone: 0 }, nw: { grab: false, x: 0, y: 0, in: false }, glow: 0, R: null, t: 0 };
+  const geo = R => { const x = R.w * .24, y = R.h * .12, w = R.w * .66, h = R.h * .5; return { x, y, w, h, term: [{ x, y: y + h * .1 }, { x, y: y + h * .9 }], tray: { x: R.w * .5, y: R.h * .86 } }; };
+  function coil(x, y, w, h, col, glow) { const r = [.1, .3667, .6333, .9].map(u => y + h * u), rad = h * .1333, xr = x + w - rad, xl = x + w * .3;
+    g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(x, r[0]); g.lineTo(xr, r[0]); g.arc(xr, (r[0] + r[1]) / 2, rad, -Math.PI / 2, Math.PI / 2); g.lineTo(xl, r[1]); g.arc(xl, (r[1] + r[2]) / 2, rad, -Math.PI / 2, Math.PI / 2, true); g.lineTo(xr, r[2]); g.arc(xr, (r[2] + r[3]) / 2, rad, -Math.PI / 2, Math.PI / 2); g.lineTo(x, r[3]);
+    g.save(); shadowOn(8, 4); if (glow > 0) { g.shadowColor = 'rgba(255,120,40,' + glow + ')'; g.shadowBlur = 26; g.shadowOffsetY = 0; } g.strokeStyle = '#14181c'; g.lineWidth = 13; g.stroke(); g.restore();
+    g.strokeStyle = col; g.lineWidth = 8; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2; g.stroke(); }
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip('Oven 2 · Repair: heating element'), q = geo(R);
+      metal(0, 0, R.w, R.h, '#40464c', '#1c2024'); brushed(R.w, R.h); g.fillStyle = '#0d0f11'; rr(R.w * .19, R.h * .06, R.w * .76, R.h * .62, 10); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 2; for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(R.w * .19, R.h * (.06 + k * .155)); g.lineTo(R.w * .95, R.h * (.06 + k * .155)); g.stroke(); }
+      if (S.nw.in && S.plug[0] && S.plug[1]) S.glow = Math.min(1, S.glow + dt * .9);
+      if (!S.old.gone || S.old.gone < 1) { g.save(); g.translate(S.old.dx, S.old.dy + S.old.gone * R.h); g.globalAlpha = 1 - S.old.gone; coil(q.x, q.y, q.w, q.h, '#6a6f73', 0); g.fillStyle = 'rgba(15,10,6,.85)'; g.beginPath(); g.ellipse(q.x + q.w * .6, q.y + h3(q), 16, 9, .3, 0, TAU); g.fill(); g.restore(); if (S.old.gone > 0 && S.old.gone < 1) { S.old.gone += dt * 2.5; if (S.old.gone >= 1) S.step = 2; } }
+      if (S.nw.in) { const c = S.glow; coil(q.x, q.y, q.w, q.h, 'rgb(' + Math.round(lerp(150, 255, c)) + ',' + Math.round(lerp(155, 120, c)) + ',' + Math.round(lerp(160, 50, c)) + ')', c); }
+      q.term.forEach((t, k) => { S.pa[k] = lerp(S.pa[k], S.plug[k], Math.min(1, dt * 12)); const off = (1 - S.pa[k]) * 30; g.strokeStyle = k ? '#20242a' : '#a8281a'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, t.y + (k ? 14 : -14)); g.quadraticCurveTo(t.x * .3, t.y, t.x - 40 - off, t.y); g.stroke();
+        g.fillStyle = '#c9ced3'; g.fillRect(t.x - 14, t.y - 3, 14, 6); g.save(); shadowOn(6, 3); g.fillStyle = k ? '#2c3238' : '#c0392b'; rr(t.x - 42 - off, t.y - 10, 32, 20, 5); g.fill(); g.restore(); });
+      if (S.step === 2 && !S.nw.in) { const x = S.nw.grab ? S.nw.x - q.w * .3 : q.tray.x - q.w * .3, y = S.nw.grab ? S.nw.y - q.h * .15 : q.tray.y - q.h * .17; coil(x, y, q.w * .6, q.h * .34, '#9aa3ab', 0); if (!S.nw.grab) trayLabel('NEW ELEMENT', R.w * .16, q.tray.y); }
+      g.restore();
+      hint(S.glow > 0 ? '<b>Glowing evenly.</b>' : ['<b>Tap</b> both connectors to unplug the burnt element.', '<b>Drag</b> the old element out of the oven.', '<b>Drag</b> the new element into place.', '<b>Tap</b> both connectors to plug it in.'][S.step]);
+      if (S.glow >= 1) finish('New element in and heating evenly.'); },
+    down(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R), k = q.term.findIndex(t => Math.abs(p.y - t.y) < 30 && p.x < t.x + 10);
+      if (S.step === 0 && k >= 0) { S.plug[k] = 0; if (!S.plug[0] && !S.plug[1]) S.step = 1; }
+      else if (S.step === 1 && p.x > q.x && p.y < q.y + q.h + 10) S.old.grab = p;
+      else if (S.step === 2 && Math.hypot(p.x - q.tray.x, p.y - q.tray.y) < 70) { S.nw.grab = true; S.nw.x = p.x; S.nw.y = p.y; }
+      else if (S.step === 3 && k >= 0) S.plug[k] = 1; },
+    move(p0) { const R = S.R; if (!R) return; const p = inR(p0, R); if (S.old.grab && !S.old.gone) { S.old.dx = p.x - S.old.grab.x; S.old.dy = p.y - S.old.grab.y; if (Math.hypot(S.old.dx, S.old.dy) > 80) { S.old.gone = .01; S.old.grab = null; } } if (S.nw.grab) { S.nw.x = p.x; S.nw.y = p.y; } },
+    up() { const R = S.R; if (!R) return; const q = geo(R); if (S.old.grab) { S.old.grab = null; S.old.dx = S.old.dy = 0; } if (S.nw.grab) { S.nw.grab = false; if (S.nw.y < q.y + q.h && S.nw.x > q.x) { S.nw.in = true; S.step = 3; } } }
+  };
+  function h3(q) { return q.h * .3667; }
+}
+
+// 2. Oven: door seal
+function sealPip() {
+  const N = 44, S = { step: 0, peel: null, px: 0, py: 0, gone: 0, done: Array(N).fill(0), drag: false, fx: 0, fy: 0, R: null, t: 0 };
+  const geo = R => ({ x: R.w * .15, y: R.h * .1, w: R.w * .7, h: R.h * .66 });
+  const pts = q => { const out = [], per = 2 * (q.w + q.h); for (let k = 0; k < N; k++) { let d = per * k / N; if (d < q.w) out.push({ x: q.x + d, y: q.y }); else if ((d -= q.w) < q.h) out.push({ x: q.x + q.w, y: q.y + d }); else if ((d -= q.h) < q.w) out.push({ x: q.x + q.w - d, y: q.y + q.h }); else { d -= q.w; out.push({ x: q.x, y: q.y + q.h - d }); } } return out; };
+  const mark = (p, q) => pts(q).forEach((a, k) => { if (Math.hypot(p.x - a.x, p.y - a.y) < 28) S.done[k] = 1; });
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip('Oven 1 · Service: door seal'), q = geo(R), P = pts(q);
+      metal(0, 0, R.w, R.h, '#59626b', '#2a3037'); brushed(R.w, R.h); g.fillStyle = '#0b0d0f'; rr(q.x + 14, q.y + 14, q.w - 28, q.h - 28, 8); g.fill();
+      const gl = g.createLinearGradient(q.x, q.y, q.x + q.w, q.y + q.h); gl.addColorStop(0, 'rgba(255,150,60,.16)'); gl.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = gl; rr(q.x + 14, q.y + 14, q.w - 28, q.h - 28, 8); g.fill();
+      g.strokeStyle = '#15181b'; g.lineWidth = 14; g.lineJoin = 'round'; rr(q.x, q.y, q.w, q.h, 10); g.stroke();
+      if (S.gone < 1) { g.save(); g.translate(S.px, S.py - S.gone * 40); g.globalAlpha = 1 - S.gone; g.strokeStyle = '#5a4636'; g.lineWidth = 9; g.setLineDash([22, 5, 9, 3, 30, 6]); rr(q.x, q.y, q.w, q.h, 10); g.stroke(); g.setLineDash([]); shadowOn(6, 3); g.fillStyle = '#e8c06a'; rr(q.x - 16, q.y - 20, 46, 24, 6); g.fill(); g.shadowColor = 'transparent'; text('PULL', q.x + 7, q.y - 8, '700 10px ' + FONT, '#1a1408'); g.restore(); if (S.gone > 0) { S.gone += dt * 3; if (S.gone >= 1) { S.gone = 1; S.step = 1; } } }
+      if (S.step === 1) { g.lineCap = 'round'; P.forEach((a, k) => { const b = P[(k + 1) % N]; if (S.done[k]) { g.strokeStyle = '#23272b'; g.lineWidth = 11; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(a.x - 1, a.y - 2); g.lineTo(b.x - 1, b.y - 2); g.stroke(); } else { g.fillStyle = 'rgba(76,195,181,' + (.5 + .3 * Math.sin(S.t * 5 + k * .4)) + ')'; g.beginPath(); g.arc(a.x, a.y, 3, 0, TAU); g.fill(); } });
+        if (S.drag) { g.save(); shadowOn(8, 3); g.fillStyle = '#f1d79a'; g.beginPath(); g.arc(S.fx, S.fy, 15, 0, TAU); g.fill(); g.restore(); } }
+      const n = S.done.reduce((a, b) => a + b, 0); g.fillStyle = '#0c1116'; rr(R.w * .15, R.h * .88, R.w * .7, 10, 5); g.fill(); g.fillStyle = '#4cc3b5'; rr(R.w * .15, R.h * .88, R.w * .7 * n / N, 10, 5); g.fill();
+      g.restore();
+      hint(n === N ? '<b>Sealed all the way round.</b>' : S.step === 0 ? '<b>Drag</b> the yellow tab to peel the perished seal away.' : '<b>Run your finger</b> all the way round the door to press the new seal into its groove.'); },
+    down(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R); if (S.step === 0 && Math.hypot(p.x - q.x, p.y - q.y) < 60) S.peel = p; else if (S.step === 1) { S.drag = true; S.fx = p.x; S.fy = p.y; mark(p, q); } },
+    move(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R); if (S.peel && !S.gone) { S.px = p.x - S.peel.x; S.py = p.y - S.peel.y; if (Math.hypot(S.px, S.py) > 80) { S.gone = .01; S.peel = null; } } if (S.drag) { S.fx = p.x; S.fy = p.y; mark(p, q); if (S.done.every(Boolean)) finish('Fresh seal pressed in all round the door.'); } },
+    up() { if (S.peel) { S.peel = null; S.px = S.py = 0; } S.drag = false; }
+  };
+}
+
+// 3. Galley plant: grease filter
+function scrubPip() {
+  const CX = 12, CY = 8, S = { grime: [...Array(CX * CY)].map(() => rnd(.6, 1)), drag: false, x: 0, y: 0, R: null, t: 0, left: 1 };
+  const geo = R => ({ x: R.w * .07, y: R.h * .08, w: R.w * .86, h: R.h * .66 });
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip('Galley plant · Service: grease filter'), q = geo(R), cw = q.w / CX, chh = q.h / CY;
+      metal(0, 0, R.w, R.h, '#4a535c', '#20262c'); brushed(R.w, R.h);
+      g.save(); rr(q.x, q.y, q.w, q.h, 8); g.clip(); metal(q.x, q.y, q.w, q.h, '#cfd6dc', '#8f9aa4'); g.strokeStyle = 'rgba(40,50,60,.55)'; g.lineWidth = 1.5; for (let k = -CY * 2; k < CX * 2; k++) { g.beginPath(); g.moveTo(q.x + k * cw * .5, q.y); g.lineTo(q.x + k * cw * .5 + q.h, q.y + q.h); g.stroke(); g.beginPath(); g.moveTo(q.x + k * cw * .5 + q.h, q.y); g.lineTo(q.x + k * cw * .5, q.y + q.h); g.stroke(); }
+      S.grime.forEach((a, c) => { if (a <= .02) return; const x = q.x + (c % CX + .5) * cw, y = q.y + ((c / CX | 0) + .5) * chh; g.fillStyle = 'rgba(' + (88 + c % 5 * 6) + ',' + (56 + c % 3 * 5) + ',22,' + a * .9 + ')'; g.beginPath(); g.ellipse(x + (c * 7 % 5) - 2, y + (c * 3 % 5) - 2, cw * .78, chh * .78, c, 0, TAU); g.fill(); });
+      g.restore(); g.strokeStyle = '#2b3238'; g.lineWidth = 6; rr(q.x, q.y, q.w, q.h, 8); g.stroke();
+      if (S.drag) { g.save(); shadowOn(8, 3); g.fillStyle = '#ffd23f'; rr(S.x - 26, S.y - 17, 52, 34, 8); g.fill(); g.restore(); g.fillStyle = 'rgba(255,255,255,.8)'; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(S.x - 22 + (k * 37 + S.t * 60) % 46, S.y - 22 - (k * 13 + S.t * 40) % 16, 3 + k % 2 * 2, 0, TAU); g.fill(); } }
+      S.left = S.grime.reduce((a, b) => a + b, 0) / S.grime.length; g.fillStyle = '#0c1116'; rr(R.w * .15, R.h * .86, R.w * .7, 10, 5); g.fill(); g.fillStyle = '#4cc3b5'; rr(R.w * .15, R.h * .86, R.w * .7 * clamp(1 - S.left / .8, 0, 1), 10, 5); g.fill();
+      g.restore(); hint(S.left < .05 ? '<b>Spotless.</b> The fan draws freely again.' : '<b>Scrub</b> the grease off the filter with your finger.'); },
+    down(p0) { if (!S.R) return; const p = inR(p0, S.R); S.drag = true; this.move(p0); },
+    move(p0) { const R = S.R; if (!R || !S.drag) return; const p = inR(p0, R), q = geo(R), cw = q.w / CX, chh = q.h / CY; S.x = p.x; S.y = p.y;
+      S.grime.forEach((a, c) => { const x = q.x + (c % CX + .5) * cw, y = q.y + ((c / CX | 0) + .5) * chh, d = Math.hypot(p.x - x, p.y - y); if (d < 38) S.grime[c] = Math.max(0, a - .12 * (1 - d / 50)); });
+      if (S.grime.reduce((a, b) => a + b, 0) / S.grime.length < .05) { S.grime.fill(0); finish('Filter scrubbed back to bare metal.'); } },
+    up() { S.drag = false; }
+  };
+}
+
+// 4. Washer: pump
+function pumpPip() {
+  const S = { step: 0, on: [true, true], hg: -1, hx: 0, hy: 0, old: { grab: null, dx: 0, dy: 0, gone: 0 }, nw: { grab: false, x: 0, y: 0, in: false }, flow: 0, R: null, t: 0 };
+  const geo = R => { const c = { x: R.w * .5, y: R.h * .4 }, pw = R.w * .32, ph = R.h * .24; return { c, pw, ph, ports: [{ x: c.x - pw / 2 - 12, y: c.y }, { x: c.x + pw / 2 + 12, y: c.y }], anch: [{ x: 0, y: R.h * .12 }, { x: R.w, y: R.h * .12 }], park: [{ x: R.w * .12, y: R.h * .66 }, { x: R.w * .88, y: R.h * .66 }], tray: { x: R.w * .5, y: R.h * .87 } }; };
+  function pump(cx, cy, w, h, old) { g.save(); shadowOn(12, 6); const gr = g.createLinearGradient(0, cy - h / 2, 0, cy + h / 2); if (old) { gr.addColorStop(0, '#9a7a5a'); gr.addColorStop(.5, '#6b4f38'); gr.addColorStop(1, '#3a2a1e'); } else { gr.addColorStop(0, '#9fc3dd'); gr.addColorStop(.5, '#4f7fa3'); gr.addColorStop(1, '#274761'); } g.fillStyle = gr; rr(cx - w / 2, cy - h / 2, w, h, h * .28); g.fill(); g.restore();
+    g.fillStyle = '#aeb7bf'; g.fillRect(cx - w / 2 - 12, cy - 9, 14, 18); g.fillRect(cx + w / 2 - 2, cy - 9, 14, 18); g.fillStyle = 'rgba(0,0,0,.28)'; for (let k = 0; k < 5; k++) g.fillRect(cx - w * .3 + k * w * .15, cy - h / 2 + 4, 3, h - 8);
+    g.fillStyle = 'rgba(255,255,255,.25)'; rr(cx - w / 2 + 6, cy - h / 2 + 5, w - 12, h * .16, 4); g.fill(); if (old) { g.fillStyle = 'rgba(180,90,30,.5)'; g.beginPath(); g.ellipse(cx + w * .2, cy + h * .2, w * .14, h * .12, .5, 0, TAU); g.fill(); } }
+  const endOf = (k, q) => S.hg === k ? { x: S.hx, y: S.hy } : S.on[k] ? q.ports[k] : q.park[k];
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip('Washer 2 · Repair: pump'), q = geo(R);
+      metal(0, 0, R.w, R.h, '#e4e8eb', '#aab2b9'); g.fillStyle = 'rgba(0,0,0,.4)'; rr(R.w * .06, R.h * .2, R.w * .88, R.h * .56, 12); g.fill();
+      if (S.flow) S.flow += dt;
+      if (S.old.gone < 1) { g.save(); g.translate(S.old.dx, S.old.dy + S.old.gone * R.h); g.globalAlpha = 1 - S.old.gone; pump(q.c.x, q.c.y, q.pw, q.ph, true); g.restore(); if (S.old.gone > 0) { S.old.gone += dt * 2.5; if (S.old.gone >= 1) S.step = 2; } }
+      if (S.nw.in) pump(q.c.x, q.c.y, q.pw, q.ph, false);
+      [0, 1].forEach(k => { const a = q.anch[k], e = endOf(k, q), sx = k ? -1 : 1; g.lineCap = 'round'; g.beginPath(); g.moveTo(a.x, a.y); g.bezierCurveTo(a.x + sx * R.w * .2, a.y, e.x - sx * 50, e.y + 30, e.x, e.y); g.save(); shadowOn(8, 4); g.strokeStyle = '#1b1f23'; g.lineWidth = 18; g.stroke(); g.restore(); g.strokeStyle = '#3a4249'; g.lineWidth = 11; g.stroke();
+        if (S.flow) { g.strokeStyle = 'rgba(120,200,255,.85)'; g.lineWidth = 4; g.setLineDash([10, 14]); g.lineDashOffset = (k ? 1 : -1) * S.flow * 80; g.stroke(); g.setLineDash([]); }
+        g.fillStyle = '#c9ced3'; g.beginPath(); g.arc(e.x, e.y, 12, 0, TAU); g.fill(); g.strokeStyle = '#59636c'; g.lineWidth = 3; g.stroke(); });
+      if (S.step === 2 && !S.nw.in) { const x = S.nw.grab ? S.nw.x : q.tray.x, y = S.nw.grab ? S.nw.y : q.tray.y; pump(x, y, q.pw * .8, q.ph * .7, false); if (!S.nw.grab) trayLabel('NEW PUMP', R.w * .14, q.tray.y); }
+      g.restore();
+      hint(S.flow ? '<b>Water moving.</b>' : ['<b>Pull</b> both hoses off the old pump.', '<b>Drag</b> the seized pump out.', '<b>Drag</b> the new pump into the cradle.', '<b>Push</b> each hose back onto its port.'][S.step]); },
+    down(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R), k = [0, 1].find(k => Math.hypot(p.x - endOf(k, q).x, p.y - endOf(k, q).y) < 36);
+      if ((S.step === 0 || S.step === 3) && k != null && (S.step === 0 ? S.on[k] : !S.on[k])) { S.hg = k; S.hx = p.x; S.hy = p.y; }
+      else if (S.step === 1 && Math.abs(p.x - q.c.x) < q.pw / 2 && Math.abs(p.y - q.c.y) < q.ph / 2 + 10) S.old.grab = p;
+      else if (S.step === 2 && Math.hypot(p.x - q.tray.x, p.y - q.tray.y) < 70) { S.nw.grab = true; S.nw.x = p.x; S.nw.y = p.y; } },
+    move(p0) { const R = S.R; if (!R) return; const p = inR(p0, R); if (S.hg >= 0) { S.hx = p.x; S.hy = p.y; } if (S.old.grab && !S.old.gone) { S.old.dx = p.x - S.old.grab.x; S.old.dy = p.y - S.old.grab.y; if (Math.hypot(S.old.dx, S.old.dy) > 80) { S.old.gone = .01; S.old.grab = null; } } if (S.nw.grab) { S.nw.x = p.x; S.nw.y = p.y; } },
+    up() { const R = S.R; if (!R) return; const q = geo(R);
+      if (S.hg >= 0) { const k = S.hg, d = Math.hypot(S.hx - q.ports[k].x, S.hy - q.ports[k].y); S.hg = -1; if (S.step === 0 && d > 46) { S.on[k] = false; if (!S.on[0] && !S.on[1]) S.step = 1; } else if (S.step === 3 && d < 40) { S.on[k] = true; if (S.on[0] && S.on[1]) { S.flow = .01; S.step = 4; finish('New pump in, both hoses seated.'); } } }
+      if (S.old.grab) { S.old.grab = null; S.old.dx = S.old.dy = 0; }
+      if (S.nw.grab) { S.nw.grab = false; if (Math.hypot(S.nw.x - q.c.x, S.nw.y - q.c.y) < q.pw * .7) { S.nw.in = true; S.step = 3; } } }
+  };
+}
+
+// 5. Grow lights: lamp
+function lampPip() {
+  const S = { step: 0, tw: 1, twa: 1, sw: null, old: { dy: 0, gone: 0, grab: null }, nw: { grab: false, x: 0, y: 0, in: false }, lit: 0, R: null, t: 0 };
+  const geo = R => ({ x0: R.w * .12, x1: R.w * .88, y: R.h * .26, tray: { x: R.w * .5, y: R.h * .88 } });
+  function tube(x0, x1, y, kind, tw, lit) { const hh = 13; g.save(); if (lit > 0) { g.shadowColor = 'rgba(255,90,220,' + lit + ')'; g.shadowBlur = 34; } else shadowOn(8, 4);
+    const gr = g.createLinearGradient(0, y - hh, 0, y + hh); if (lit > 0) { gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#ffc4f1'); } else if (kind === 'old') { gr.addColorStop(0, '#b9bcbf'); gr.addColorStop(1, '#6d7175'); } else { gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#cfd6dc'); } g.fillStyle = gr; rr(x0, y - hh, x1 - x0, hh * 2, hh); g.fill(); g.restore();
+    if (kind === 'old') { g.fillStyle = 'rgba(20,15,10,.6)'; rr(x0 + 14, y - hh, 34, hh * 2, 6); g.fill(); rr(x1 - 48, y - hh, 34, hh * 2, 6); g.fill(); }
+    [x0, x1 - 16].forEach(x => { metal(x, y - hh - 1, 16, hh * 2 + 2, '#dfe5ea', '#6b757f'); g.save(); g.translate(x + 8, y); g.rotate((1 - tw) * Math.PI / 2); g.fillStyle = '#20262c'; g.fillRect(-1.5, -hh + 2, 3, hh * 2 - 4); g.restore(); }); }
+  return {
+    draw(dt) { S.t += dt; S.twa = lerp(S.twa, S.tw, Math.min(1, dt * 10)); const R = S.R = pip('Grow lights · Service: lamp'), q = geo(R);
+      metal(0, 0, R.w, R.h, '#27322b', '#131a16'); if (S.nw.in && S.tw === 1) S.lit = Math.min(1, S.lit + dt * 1.4);
+      if (S.lit > 0) { const cone = g.createLinearGradient(0, q.y, 0, R.h * .72); cone.addColorStop(0, 'rgba(255,110,225,' + .45 * S.lit + ')'); cone.addColorStop(1, 'rgba(255,110,225,0)'); g.fillStyle = cone; g.beginPath(); g.moveTo(q.x0, q.y); g.lineTo(q.x1, q.y); g.lineTo(R.w, R.h * .72); g.lineTo(0, R.h * .72); g.closePath(); g.fill(); }
+      metal(q.x0 - 14, q.y - 34, q.x1 - q.x0 + 28, 20, '#8c96a0', '#4b545c'); g.fillStyle = '#3a4249'; g.fillRect(q.x0 - 6, q.y - 16, 12, 30); g.fillRect(q.x1 - 6, q.y - 16, 12, 30);
+      for (let k = 0; k < 7; k++) { const x = R.w * (.1 + k * .133), y = R.h * .7, c = S.lit > 0 ? '#5fd08a' : '#2f6b48'; g.strokeStyle = c; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 26 - k % 3 * 6); g.stroke(); g.fillStyle = c; g.beginPath(); g.ellipse(x - 8, y - 24 - k % 3 * 6, 9, 5, -.5, 0, TAU); g.ellipse(x + 8, y - 30 - k % 3 * 6, 9, 5, .5, 0, TAU); g.fill(); }
+      g.fillStyle = '#3b2a1d'; g.fillRect(0, R.h * .7, R.w, R.h * .05);
+      if (S.old.gone < 1) { g.save(); g.translate(0, S.old.dy + S.old.gone * R.h * .5); g.globalAlpha = 1 - S.old.gone; tube(q.x0, q.x1, q.y, 'old', S.twa, 0); g.restore(); if (S.old.gone > 0) { S.old.gone += dt * 3; if (S.old.gone >= 1) S.step = 2; } }
+      if (S.nw.in) tube(q.x0, q.x1, q.y, 'new', S.twa, S.lit);
+      if (S.step === 2 && !S.nw.in) { const cx = S.nw.grab ? S.nw.x : q.tray.x, cy = S.nw.grab ? S.nw.y : q.tray.y; tube(cx - (q.x1 - q.x0) / 2, cx + (q.x1 - q.x0) / 2, cy, 'new', 0, 0); if (!S.nw.grab) trayLabel('NEW LAMP', R.w * .5, q.tray.y - 26); }
+      g.restore();
+      hint(S.lit > 0 ? '<b>Seedlings back in the light.</b>' : ['<b>Swipe down</b> across the tube to twist it free.', '<b>Drag</b> the dead tube down and out.', '<b>Lift</b> the new tube up into the fitting.', '<b>Swipe up</b> across the tube to twist it home.'][S.step]);
+      if (S.lit >= 1) finish('New lamp twisted home and lit.'); },
+    down(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R), onTube = Math.abs(p.y - q.y) < 40;
+      if ((S.step === 0 || S.step === 3) && onTube) S.sw = p; else if (S.step === 1 && onTube) S.old.grab = p; else if (S.step === 2 && Math.abs(p.y - q.tray.y) < 45) { S.nw.grab = true; S.nw.x = p.x; S.nw.y = p.y; } },
+    move(p0) { const R = S.R; if (!R) return; const p = inR(p0, R); if (S.sw) { const dy = p.y - S.sw.y; if (S.step === 0 && dy > 40) { S.tw = 0; S.step = 1; S.sw = null; } else if (S.step === 3 && dy < -40) { S.tw = 1; S.step = 4; S.sw = null; } }
+      if (S.old.grab && !S.old.gone) { S.old.dy = Math.max(0, p.y - S.old.grab.y); if (S.old.dy > 70) { S.old.gone = .01; S.old.grab = null; } } if (S.nw.grab) { S.nw.x = p.x; S.nw.y = p.y; } },
+    up() { const R = S.R; if (!R) return; const q = geo(R); S.sw = null; if (S.old.grab) { S.old.grab = null; S.old.dy = 0; } if (S.nw.grab) { S.nw.grab = false; if (Math.abs(S.nw.y - q.y) < 50) { S.nw.in = true; S.step = 3; } } }
+  };
+}
+
+// 6. Air scrubber: filter cartridge
+function filterPip() {
+  const S = { step: 0, latch: [1, 1], la: [1, 1], old: { grab: null, dx: 0, gone: 0 }, nw: { grab: false, x: 0, y: 0, in: false }, air: 0, R: null, t: 0 };
+  const geo = R => ({ x: R.w * .1, y: R.h * .22, w: R.w * .62, h: R.h * .44, latch: [{ x: R.w * .22, y: R.h * .13 }, { x: R.w * .6, y: R.h * .13 }], tray: { x: R.w * .86, y: R.h * .5 } });
+  function cart(x, y, w, h, dirty) { g.save(); shadowOn(10, 5); g.fillStyle = dirty ? '#5d564c' : '#e9eef2'; rr(x, y, w, h, 6); g.fill(); g.restore(); const n = Math.max(6, Math.round(w / 9)); for (let k = 0; k < n; k++) { const xx = x + 6 + k * (w - 12) / n; g.fillStyle = dirty ? (k % 2 ? '#4a443c' : '#6e665a') : (k % 2 ? '#c5d3de' : '#f7fafc'); g.fillRect(xx, y + 6, (w - 12) / n, h - 12); }
+    if (dirty) { g.fillStyle = 'rgba(40,34,28,.55)'; for (let k = 0; k < 26; k++) { g.beginPath(); g.arc(x + 8 + (k * 53) % (w - 16), y + 8 + (k * 31) % (h - 16), 3 + k % 4, 0, TAU); g.fill(); } }
+    g.strokeStyle = dirty ? '#2f2b26' : '#7f8c97'; g.lineWidth = 4; rr(x, y, w, h, 6); g.stroke(); }
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip('Air scrubber · Service: filter'), q = geo(R);
+      metal(0, 0, R.w, R.h, '#5b6772', '#2a3138'); brushed(R.w, R.h); g.fillStyle = '#0c0f12'; rr(q.x - 6, q.y - 6, q.w + 12 + R.w * .3, q.h + 12, 8); g.fill();
+      if (S.old.gone < 1) { g.save(); g.translate(S.old.dx + S.old.gone * R.w, 0); cart(q.x, q.y, q.w, q.h, true); g.restore(); if (S.old.gone > 0) { S.old.gone += dt * 2.5; if (S.old.gone >= 1) S.step = 2; } }
+      if (S.nw.in) cart(q.x, q.y, q.w, q.h, false);
+      if (S.step === 2 && !S.nw.in) { const cw = q.w * .34, chh = q.h * .8, x = S.nw.grab ? S.nw.x - cw / 2 : q.tray.x - cw / 2, y = S.nw.grab ? S.nw.y - chh / 2 : q.tray.y - chh / 2; cart(x, y, S.nw.grab ? q.w * .7 : cw, chh, false); if (!S.nw.grab) trayLabel('NEW', q.tray.x, q.tray.y + chh / 2 + 14); }
+      if (S.nw.in && S.latch[0] && S.latch[1]) { S.air += dt; g.strokeStyle = 'rgba(190,235,255,.6)'; g.lineWidth = 3; g.lineCap = 'round'; for (let k = 0; k < 6; k++) { const y = q.y + q.h + 20 + k % 3 * 14, x = ((S.air * 160 + k * 70) % (R.w + 60)) - 30; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 14, y - 6, x + 30, y); g.stroke(); } if (S.air > .3) finish('Clean filter latched in; air moving.'); }
+      q.latch.forEach((l, k) => { S.la[k] = lerp(S.la[k], S.latch[k], Math.min(1, dt * 12)); g.save(); g.translate(l.x, l.y); g.fillStyle = '#20262c'; g.beginPath(); g.arc(0, 0, 9, 0, TAU); g.fill(); g.rotate((1 - S.la[k]) * -1.3); shadowOn(6, 3); const gr = g.createLinearGradient(0, -8, 0, 8); gr.addColorStop(0, '#ffcf70'); gr.addColorStop(1, '#b97a1c'); g.fillStyle = gr; rr(-8, -8, 16, 46, 7); g.fill(); g.restore(); });
+      g.restore();
+      hint(S.air ? '<b>Breathing easy.</b>' : ['<b>Tap</b> both latches to release the cartridge.', '<b>Slide</b> the clogged cartridge out to the right.', '<b>Slide</b> the new cartridge into the slot.', '<b>Tap</b> both latches to lock it in.'][S.step]); },
+    down(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R), k = q.latch.findIndex(l => Math.abs(p.x - l.x) < 34 && p.y < q.y + 30 && p.y > l.y - 30);
+      if (S.step === 0 && k >= 0) { S.latch[k] = 0; if (!S.latch[0] && !S.latch[1]) S.step = 1; }
+      else if (S.step === 1 && p.x > q.x && p.x < q.x + q.w && p.y > q.y && p.y < q.y + q.h) S.old.grab = p;
+      else if (S.step === 2 && Math.hypot(p.x - q.tray.x, p.y - q.tray.y) < 80) { S.nw.grab = true; S.nw.x = p.x; S.nw.y = p.y; }
+      else if (S.step === 3 && k >= 0) S.latch[k] = 1; },
+    move(p0) { const R = S.R; if (!R) return; const p = inR(p0, R); if (S.old.grab && !S.old.gone) { S.old.dx = Math.max(0, p.x - S.old.grab.x); if (S.old.dx > 90) { S.old.gone = .01; S.old.grab = null; } } if (S.nw.grab) { S.nw.x = p.x; S.nw.y = p.y; } },
+    up() { const R = S.R; if (!R) return; const q = geo(R); if (S.old.grab) { S.old.grab = null; S.old.dx = 0; } if (S.nw.grab) { S.nw.grab = false; if (S.nw.x < q.x + q.w * .85) { S.nw.in = true; S.step = 3; } } }
+  };
+}
+
+// 7. Cold store chiller: recharge
+function chargePip() {
+  const S = { v: .16, hold: false, stable: 0, vent: 0, won: false, R: null, t: 0 };
+  const geo = R => ({ c: { x: R.w * .5, y: R.h * .36 }, r: R.w * .27, b: { x: R.w * .5, y: R.h * .83, r: R.w * .11 } });
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip('Cold store chiller · Repair: recharge'), q = geo(R);
+      if (!S.won) { if (S.vent > 0) { S.vent -= dt * 1.2; S.v = Math.max(.3, S.v - dt * .9); S.hold = false; } else if (S.hold) { S.v += dt * (.16 + .5 * S.v); if (S.v > .9) S.vent = 1; } else S.v = Math.max(0, S.v - dt * .01);
+        const inb = S.v > .6 && S.v < .76; S.stable = inb && !S.hold ? S.stable + dt : 0; if (S.stable > .9) { S.won = true; finish('Charged to the mark and holding pressure.'); } }
+      metal(0, 0, R.w, R.h, '#dfe7ee', '#9fb0bd'); brushed(R.w, R.h); g.fillStyle = 'rgba(255,255,255,.7)'; for (let k = 0; k < 40; k++) { g.beginPath(); g.arc((k * 67) % R.w, (k * 29) % (R.h * .14), 2 + k % 3, 0, TAU); g.fill(); }
+      g.strokeStyle = '#1b6fa8'; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(q.b.x, q.b.y - q.b.r); g.lineTo(q.c.x, q.c.y + q.r); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.stroke();
+      dial(q.c, q.r, S.v + Math.sin(S.t * 23) * (S.hold ? .006 : .002), .6, .76, 'kPa', .88);
+      if (S.vent > 0) { g.fillStyle = 'rgba(255,255,255,' + S.vent * .7 + ')'; for (let k = 0; k < 9; k++) { g.beginPath(); g.arc(q.c.x + q.r + 10 + k * 9 * (1.2 - S.vent), q.c.y - 20 - k * 6 + Math.sin(k) * 8, 8 + k * 2, 0, TAU); g.fill(); } }
+      g.save(); shadowOn(12, S.hold ? 2 : 6); const gr = g.createRadialGradient(q.b.x - 10, q.b.y - 12, 3, q.b.x, q.b.y, q.b.r); gr.addColorStop(0, '#ffe29a'); gr.addColorStop(1, '#b07a18'); g.fillStyle = gr; g.beginPath(); g.arc(q.b.x, q.b.y + (S.hold ? 3 : 0), q.b.r, 0, TAU); g.fill(); g.restore(); text('CHARGE', q.b.x, q.b.y + (S.hold ? 3 : 0), '700 11px ' + FONT, '#2a1c04');
+      g.fillStyle = '#0c1116'; rr(R.w * .76, R.h * .76, R.w * .16, 8, 4); g.fill(); g.fillStyle = '#4cc3b5'; rr(R.w * .76, R.h * .76, R.w * .16 * clamp(S.won ? 1 : S.stable / .9, 0, 1), 8, 4); g.fill();
+      g.restore(); hint(S.won ? '<b>Holding pressure.</b>' : S.vent > 0 ? '<b>Too much:</b> the relief valve vented. Try again.' : '<b>Hold</b> Charge to raise the pressure. <b>Let go</b> in the green and let it settle.'); },
+    down(p0) { if (!S.R || S.vent > 0) return; const p = inR(p0, S.R), q = geo(S.R); if (Math.hypot(p.x - q.b.x, p.y - q.b.y) < q.b.r + 16) S.hold = true; },
+    move() {}, up() { S.hold = false; }
+  };
+}
+
+// 8. Water filter bank: cartridge (unscrew the bowl)
+function bowlPip() {
+  const S = { step: 0, acc: 0, last: null, off: 0, old: { grab: null, dx: 0, dy: 0, gone: 0 }, nw: { grab: false, x: 0, y: 0, in: false }, R: null, t: 0, water: 0 }, NEED = Math.PI * 3;
+  const geo = R => ({ c: { x: R.w * .46, y: R.h * .42 }, r: R.w * .26, tray: { x: R.w * .86, y: R.h * .84 } });
+  function disc(x, y, r, dirty) { g.save(); shadowOn(8, 4); const gr = g.createRadialGradient(x - r * .3, y - r * .3, r * .1, x, y, r); if (dirty) { gr.addColorStop(0, '#8b6f4a'); gr.addColorStop(1, '#3f2e1c'); } else { gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#c4d2dc'); } g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.restore(); g.strokeStyle = dirty ? 'rgba(30,20,10,.5)' : 'rgba(110,130,150,.5)'; g.lineWidth = 1.5; for (let k = 2; k < 6; k++) { g.beginPath(); g.arc(x, y, r * k / 6, 0, TAU); g.stroke(); } g.fillStyle = '#10151a'; g.beginPath(); g.arc(x, y, r * .2, 0, TAU); g.fill(); }
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip('Water filter bank · Service: cartridge'), q = geo(R), prog = clamp(Math.abs(S.acc) / NEED, 0, 1);
+      metal(0, 0, R.w, R.h, '#3d4a57', '#1a222a'); brushed(R.w, R.h);
+      metal(0, q.c.y - 16, R.w, 32, '#b9c4cd', '#5f6b76'); g.fillStyle = '#10151a'; g.beginPath(); g.arc(q.c.x, q.c.y, q.r * 1.06, 0, TAU); g.fill();
+      const loose = S.step === 0 ? prog : S.step === 3 ? 1 - prog : S.step === 4 ? 0 : 1; S.off = lerp(S.off, S.step === 1 || S.step === 2 ? 1 : 0, Math.min(1, dt * 6));
+      if (S.old.gone < 1) { g.save(); g.translate(S.old.dx, S.old.dy + S.old.gone * R.h); g.globalAlpha = 1 - S.old.gone; disc(q.c.x, q.c.y, q.r * .78, true); g.restore(); if (S.old.gone > 0) { S.old.gone += dt * 2.5; if (S.old.gone >= 1) S.step = 2; } }
+      if (S.nw.in) disc(q.c.x, q.c.y, q.r * .78, false);
+      if (S.off < .98) { g.save(); g.globalAlpha = 1 - S.off; g.translate(q.c.x, q.c.y); g.scale(1 + S.off * .5, 1 + S.off * .5); g.rotate(S.acc); shadowOn(14, 6); const gr = g.createRadialGradient(-q.r * .3, -q.r * .3, q.r * .1, 0, 0, q.r); gr.addColorStop(0, '#7fb4e0'); gr.addColorStop(1, '#1f4f7a'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, q.r, 0, TAU); g.fill(); g.shadowColor = 'transparent';
+        for (let k = 0; k < 6; k++) { g.rotate(TAU / 6); g.fillStyle = '#17405f'; rr(-9, -q.r - 7, 18, 16, 4); g.fill(); } g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(0, -q.r * .7, 6, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(0, 0, q.r * .55, 0, TAU); g.fill(); g.restore(); }
+      if (S.step === 0 || S.step === 3) { g.strokeStyle = 'rgba(12,17,22,.9)'; g.lineWidth = 8; g.beginPath(); g.arc(q.c.x, q.c.y, q.r + 22, 0, TAU); g.stroke(); g.strokeStyle = '#4cc3b5'; g.lineCap = 'round'; g.beginPath(); const s = S.step === 0 ? -1 : 1; g.arc(q.c.x, q.c.y, q.r + 22, -Math.PI / 2, -Math.PI / 2 + s * TAU * prog, s < 0); g.stroke();
+        text(S.step === 0 ? '↺' : '↻', q.c.x + q.r + 50, q.c.y - q.r, '700 30px ' + FONT, '#e8c06a'); }
+      if (S.step === 2 && !S.nw.in) { const x = S.nw.grab ? S.nw.x : q.tray.x, y = S.nw.grab ? S.nw.y : q.tray.y; disc(x, y, q.r * (S.nw.grab ? .78 : .42), false); if (!S.nw.grab) trayLabel('NEW', q.tray.x, q.tray.y - q.r * .42 - 12); }
+      if (S.step === 4) { S.water += dt; g.strokeStyle = 'rgba(120,200,255,.8)'; g.lineWidth = 5; g.setLineDash([12, 16]); g.lineDashOffset = -S.water * 90; g.beginPath(); g.moveTo(0, q.c.y); g.lineTo(R.w, q.c.y); g.stroke(); g.setLineDash([]); }
+      g.restore();
+      hint(['<b>Circle your finger anticlockwise</b> round the bowl to unscrew it.', '<b>Drag</b> the brown cartridge out.', '<b>Drag</b> the new cartridge into the housing.', '<b>Circle clockwise</b> to screw the bowl back on tight.', '<b>Water running clear.</b>'][S.step]); },
+    down(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R);
+      if (S.step === 0 || S.step === 3) S.last = Math.atan2(p.y - q.c.y, p.x - q.c.x);
+      else if (S.step === 1 && Math.hypot(p.x - q.c.x, p.y - q.c.y) < q.r) S.old.grab = p;
+      else if (S.step === 2 && Math.hypot(p.x - q.tray.x, p.y - q.tray.y) < 70) { S.nw.grab = true; S.nw.x = p.x; S.nw.y = p.y; } },
+    move(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R);
+      if (S.last != null && (S.step === 0 || S.step === 3)) { const a = Math.atan2(p.y - q.c.y, p.x - q.c.x); let d = a - S.last; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; S.last = a; const want = S.step === 0 ? -1 : 1; S.acc = want < 0 ? Math.min(0, S.acc + d) : Math.max(0, S.acc + d);
+        if (Math.abs(S.acc) >= NEED) { S.last = null; S.acc = 0; if (S.step === 0) S.step = 1; else { S.step = 4; finish('Bowl tight, new cartridge in.'); } } }
+      if (S.old.grab && !S.old.gone) { S.old.dx = p.x - S.old.grab.x; S.old.dy = p.y - S.old.grab.y; if (Math.hypot(S.old.dx, S.old.dy) > 80) { S.old.gone = .01; S.old.grab = null; } } if (S.nw.grab) { S.nw.x = p.x; S.nw.y = p.y; } },
+    up() { const R = S.R; if (!R) return; const q = geo(R); S.last = null; if (S.old.grab) { S.old.grab = null; S.old.dx = S.old.dy = 0; } if (S.nw.grab) { S.nw.grab = false; if (Math.hypot(S.nw.x - q.c.x, S.nw.y - q.c.y) < q.r) { S.nw.in = true; S.step = 3; } } }
+  };
+}
+
+// 9. Main fan: grease the bearing
+function greasePip() {
+  const S = { fill: .15, fa: .15, over: 0, shake: 0, spin: 0, sp: 0, kick: 0, won: false, R: null, t: 0 };
+  const geo = R => ({ c: { x: R.w * .4, y: R.h * .4 }, ro: R.w * .3, ri: R.w * .13, pb: { x: R.w * .86, y: R.h * .3, r: 30 }, cb: { x: R.w * .2, y: R.h * .8, w: R.w * .6, h: 42 }, lv: { x: R.w * .86, y: R.h * .46, w: 16, h: R.h * .3 } });
+  return {
+    draw(dt) { S.t += dt; S.fa = lerp(S.fa, S.fill, Math.min(1, dt * 8)); S.over = Math.max(0, S.over - dt * .8); S.shake = Math.max(0, S.shake - dt * 3); S.kick = Math.max(0, S.kick - dt * 5); if (S.won) { S.sp = Math.min(9, S.sp + dt * 6); } S.spin += S.sp * dt;
+      const R = S.R = pip('Main fan · Service: bearing'), q = geo(R), c = q.c, mid = (q.ro + q.ri) / 2;
+      metal(0, 0, R.w, R.h, '#4b5560', '#1f262d'); brushed(R.w, R.h);
+      g.save(); shadowOn(14, 6); let gr = g.createRadialGradient(c.x - q.ro * .3, c.y - q.ro * .3, q.ro * .2, c.x, c.y, q.ro * 1.12); gr.addColorStop(0, '#eef2f5'); gr.addColorStop(1, '#6b757f'); g.fillStyle = gr; g.beginPath(); g.arc(c.x, c.y, q.ro * 1.12, 0, TAU); g.fill(); g.restore();
+      g.fillStyle = '#14191e'; g.beginPath(); g.arc(c.x, c.y, q.ro, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(222,160,50,.9)'; g.lineWidth = q.ro - q.ri - 6; g.lineCap = 'butt'; g.beginPath(); g.arc(c.x, c.y, mid, -Math.PI / 4, -Math.PI / 4 + TAU * clamp(S.fa, 0, 1)); g.stroke();
+      for (let k = 0; k < 8; k++) { const a = S.spin + k * TAU / 8, x = c.x + Math.cos(a) * mid, y = c.y + Math.sin(a) * mid, br = (q.ro - q.ri) * .36; gr = g.createRadialGradient(x - br * .35, y - br * .35, 1, x, y, br); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#6f7a85'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, br, 0, TAU); g.fill(); }
+      gr = g.createRadialGradient(c.x - q.ri * .3, c.y - q.ri * .3, 2, c.x, c.y, q.ri); gr.addColorStop(0, '#dfe5ea'); gr.addColorStop(1, '#59636c'); g.fillStyle = gr; g.beginPath(); g.arc(c.x, c.y, q.ri, 0, TAU); g.fill(); g.save(); g.translate(c.x, c.y); g.rotate(S.spin); g.fillStyle = '#20262c'; g.fillRect(-q.ri * .5, -3, q.ri, 6); g.restore();
+      if (S.over > 0) { g.fillStyle = 'rgba(222,160,50,' + S.over + ')'; for (let k = 0; k < 7; k++) { const a = k * .9; g.beginPath(); g.arc(c.x + Math.cos(a) * q.ro * (1.15 + (1 - S.over) * .2), c.y + Math.sin(a) * q.ro * (1.15 + (1 - S.over) * .2), 7, 0, TAU); g.fill(); } }
+      const nx = c.x + Math.cos(-Math.PI / 4) * q.ro * 1.1, ny = c.y + Math.sin(-Math.PI / 4) * q.ro * 1.1; g.strokeStyle = '#c0392b'; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(nx, ny); g.lineTo(q.pb.x - 12, q.pb.y + 8); g.stroke(); g.fillStyle = '#d6be6e'; g.beginPath(); g.arc(nx, ny, 6, 0, TAU); g.fill();
+      g.save(); shadowOn(10, 5 - S.kick * 3); gr = g.createRadialGradient(q.pb.x - 8, q.pb.y - 10, 3, q.pb.x, q.pb.y, q.pb.r); gr.addColorStop(0, '#ff9c8a'); gr.addColorStop(1, '#a8281a'); g.fillStyle = gr; g.beginPath(); g.arc(q.pb.x, q.pb.y + S.kick * 3, q.pb.r, 0, TAU); g.fill(); g.restore(); text('PUMP', q.pb.x, q.pb.y + S.kick * 3, '700 11px ' + FONT, '#fff');
+      const lv = q.lv; g.fillStyle = '#0c1116'; rr(lv.x - lv.w / 2, lv.y, lv.w, lv.h, 6); g.fill(); g.fillStyle = 'rgba(76,195,181,.55)'; g.fillRect(lv.x - lv.w / 2, lv.y + lv.h * (1 - .95), lv.w, lv.h * .2); g.fillStyle = '#dea032'; const fh = lv.h * clamp(S.fa, 0, 1); rr(lv.x - lv.w / 2 + 3, lv.y + lv.h - fh, lv.w - 6, fh, 4); g.fill();
+      const cb = q.cb, sx = (Math.random() - .5) * S.shake * 10; g.save(); shadowOn(8, 4); g.fillStyle = '#4cc3b5'; rr(cb.x + sx, cb.y, cb.w, cb.h, 21); g.fill(); g.restore(); text('CAP IT AND SPIN', cb.x + cb.w / 2 + sx, cb.y + cb.h / 2, '700 12px ' + FONT, '#08201d');
+      g.restore(); hint(S.won ? '<b>Spinning silently.</b>' : S.over > 0 ? '<b>Too much:</b> it squeezed past the seal. Top it up again.' : S.shake > 0 ? (S.fill < .75 ? '<b>Still dry.</b> A few more pumps.' : '') : '<b>Tap</b> Pump to pack the bearing with grease. Stop in the green, then cap it.'); },
+    down(p0) { if (!S.R || S.won) return; const p = inR(p0, S.R), q = geo(S.R);
+      if (Math.hypot(p.x - q.pb.x, p.y - q.pb.y) < q.pb.r + 14) { S.kick = 1; S.fill += .1; if (S.fill > 1.001) { S.over = 1; S.fill = .5; } }
+      else if (p.x > q.cb.x && p.x < q.cb.x + q.cb.w && p.y > q.cb.y - 8 && p.y < q.cb.y + q.cb.h + 8) { if (S.fill >= .75 && S.fill <= .96) { S.won = true; finish('Bearing packed and running quiet.'); } else S.shake = 1; } },
+    move() {}, up() {}
+  };
+}
+
+// 10. Rounds: read the panel
+function roundsPip() {
+  const names = ['AIR FLOW', 'COOLANT', 'LINE', 'DRAW'], S = { k: 0, d: null, shake: 0, ok: 0, R: null, t: 0 };
+  function deal() { const bad = Math.random() * 4 | 0; S.d = names.map((n, i) => { const b0 = rnd(.3, .5), b1 = b0 + rnd(.2, .28), out = Math.random() < .5 ? b0 - rnd(.1, .2) : b1 + rnd(.1, .18); return { n, b0, b1, v: i === bad ? clamp(out, .03, .97) : rnd(b0 + .04, b1 - .04), bad: i === bad, f: rnd(5, 11) }; }); }
+  deal();
+  const geo = R => { const r = Math.min(R.w * .2, R.h * .19); return { r, cs: [[.27, .27], [.73, .27], [.27, .68], [.73, .68]].map(([u, v]) => ({ x: R.w * u, y: R.h * v })) }; };
+  return {
+    draw(dt) { S.t += dt; S.shake = Math.max(0, S.shake - dt * 3); S.ok = Math.max(0, S.ok - dt * 2); const R = S.R = pip('Rounds · Works panel, Deck 5'), q = geo(R);
+      metal(0, 0, R.w, R.h, '#2f3a36', '#151c1a'); brushed(R.w, R.h);
+      q.cs.forEach((c, i) => { const d = S.d[i], sx = d.shakeMe ? (Math.random() - .5) * S.shake * 10 : 0; dial({ x: c.x + sx, y: c.y }, q.r, d.v + Math.sin(S.t * d.f + i) * .012, d.b0, d.b1, d.n); });
+      for (let k = 0; k < 3; k++) { g.fillStyle = k < S.k ? '#4cc3b5' : '#0c1116'; g.beginPath(); g.arc(R.w / 2 + (k - 1) * 22, R.h * .93, 7, 0, TAU); g.fill(); g.strokeStyle = 'rgba(150,200,196,.5)'; g.lineWidth = 1.5; g.stroke(); }
+      if (S.ok > 0) text('LOGGED', R.w / 2, R.h * .475, '700 15px ' + FONT, 'rgba(189,238,230,' + S.ok + ')');
+      g.restore(); hint(S.k >= 3 ? '<b>Round logged.</b>' : '<b>Tap</b> the one gauge whose needle is outside its green band. ' + (3 - S.k) + ' to log.'); },
+    down(p0) { if (!S.R || S.k >= 3) return; const p = inR(p0, S.R), q = geo(S.R), i = q.cs.findIndex(c => Math.hypot(p.x - c.x, p.y - c.y) < q.r + 10); if (i < 0) return; S.d.forEach(d => d.shakeMe = false);
+      if (S.d[i].bad) { S.k++; S.ok = 1; if (S.k >= 3) finish('Three readings flagged for the Works.'); else deal(); } else { S.d[i].shakeMe = true; S.shake = 1; } },
+    move() {}, up() {}
+  };
+}
+
 // ---------- the list ----------
 const JOBS = [
   { h: 'Service · Galley extractor · fan belt', p: 'A worn machine: one part, the new belt already in your hand.' },
   { h: 'Repair · Light relays · relay', p: 'A faulty machine: find what failed, then swap it.' },
-  { h: 'Tune · Oven · thermostat drift', p: 'Nothing broken: a setting has wandered and needs bringing back.' } ];
+  { h: 'Tune · Oven · thermostat drift', p: 'Nothing broken: a setting has wandered and needs bringing back.' },
+  { h: 'The next ten · all picture-in-picture', p: 'One for each of ten more early jobs, each built round what your hands would really do at that machine. Hauling, carrying and deliveries get none: walking the ship is the job there.' } ];
 const TESTS = [
   { job: 0, name: 'Open it up', how: 'Picture-in-picture', style: 'Detailed', d: 'A window over the game. Undo the bolts, pull the old belt, fit and tension the new one by hand.', make: beltPip },
   { job: 0, name: 'Loop the belt', how: 'Full screen', style: 'Cartoon', d: 'One-tap timing: drop the belt over three wheels as it swings past.', make: beltToon },
@@ -391,13 +670,23 @@ const TESTS = [
   { job: 1, name: 'Match the wires', how: 'Full screen', style: 'Cartoon', d: 'Drag four chunky wires to their matching sockets.', make: wiresToon },
   { job: 1, name: 'Trace the circuit', how: 'On your device', style: 'Phosphor', d: 'A puzzle on your device screen, in its own look. Turn the squares to join power to the lamp.', make: circuitCrt },
   { job: 2, name: 'Match the trace', how: 'Picture-in-picture', style: 'Detailed', d: 'An oscilloscope and two knobs. Bring the live trace onto the set one and hold it.', make: tunePip },
+  { job: 3, name: 'Swap the element', sub: 'Repair · Oven', how: 'Unplug, swap, plug in', style: 'Oven', d: 'Unplug the burnt element, slide it out, fit the new one and watch it glow.', make: elementPip },
+  { job: 3, name: 'Press in the seal', sub: 'Service · Oven', how: 'Trace', style: 'Oven', d: 'Peel the perished door seal, then run your finger all the way round to press the new one in.', make: sealPip },
+  { job: 3, name: 'Scrub the filter', sub: 'Service · Galley plant', how: 'Scrub', style: 'Galley plant', d: 'Wipe the grease off the steel mesh until it shines.', make: scrubPip },
+  { job: 3, name: 'Swap the pump', sub: 'Repair · Washer', how: 'Hoses off, swap, hoses on', style: 'Washer', d: 'Pull two hoses, lift out the seized pump, drop in the new one and reconnect.', make: pumpPip },
+  { job: 3, name: 'Twist in the lamp', sub: 'Service · Grow lights', how: 'Twist and swap', style: 'Grow lights', d: 'Twist the dead tube free, fit the new one, twist it home and the seedlings light up.', make: lampPip },
+  { job: 3, name: 'Slide in the filter', sub: 'Service · Air scrubber', how: 'Latches and slide', style: 'Air scrubber', d: 'Flip two latches, slide the clogged cartridge out and a clean one in.', make: filterPip },
+  { job: 3, name: 'Charge to the mark', sub: 'Repair · Cold store chiller', how: 'Hold and release', style: 'Chiller', d: 'Hold to raise the pressure and let go in the green. Too far and the relief valve vents.', make: chargePip },
+  { job: 3, name: 'Unscrew the bowl', sub: 'Service · Water filter bank', how: 'Circle to turn', style: 'Water filter', d: 'Circle your finger to unscrew the bowl, swap the cartridge, and screw it back.', make: bowlPip },
+  { job: 3, name: 'Pack the bearing', sub: 'Service · Main fan', how: 'Pump to the line', style: 'Main fan', d: 'Pump grease into the bearing, stop in the green, cap it and spin.', make: greasePip },
+  { job: 3, name: 'Read the panel', sub: 'Rounds · Works panel', how: 'Spot the fault', style: 'Rounds', d: 'Four live gauges. Tap the one outside its green band, three times over.', make: roundsPip },
   { job: 2, name: 'Hold the heat', how: 'Full screen', style: 'Cartoon', d: 'Hold to heat, let go to cool. Keep the pointer in the moving green band.', make: tuneToon } ];
 function list() { const el = $('list'); el.textContent = ''; el.style.cssText = 'display:flex;flex-direction:column;gap:18px';
   JOBS.forEach((j, ji) => { const s = document.createElement('section'); s.className = 'job'; s.innerHTML = '<h2></h2><p></p>'; s.children[0].textContent = j.h; s.children[1].textContent = j.p;
     TESTS.forEach((t, i) => { if (t.job !== ji) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'test'; b.id = 'test' + i;
       b.innerHTML = '<b></b><div class="chips"><i class="chip"></i><i class="chip st"></i>' + (t.played ? '<i class="chip ok">Played</i>' : '') + '</div><span></span>'; b.querySelector('b').textContent = t.name; const c = b.querySelectorAll('.chip'); c[0].textContent = t.how; c[1].textContent = t.style; c[0].style.fontStyle = c[1].style.fontStyle = 'normal'; if (c[2]) c[2].style.fontStyle = 'normal'; b.querySelector('span').textContent = t.d; b.onclick = () => open(i); s.appendChild(b); });
     el.appendChild(s); }); }
-function open(i) { cur = i; const t = TESTS[i]; $('menu').hidden = true; $('stage').hidden = false; $('card').hidden = true; $('sT').textContent = t.name; $('sS').textContent = JOBS[t.job].h.split(' · ').slice(0, 2).join(' · ') + ' · ' + t.how; fit(); G = t.make(); T0 = performance.now(); last = T0; $('hint').dataset.s = ''; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+function open(i) { cur = i; const t = TESTS[i]; $('menu').hidden = true; $('stage').hidden = false; $('card').hidden = true; $('sT').textContent = t.name; $('sS').textContent = t.sub ? t.sub + ' · Picture-in-picture' : JOBS[t.job].h.split(' · ').slice(0, 2).join(' · ') + ' · ' + t.how; fit(); G = t.make(); T0 = performance.now(); last = T0; $('hint').dataset.s = ''; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
 function close() { cancelAnimationFrame(raf); G = null; $('stage').hidden = true; $('menu').hidden = false; list(); }
 function frame(now) { if (!G) return; const dt = Math.min(.05, (now - last) / 1000); last = now; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H); g.save(); try { G.draw(dt); } catch (e) { hint('Something went wrong in this test: ' + e.message); } g.restore(); raf = requestAnimationFrame(frame); }
 const pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
