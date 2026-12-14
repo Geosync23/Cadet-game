@@ -1,5 +1,5 @@
 <title>Repair minigame tests</title>
-<meta name="claude:search" content="Eighteen playable test minigames for Starship Cadet's first repair jobs: servicing the galley extractor's fan belt, repairing the light relays and tuning the oven. Each job is tried in several ways: picture-in-picture over the game, full screen, in the world, and on the device screen, in detailed and cartoon styles. A touch prototype for comparing approaches.">
+<meta name="claude:search" content="Playable test minigames for Starship Cadet's first repair jobs: servicing the galley extractor's fan belt, repairing the light relays and tuning the oven. Each job is tried in several ways: picture-in-picture over the game, full screen, in the world, and on the device screen, in detailed and cartoon styles. A touch prototype for comparing approaches.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* layout: a one-screen test bench. A list of tests grouped by job; a test takes the whole screen like the game does on a phone. */
@@ -26,6 +26,10 @@ h1{font-size:24px;line-height:1.15;margin:0;font-weight:600;text-wrap:balance}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-size:11.5px;font-weight:600;letter-spacing:.03em;padding:2px 9px;border-radius:999px;border:1px solid rgba(95,214,198,.4);background:rgba(95,214,198,.14);color:var(--hot)}
 .chip.st{border-color:rgba(232,192,106,.45);background:rgba(232,192,106,.14);color:#f1d79a}
+.chip{font-style:normal}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.test{padding:10px 12px}
+.test b{font-size:14.5px}
 .chip.ok{border-color:var(--teal);background:var(--teal);color:#08201d}
 #stage{position:fixed;inset:0;z-index:5;background:var(--bg2);display:flex;justify-content:center;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .col{position:relative;width:100%;max-width:460px;height:100%;display:flex;flex-direction:column;background:#0a0f18}
@@ -47,7 +51,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 
 <div id="menu">
   <h1>Repair minigame tests</h1>
-  <p class="lede">Eighteen short tests. The first eight try three jobs in different ways; the next ten are all picture-in-picture, the way you liked. In the game you would still take the job, fetch the part and walk to the machine exactly as now; each test replaces only the moment where you stand at the machine and wait. Nothing here is in the game yet. Play them on your phone and tell me which ones feel right.</p>
+  <p class="lede">A picture-in-picture minigame for every hands-on job of the first two weeks, each named for the machine and the fault. In the game you would still take the job, fetch the part and walk there as now; the minigame replaces only the wait at the machine. Each button shows how many seconds the game allots that job today, and after you play it, how long you took. Nothing here is in the game yet.</p>
   <div id="list"></div>
 </div>
 
@@ -93,7 +97,7 @@ function pip(title) {
   return R;
 }
 const inR = (p, R) => ({ x: p.x - R.x, y: p.y - R.y });
-function finish(msg) { if (!G || G.over) return; G.over = true; setTimeout(() => { $('cH').textContent = 'Job done'; $('cP').textContent = msg + ' Took ' + ((performance.now() - T0) / 1000).toFixed(1) + ' seconds.'; $('card').hidden = false; TESTS[cur].played = true; }, 900); }
+function finish(msg) { if (!G || G.over) return; G.over = true; setTimeout(() => { $('cH').textContent = 'Job done'; const sec = (performance.now() - T0) / 1000, t = TESTS[cur]; $('cP').textContent = msg + ' You took ' + sec.toFixed(0) + ' seconds.' + (t.par ? ' Today the game gives this job ' + t.par + ' seconds of holding.' : ''); $('card').hidden = false; t.best = Math.min(t.best || 1e9, sec); }, 900); }
 
 // ---------- shared drawing: detailed metal ----------
 function metal(x, y, w, h, a, b) { const gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, a); gr.addColorStop(1, b); g.fillStyle = gr; g.fillRect(x, y, w, h); }
@@ -133,13 +137,13 @@ function bolt(x, y, r, rot, a) {
 // =====================================================================
 // A1. Fan belt, picture-in-picture, detailed
 // =====================================================================
-function beltPip() {
+function beltPip(TT) {
   const S = { step: 0, bolts: [0, 0, 0, 0], hold: -1, cover: 0, old: { x: 0, y: 0, grab: null, gone: 0 }, nw: { x: 0, y: 0, grab: null, on: false }, ten: .15, tgrab: false, lock: 0, run: 0, rot: 0, R: null, t: 0 };
   const geo = R => ({ c1: { x: R.w * .32, y: R.h * .44 }, r1: R.w * .19, c2: { x: R.w * .74, y: R.h * .36 }, r2: R.w * .1, tray: { x: R.w * .2, y: R.h * .86 }, tr: { x: R.w * .42, y: R.h * .88, w: R.w * .5 } });
   const boltPos = R => [[.1, .1], [.9, .1], [.1, .7], [.9, .7]].map(([u, v]) => ({ x: R.w * u, y: R.h * v }));
   return {
     draw(dt) {
-      S.t += dt; const R = S.R = pip('Galley extractor · Service: fan belt'), q = geo(R);
+      S.t += dt; const R = S.R = pip(TT || 'Galley extractor · Service: fan belt'), q = geo(R);
       metal(0, 0, R.w, R.h, '#39434d', '#1d242b'); brushed(R.w, R.h);
       g.fillStyle = 'rgba(0,0,0,.35)'; rr(R.w * .05, R.h * .05, R.w * .9, R.h * .7, 10); g.fill();
       if (S.lock) { S.rot += dt * 7; S.run += dt * 90; }
@@ -227,7 +231,7 @@ function beltWorld() {
 // =====================================================================
 // B1. Light relays, picture-in-picture, detailed
 // =====================================================================
-function relayPip() {
+function relayPip(TT) {
   const N = 5, bad = Math.floor(Math.random() * N), S = { step: 0, tested: Array(N).fill(0), push: Array(N).fill(0), pull: null, py: 0, gone: false, nw: { grab: false, x: 0, y: 0, in: false }, chase: -1, R: null, t: 0 };
   const geo = R => { const rw = R.w * .13, gap = (R.w - N * rw) / (N + 1); return { rw, rh: R.h * .26, y: R.h * .3, xs: [...Array(N)].map((_, k) => gap + k * (rw + gap)), tray: { x: R.w * .22, y: R.h * .84 }, btn: { x: R.w * .72, y: R.h * .84, r: 26 } }; };
   function relay(x, y, w, h, dead) { g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 10; g.shadowOffsetY = 5; let gr = g.createLinearGradient(x, y, x + w, y); gr.addColorStop(0, 'rgba(120,190,235,.9)'); gr.addColorStop(.5, 'rgba(60,120,180,.9)'); gr.addColorStop(1, 'rgba(30,70,120,.95)'); g.fillStyle = gr; rr(x, y, w, h, 5); g.fill(); g.restore();
@@ -235,7 +239,7 @@ function relayPip() {
     g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + 3, y + 3, w * .18, h - 6); g.fillStyle = '#dfe5ea'; g.fillRect(x + w * .2, y + h * .1, w * .6, h * .13);
     if (dead) { g.fillStyle = 'rgba(30,18,8,.7)'; g.beginPath(); g.ellipse(x + w * .6, y + h * .5, w * .3, h * .22, .4, 0, TAU); g.fill(); } }
   return {
-    draw(dt) { S.t += dt; const R = S.R = pip('Light relays · Repair: relay'), q = geo(R);
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || 'Light relays · Repair: relay'), q = geo(R);
       metal(0, 0, R.w, R.h, '#1f5a44', '#0f3327'); g.strokeStyle = 'rgba(214,190,110,.5)'; g.lineWidth = 2.5;
       q.xs.forEach((x, k) => { const cx = x + q.rw / 2; g.beginPath(); g.moveTo(cx, q.y + q.rh); g.lineTo(cx, R.h * .66); g.lineTo(cx + (k - 2) * 9, R.h * .72); g.lineTo(cx + (k - 2) * 9, R.h); g.stroke(); g.beginPath(); g.moveTo(cx, q.y); g.lineTo(cx, R.h * .12); g.stroke(); });
       g.beginPath(); g.moveTo(0, R.h * .12); g.lineTo(R.w, R.h * .12); g.stroke();
@@ -325,7 +329,7 @@ function circuitCrt() {
 // =====================================================================
 // C1. Oven tune, picture-in-picture, detailed: match the trace
 // =====================================================================
-function tunePip() {
+function tunePip(TT) {
   const S = { amp: .35, f: 1.6, ta: rnd(.6, .9), tf: rnd(2.8, 3.8), grab: null, lx: 0, ly: 0, hold: 0, t: 0, R: null, won: false };
   const geo = R => ({ sx: R.w * .06, sy: R.h * .06, sw: R.w * .88, sh: R.h * .5, k1: { x: R.w * .28, y: R.h * .79, r: R.w * .12 }, k2: { x: R.w * .72, y: R.h * .79, r: R.w * .12 } });
   function knob(k, v, label) { g.save(); g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = 12; g.shadowOffsetY = 6; let gr = g.createRadialGradient(k.x - k.r * .3, k.y - k.r * .4, k.r * .1, k.x, k.y, k.r); gr.addColorStop(0, '#6b757f'); gr.addColorStop(.7, '#2b3239'); gr.addColorStop(1, '#14191e'); g.fillStyle = gr; g.beginPath(); g.arc(k.x, k.y, k.r, 0, TAU); g.fill(); g.restore();
@@ -334,7 +338,7 @@ function tunePip() {
     g.strokeStyle = 'rgba(232,238,240,.35)'; g.lineWidth = 2; for (let j = 0; j <= 10; j++) { const t = lerp(-2.3, 2.3, j / 10) - Math.PI / 2; g.beginPath(); g.moveTo(k.x + Math.cos(t) * (k.r + 5), k.y + Math.sin(t) * (k.r + 5)); g.lineTo(k.x + Math.cos(t) * (k.r + 10), k.y + Math.sin(t) * (k.r + 10)); g.stroke(); }
     text(label, k.x, k.y + k.r + 24, '600 11px ' + FONT, '#93a6ae'); }
   return {
-    draw(dt) { S.t += dt; const R = S.R = pip('Oven 2 · Tune: thermostat drift'), q = geo(R);
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || 'Oven 2 · Tune: thermostat drift'), q = geo(R);
       metal(0, 0, R.w, R.h, '#3a3f45', '#1b1e22'); brushed(R.w, R.h);
       g.fillStyle = '#05100c'; rr(q.sx, q.sy, q.sw, q.sh, 12); g.fill(); g.save(); rr(q.sx, q.sy, q.sw, q.sh, 12); g.clip();
       g.strokeStyle = 'rgba(93,255,138,.13)'; g.lineWidth = 1; for (let k = 1; k < 8; k++) { g.beginPath(); g.moveTo(q.sx + q.sw * k / 8, q.sy); g.lineTo(q.sx + q.sw * k / 8, q.sy + q.sh); g.stroke(); } for (let k = 1; k < 5; k++) { g.beginPath(); g.moveTo(q.sx, q.sy + q.sh * k / 5); g.lineTo(q.sx + q.sw, q.sy + q.sh * k / 5); g.stroke(); }
@@ -396,7 +400,7 @@ function trayLabel(s, x, y) { text(s, x, y, '600 10px ' + FONT, '#93a6ae'); }
 function shadowOn(b, y) { g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = b || 10; g.shadowOffsetY = y == null ? 4 : y; }
 
 // 1. Oven: heating element
-function elementPip() {
+function elementPip(TT) {
   const S = { step: 0, plug: [1, 1], pa: [1, 1], old: { dx: 0, dy: 0, grab: null, gone: 0 }, nw: { grab: false, x: 0, y: 0, in: false }, glow: 0, R: null, t: 0 };
   const geo = R => { const x = R.w * .24, y = R.h * .12, w = R.w * .66, h = R.h * .5; return { x, y, w, h, term: [{ x, y: y + h * .1 }, { x, y: y + h * .9 }], tray: { x: R.w * .5, y: R.h * .86 } }; };
   function coil(x, y, w, h, col, glow) { const r = [.1, .3667, .6333, .9].map(u => y + h * u), rad = h * .1333, xr = x + w - rad, xl = x + w * .3;
@@ -404,7 +408,7 @@ function elementPip() {
     g.save(); shadowOn(8, 4); if (glow > 0) { g.shadowColor = 'rgba(255,120,40,' + glow + ')'; g.shadowBlur = 26; g.shadowOffsetY = 0; } g.strokeStyle = '#14181c'; g.lineWidth = 13; g.stroke(); g.restore();
     g.strokeStyle = col; g.lineWidth = 8; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 2; g.stroke(); }
   return {
-    draw(dt) { S.t += dt; const R = S.R = pip('Oven 2 · Repair: heating element'), q = geo(R);
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || 'Oven 2 · Repair: heating element'), q = geo(R);
       metal(0, 0, R.w, R.h, '#40464c', '#1c2024'); brushed(R.w, R.h); g.fillStyle = '#0d0f11'; rr(R.w * .19, R.h * .06, R.w * .76, R.h * .62, 10); g.fill();
       g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 2; for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(R.w * .19, R.h * (.06 + k * .155)); g.lineTo(R.w * .95, R.h * (.06 + k * .155)); g.stroke(); }
       if (S.nw.in && S.plug[0] && S.plug[1]) S.glow = Math.min(1, S.glow + dt * .9);
@@ -428,13 +432,13 @@ function elementPip() {
 }
 
 // 2. Oven: door seal
-function sealPip() {
+function sealPip(TT) {
   const N = 44, S = { step: 0, peel: null, px: 0, py: 0, gone: 0, done: Array(N).fill(0), drag: false, fx: 0, fy: 0, R: null, t: 0 };
   const geo = R => ({ x: R.w * .15, y: R.h * .1, w: R.w * .7, h: R.h * .66 });
   const pts = q => { const out = [], per = 2 * (q.w + q.h); for (let k = 0; k < N; k++) { let d = per * k / N; if (d < q.w) out.push({ x: q.x + d, y: q.y }); else if ((d -= q.w) < q.h) out.push({ x: q.x + q.w, y: q.y + d }); else if ((d -= q.h) < q.w) out.push({ x: q.x + q.w - d, y: q.y + q.h }); else { d -= q.w; out.push({ x: q.x, y: q.y + q.h - d }); } } return out; };
   const mark = (p, q) => pts(q).forEach((a, k) => { if (Math.hypot(p.x - a.x, p.y - a.y) < 28) S.done[k] = 1; });
   return {
-    draw(dt) { S.t += dt; const R = S.R = pip('Oven 1 · Service: door seal'), q = geo(R), P = pts(q);
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || 'Oven 1 · Service: door seal'), q = geo(R), P = pts(q);
       metal(0, 0, R.w, R.h, '#59626b', '#2a3037'); brushed(R.w, R.h); g.fillStyle = '#0b0d0f'; rr(q.x + 14, q.y + 14, q.w - 28, q.h - 28, 8); g.fill();
       const gl = g.createLinearGradient(q.x, q.y, q.x + q.w, q.y + q.h); gl.addColorStop(0, 'rgba(255,150,60,.16)'); gl.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = gl; rr(q.x + 14, q.y + 14, q.w - 28, q.h - 28, 8); g.fill();
       g.strokeStyle = '#15181b'; g.lineWidth = 14; g.lineJoin = 'round'; rr(q.x, q.y, q.w, q.h, 10); g.stroke();
@@ -451,11 +455,11 @@ function sealPip() {
 }
 
 // 3. Galley plant: grease filter
-function scrubPip() {
+function scrubPip(TT) {
   const CX = 12, CY = 8, S = { grime: [...Array(CX * CY)].map(() => rnd(.6, 1)), drag: false, x: 0, y: 0, R: null, t: 0, left: 1 };
   const geo = R => ({ x: R.w * .07, y: R.h * .08, w: R.w * .86, h: R.h * .66 });
   return {
-    draw(dt) { S.t += dt; const R = S.R = pip('Galley plant · Service: grease filter'), q = geo(R), cw = q.w / CX, chh = q.h / CY;
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || 'Galley plant · Service: grease filter'), q = geo(R), cw = q.w / CX, chh = q.h / CY;
       metal(0, 0, R.w, R.h, '#4a535c', '#20262c'); brushed(R.w, R.h);
       g.save(); rr(q.x, q.y, q.w, q.h, 8); g.clip(); metal(q.x, q.y, q.w, q.h, '#cfd6dc', '#8f9aa4'); g.strokeStyle = 'rgba(40,50,60,.55)'; g.lineWidth = 1.5; for (let k = -CY * 2; k < CX * 2; k++) { g.beginPath(); g.moveTo(q.x + k * cw * .5, q.y); g.lineTo(q.x + k * cw * .5 + q.h, q.y + q.h); g.stroke(); g.beginPath(); g.moveTo(q.x + k * cw * .5 + q.h, q.y); g.lineTo(q.x + k * cw * .5, q.y + q.h); g.stroke(); }
       S.grime.forEach((a, c) => { if (a <= .02) return; const x = q.x + (c % CX + .5) * cw, y = q.y + ((c / CX | 0) + .5) * chh; g.fillStyle = 'rgba(' + (88 + c % 5 * 6) + ',' + (56 + c % 3 * 5) + ',22,' + a * .9 + ')'; g.beginPath(); g.ellipse(x + (c * 7 % 5) - 2, y + (c * 3 % 5) - 2, cw * .78, chh * .78, c, 0, TAU); g.fill(); });
@@ -472,7 +476,7 @@ function scrubPip() {
 }
 
 // 4. Washer: pump
-function pumpPip() {
+function pumpPip(TT) {
   const S = { step: 0, on: [true, true], hg: -1, hx: 0, hy: 0, old: { grab: null, dx: 0, dy: 0, gone: 0 }, nw: { grab: false, x: 0, y: 0, in: false }, flow: 0, R: null, t: 0 };
   const geo = R => { const c = { x: R.w * .5, y: R.h * .4 }, pw = R.w * .32, ph = R.h * .24; return { c, pw, ph, ports: [{ x: c.x - pw / 2 - 12, y: c.y }, { x: c.x + pw / 2 + 12, y: c.y }], anch: [{ x: 0, y: R.h * .12 }, { x: R.w, y: R.h * .12 }], park: [{ x: R.w * .12, y: R.h * .66 }, { x: R.w * .88, y: R.h * .66 }], tray: { x: R.w * .5, y: R.h * .87 } }; };
   function pump(cx, cy, w, h, old) { g.save(); shadowOn(12, 6); const gr = g.createLinearGradient(0, cy - h / 2, 0, cy + h / 2); if (old) { gr.addColorStop(0, '#9a7a5a'); gr.addColorStop(.5, '#6b4f38'); gr.addColorStop(1, '#3a2a1e'); } else { gr.addColorStop(0, '#9fc3dd'); gr.addColorStop(.5, '#4f7fa3'); gr.addColorStop(1, '#274761'); } g.fillStyle = gr; rr(cx - w / 2, cy - h / 2, w, h, h * .28); g.fill(); g.restore();
@@ -480,7 +484,7 @@ function pumpPip() {
     g.fillStyle = 'rgba(255,255,255,.25)'; rr(cx - w / 2 + 6, cy - h / 2 + 5, w - 12, h * .16, 4); g.fill(); if (old) { g.fillStyle = 'rgba(180,90,30,.5)'; g.beginPath(); g.ellipse(cx + w * .2, cy + h * .2, w * .14, h * .12, .5, 0, TAU); g.fill(); } }
   const endOf = (k, q) => S.hg === k ? { x: S.hx, y: S.hy } : S.on[k] ? q.ports[k] : q.park[k];
   return {
-    draw(dt) { S.t += dt; const R = S.R = pip('Washer 2 · Repair: pump'), q = geo(R);
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || 'Washer 2 · Repair: pump'), q = geo(R);
       metal(0, 0, R.w, R.h, '#e4e8eb', '#aab2b9'); g.fillStyle = 'rgba(0,0,0,.4)'; rr(R.w * .06, R.h * .2, R.w * .88, R.h * .56, 12); g.fill();
       if (S.flow) S.flow += dt;
       if (S.old.gone < 1) { g.save(); g.translate(S.old.dx, S.old.dy + S.old.gone * R.h); g.globalAlpha = 1 - S.old.gone; pump(q.c.x, q.c.y, q.pw, q.ph, true); g.restore(); if (S.old.gone > 0) { S.old.gone += dt * 2.5; if (S.old.gone >= 1) S.step = 2; } }
@@ -504,7 +508,7 @@ function pumpPip() {
 }
 
 // 5. Grow lights: lamp
-function lampPip() {
+function lampPip(TT) {
   const S = { step: 0, tw: 1, twa: 1, sw: null, old: { dy: 0, gone: 0, grab: null }, nw: { grab: false, x: 0, y: 0, in: false }, lit: 0, R: null, t: 0 };
   const geo = R => ({ x0: R.w * .12, x1: R.w * .88, y: R.h * .26, tray: { x: R.w * .5, y: R.h * .88 } });
   function tube(x0, x1, y, kind, tw, lit) { const hh = 13; g.save(); if (lit > 0) { g.shadowColor = 'rgba(255,90,220,' + lit + ')'; g.shadowBlur = 34; } else shadowOn(8, 4);
@@ -512,7 +516,7 @@ function lampPip() {
     if (kind === 'old') { g.fillStyle = 'rgba(20,15,10,.6)'; rr(x0 + 14, y - hh, 34, hh * 2, 6); g.fill(); rr(x1 - 48, y - hh, 34, hh * 2, 6); g.fill(); }
     [x0, x1 - 16].forEach(x => { metal(x, y - hh - 1, 16, hh * 2 + 2, '#dfe5ea', '#6b757f'); g.save(); g.translate(x + 8, y); g.rotate((1 - tw) * Math.PI / 2); g.fillStyle = '#20262c'; g.fillRect(-1.5, -hh + 2, 3, hh * 2 - 4); g.restore(); }); }
   return {
-    draw(dt) { S.t += dt; S.twa = lerp(S.twa, S.tw, Math.min(1, dt * 10)); const R = S.R = pip('Grow lights · Service: lamp'), q = geo(R);
+    draw(dt) { S.t += dt; S.twa = lerp(S.twa, S.tw, Math.min(1, dt * 10)); const R = S.R = pip(TT || 'Grow lights · Service: lamp'), q = geo(R);
       metal(0, 0, R.w, R.h, '#27322b', '#131a16'); if (S.nw.in && S.tw === 1) S.lit = Math.min(1, S.lit + dt * 1.4);
       if (S.lit > 0) { const cone = g.createLinearGradient(0, q.y, 0, R.h * .72); cone.addColorStop(0, 'rgba(255,110,225,' + .45 * S.lit + ')'); cone.addColorStop(1, 'rgba(255,110,225,0)'); g.fillStyle = cone; g.beginPath(); g.moveTo(q.x0, q.y); g.lineTo(q.x1, q.y); g.lineTo(R.w, R.h * .72); g.lineTo(0, R.h * .72); g.closePath(); g.fill(); }
       metal(q.x0 - 14, q.y - 34, q.x1 - q.x0 + 28, 20, '#8c96a0', '#4b545c'); g.fillStyle = '#3a4249'; g.fillRect(q.x0 - 6, q.y - 16, 12, 30); g.fillRect(q.x1 - 6, q.y - 16, 12, 30);
@@ -533,14 +537,14 @@ function lampPip() {
 }
 
 // 6. Air scrubber: filter cartridge
-function filterPip() {
+function filterPip(TT) {
   const S = { step: 0, latch: [1, 1], la: [1, 1], old: { grab: null, dx: 0, gone: 0 }, nw: { grab: false, x: 0, y: 0, in: false }, air: 0, R: null, t: 0 };
   const geo = R => ({ x: R.w * .1, y: R.h * .22, w: R.w * .62, h: R.h * .44, latch: [{ x: R.w * .22, y: R.h * .13 }, { x: R.w * .6, y: R.h * .13 }], tray: { x: R.w * .86, y: R.h * .5 } });
   function cart(x, y, w, h, dirty) { g.save(); shadowOn(10, 5); g.fillStyle = dirty ? '#5d564c' : '#e9eef2'; rr(x, y, w, h, 6); g.fill(); g.restore(); const n = Math.max(6, Math.round(w / 9)); for (let k = 0; k < n; k++) { const xx = x + 6 + k * (w - 12) / n; g.fillStyle = dirty ? (k % 2 ? '#4a443c' : '#6e665a') : (k % 2 ? '#c5d3de' : '#f7fafc'); g.fillRect(xx, y + 6, (w - 12) / n, h - 12); }
     if (dirty) { g.fillStyle = 'rgba(40,34,28,.55)'; for (let k = 0; k < 26; k++) { g.beginPath(); g.arc(x + 8 + (k * 53) % (w - 16), y + 8 + (k * 31) % (h - 16), 3 + k % 4, 0, TAU); g.fill(); } }
     g.strokeStyle = dirty ? '#2f2b26' : '#7f8c97'; g.lineWidth = 4; rr(x, y, w, h, 6); g.stroke(); }
   return {
-    draw(dt) { S.t += dt; const R = S.R = pip('Air scrubber · Service: filter'), q = geo(R);
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || 'Air scrubber · Service: filter'), q = geo(R);
       metal(0, 0, R.w, R.h, '#5b6772', '#2a3138'); brushed(R.w, R.h); g.fillStyle = '#0c0f12'; rr(q.x - 6, q.y - 6, q.w + 12 + R.w * .3, q.h + 12, 8); g.fill();
       if (S.old.gone < 1) { g.save(); g.translate(S.old.dx + S.old.gone * R.w, 0); cart(q.x, q.y, q.w, q.h, true); g.restore(); if (S.old.gone > 0) { S.old.gone += dt * 2.5; if (S.old.gone >= 1) S.step = 2; } }
       if (S.nw.in) cart(q.x, q.y, q.w, q.h, false);
@@ -560,11 +564,11 @@ function filterPip() {
 }
 
 // 7. Cold store chiller: recharge
-function chargePip() {
+function chargePip(TT) {
   const S = { v: .16, hold: false, stable: 0, vent: 0, won: false, R: null, t: 0 };
   const geo = R => ({ c: { x: R.w * .5, y: R.h * .36 }, r: R.w * .27, b: { x: R.w * .5, y: R.h * .83, r: R.w * .11 } });
   return {
-    draw(dt) { S.t += dt; const R = S.R = pip('Cold store chiller · Repair: recharge'), q = geo(R);
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || 'Cold store chiller · Repair: recharge'), q = geo(R);
       if (!S.won) { if (S.vent > 0) { S.vent -= dt * 1.2; S.v = Math.max(.3, S.v - dt * .9); S.hold = false; } else if (S.hold) { S.v += dt * (.16 + .5 * S.v); if (S.v > .9) S.vent = 1; } else S.v = Math.max(0, S.v - dt * .01);
         const inb = S.v > .6 && S.v < .76; S.stable = inb && !S.hold ? S.stable + dt : 0; if (S.stable > .9) { S.won = true; finish('Charged to the mark and holding pressure.'); } }
       metal(0, 0, R.w, R.h, '#dfe7ee', '#9fb0bd'); brushed(R.w, R.h); g.fillStyle = 'rgba(255,255,255,.7)'; for (let k = 0; k < 40; k++) { g.beginPath(); g.arc((k * 67) % R.w, (k * 29) % (R.h * .14), 2 + k % 3, 0, TAU); g.fill(); }
@@ -580,12 +584,12 @@ function chargePip() {
 }
 
 // 8. Water filter bank: cartridge (unscrew the bowl)
-function bowlPip() {
+function bowlPip(TT) {
   const S = { step: 0, acc: 0, last: null, off: 0, old: { grab: null, dx: 0, dy: 0, gone: 0 }, nw: { grab: false, x: 0, y: 0, in: false }, R: null, t: 0, water: 0 }, NEED = Math.PI * 3;
   const geo = R => ({ c: { x: R.w * .46, y: R.h * .42 }, r: R.w * .26, tray: { x: R.w * .86, y: R.h * .84 } });
   function disc(x, y, r, dirty) { g.save(); shadowOn(8, 4); const gr = g.createRadialGradient(x - r * .3, y - r * .3, r * .1, x, y, r); if (dirty) { gr.addColorStop(0, '#8b6f4a'); gr.addColorStop(1, '#3f2e1c'); } else { gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#c4d2dc'); } g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.restore(); g.strokeStyle = dirty ? 'rgba(30,20,10,.5)' : 'rgba(110,130,150,.5)'; g.lineWidth = 1.5; for (let k = 2; k < 6; k++) { g.beginPath(); g.arc(x, y, r * k / 6, 0, TAU); g.stroke(); } g.fillStyle = '#10151a'; g.beginPath(); g.arc(x, y, r * .2, 0, TAU); g.fill(); }
   return {
-    draw(dt) { S.t += dt; const R = S.R = pip('Water filter bank · Service: cartridge'), q = geo(R), prog = clamp(Math.abs(S.acc) / NEED, 0, 1);
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || 'Water filter bank · Service: cartridge'), q = geo(R), prog = clamp(Math.abs(S.acc) / NEED, 0, 1);
       metal(0, 0, R.w, R.h, '#3d4a57', '#1a222a'); brushed(R.w, R.h);
       metal(0, q.c.y - 16, R.w, 32, '#b9c4cd', '#5f6b76'); g.fillStyle = '#10151a'; g.beginPath(); g.arc(q.c.x, q.c.y, q.r * 1.06, 0, TAU); g.fill();
       const loose = S.step === 0 ? prog : S.step === 3 ? 1 - prog : S.step === 4 ? 0 : 1; S.off = lerp(S.off, S.step === 1 || S.step === 2 ? 1 : 0, Math.min(1, dt * 6));
@@ -612,12 +616,12 @@ function bowlPip() {
 }
 
 // 9. Main fan: grease the bearing
-function greasePip() {
+function greasePip(TT) {
   const S = { fill: .15, fa: .15, over: 0, shake: 0, spin: 0, sp: 0, kick: 0, won: false, R: null, t: 0 };
   const geo = R => ({ c: { x: R.w * .4, y: R.h * .4 }, ro: R.w * .3, ri: R.w * .13, pb: { x: R.w * .86, y: R.h * .3, r: 30 }, cb: { x: R.w * .2, y: R.h * .8, w: R.w * .6, h: 42 }, lv: { x: R.w * .86, y: R.h * .46, w: 16, h: R.h * .3 } });
   return {
     draw(dt) { S.t += dt; S.fa = lerp(S.fa, S.fill, Math.min(1, dt * 8)); S.over = Math.max(0, S.over - dt * .8); S.shake = Math.max(0, S.shake - dt * 3); S.kick = Math.max(0, S.kick - dt * 5); if (S.won) { S.sp = Math.min(9, S.sp + dt * 6); } S.spin += S.sp * dt;
-      const R = S.R = pip('Main fan · Service: bearing'), q = geo(R), c = q.c, mid = (q.ro + q.ri) / 2;
+      const R = S.R = pip(TT || 'Main fan · Service: bearing'), q = geo(R), c = q.c, mid = (q.ro + q.ri) / 2;
       metal(0, 0, R.w, R.h, '#4b5560', '#1f262d'); brushed(R.w, R.h);
       g.save(); shadowOn(14, 6); let gr = g.createRadialGradient(c.x - q.ro * .3, c.y - q.ro * .3, q.ro * .2, c.x, c.y, q.ro * 1.12); gr.addColorStop(0, '#eef2f5'); gr.addColorStop(1, '#6b757f'); g.fillStyle = gr; g.beginPath(); g.arc(c.x, c.y, q.ro * 1.12, 0, TAU); g.fill(); g.restore();
       g.fillStyle = '#14191e'; g.beginPath(); g.arc(c.x, c.y, q.ro, 0, TAU); g.fill();
@@ -638,13 +642,13 @@ function greasePip() {
 }
 
 // 10. Rounds: read the panel
-function roundsPip() {
+function roundsPip(TT) {
   const names = ['AIR FLOW', 'COOLANT', 'LINE', 'DRAW'], S = { k: 0, d: null, shake: 0, ok: 0, R: null, t: 0 };
   function deal() { const bad = Math.random() * 4 | 0; S.d = names.map((n, i) => { const b0 = rnd(.3, .5), b1 = b0 + rnd(.2, .28), out = Math.random() < .5 ? b0 - rnd(.1, .2) : b1 + rnd(.1, .18); return { n, b0, b1, v: i === bad ? clamp(out, .03, .97) : rnd(b0 + .04, b1 - .04), bad: i === bad, f: rnd(5, 11) }; }); }
   deal();
   const geo = R => { const r = Math.min(R.w * .2, R.h * .19); return { r, cs: [[.27, .27], [.73, .27], [.27, .68], [.73, .68]].map(([u, v]) => ({ x: R.w * u, y: R.h * v })) }; };
   return {
-    draw(dt) { S.t += dt; S.shake = Math.max(0, S.shake - dt * 3); S.ok = Math.max(0, S.ok - dt * 2); const R = S.R = pip('Rounds · Works panel, Deck 5'), q = geo(R);
+    draw(dt) { S.t += dt; S.shake = Math.max(0, S.shake - dt * 3); S.ok = Math.max(0, S.ok - dt * 2); const R = S.R = pip(TT || 'Rounds · Works panel, Deck 5'), q = geo(R);
       metal(0, 0, R.w, R.h, '#2f3a36', '#151c1a'); brushed(R.w, R.h);
       q.cs.forEach((c, i) => { const d = S.d[i], sx = d.shakeMe ? (Math.random() - .5) * S.shake * 10 : 0; dial({ x: c.x + sx, y: c.y }, q.r, d.v + Math.sin(S.t * d.f + i) * .012, d.b0, d.b1, d.n); });
       for (let k = 0; k < 3; k++) { g.fillStyle = k < S.k ? '#4cc3b5' : '#0c1116'; g.beginPath(); g.arc(R.w / 2 + (k - 1) * 22, R.h * .93, 7, 0, TAU); g.fill(); g.strokeStyle = 'rgba(150,200,196,.5)'; g.lineWidth = 1.5; g.stroke(); }
@@ -656,37 +660,444 @@ function roundsPip() {
   };
 }
 
+// =====================================================================
+// Weeks 1 and 2: the rest (all picture-in-picture)
+// =====================================================================
+const OLD = () => ({ grab: null, dx: 0, dy: 0, gone: 0 }), NEW = () => ({ grab: false, x: 0, y: 0, in: false });
+function oldMove(o, p, need) { if (o.grab && !o.gone) { o.dx = p.x - o.grab.x; o.dy = p.y - o.grab.y; if (Math.hypot(o.dx, o.dy) > (need || 80)) { o.gone = .01; o.grab = null; } } }
+function oldUp(o) { if (o.grab) { o.grab = null; o.dx = o.dy = 0; } }
+function oldTick(o, dt) { if (o.gone > 0 && o.gone < 1) { o.gone = Math.min(1, o.gone + dt * 2.5); return o.gone >= 1; } return false; }
+function oldDraw(o, R, fn) { if (o.gone >= 1) return; g.save(); g.translate(o.dx, o.dy + o.gone * R.h); g.globalAlpha = 1 - o.gone; fn(); g.restore(); }
+function circ(S, p, c) { const a = Math.atan2(p.y - c.y, p.x - c.x); if (S.last == null) { S.last = a; return 0; } let d = a - S.last; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; S.last = a; return d; }
+function pbar(x, y, w, v) { g.fillStyle = '#0c1116'; rr(x, y, w, 10, 5); g.fill(); if (v > .01) { g.fillStyle = '#4cc3b5'; rr(x, y, w * clamp(v, 0, 1), 10, 5); g.fill(); } }
+function rbtn(b, label, down, c0, c1, ink) { g.save(); shadowOn(10, down ? 2 : 5); const gr = g.createRadialGradient(b.x - b.r * .3, b.y - b.r * .35, 2, b.x, b.y, b.r); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.beginPath(); g.arc(b.x, b.y + (down ? 3 : 0), b.r, 0, TAU); g.fill(); g.restore(); text(label, b.x, b.y + (down ? 3 : 0), '700 ' + (label.length > 2 ? 11 : 22) + 'px ' + FONT, ink || '#fff'); }
+const near = (p, b, r) => Math.hypot(p.x - b.x, p.y - b.y) < r;
+
+// valve: ratchet the two union nuts
+function valvePip(TT) {
+  const S = { step: 0, nut: [1, 1], sel: -1, lx: 0, ang: 0, old: OLD(), nw: NEW(), flow: 0, R: null, t: 0 };
+  const geo = R => ({ c: { x: R.w * .5, y: R.h * .4 }, nx: [R.w * .27, R.w * .73], tray: { x: R.w * .5, y: R.h * .86 } });
+  function body(x, y, old) { g.save(); shadowOn(10, 5); const gr = g.createLinearGradient(0, y - 32, 0, y + 32); if (old) { gr.addColorStop(0, '#8d916c'); gr.addColorStop(1, '#3d4733'); } else { gr.addColorStop(0, '#ffe08a'); gr.addColorStop(1, '#a8781c'); } g.fillStyle = gr; rr(x - 46, y - 28, 92, 56, 10); g.fill(); g.restore();
+    g.fillStyle = old ? '#55603f' : '#c99a2e'; g.fillRect(x - 7, y - 54, 14, 28); g.save(); shadowOn(6, 3); g.fillStyle = '#c0392b'; rr(x - 34, y - 66, 68, 14, 7); g.fill(); g.restore(); if (old) { g.fillStyle = 'rgba(90,200,160,.5)'; g.beginPath(); g.ellipse(x + 18, y + 8, 16, 9, .4, 0, TAU); g.fill(); } }
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || 'Washer 1 · Repair: inlet valve'), q = geo(R);
+      metal(0, 0, R.w, R.h, '#566472', '#232b33'); brushed(R.w, R.h); if (oldTick(S.old, dt)) S.step = 2; if (S.flow) S.flow += dt;
+      metal(0, q.c.y - 15, q.nx[0] + 6, 30, '#c3ccd4', '#67727c'); metal(q.nx[1] - 6, q.c.y - 15, R.w, 30, '#c3ccd4', '#67727c');
+      if (S.flow) { g.strokeStyle = 'rgba(120,200,255,.85)'; g.lineWidth = 5; g.setLineDash([12, 14]); g.lineDashOffset = -S.flow * 90; g.beginPath(); g.moveTo(0, q.c.y); g.lineTo(R.w, q.c.y); g.stroke(); g.setLineDash([]); }
+      oldDraw(S.old, R, () => body(q.c.x, q.c.y, true)); if (S.nw.in) body(q.c.x, q.c.y, false);
+      if (S.step === 0 && !S.old.gone) { g.fillStyle = 'rgba(120,200,255,.9)'; const dy = (S.t * 90) % 70; g.beginPath(); g.ellipse(q.c.x + 18, q.c.y + 30 + dy, 3, 5, 0, 0, TAU); g.fill(); }
+      q.nx.forEach((x, k) => { const off = (1 - S.nut[k]) * 16 * (k ? 1 : -1); metal(x + off - 15, q.c.y - 25, 30, 50, '#e6ebef', '#77828c'); g.fillStyle = 'rgba(0,0,0,.25)'; for (let j = 0; j < 3; j++) g.fillRect(x + off - 15, q.c.y - 13 + j * 12, 30, 2);
+        if (S.sel === k) { g.save(); g.translate(x + off, q.c.y); g.rotate(S.ang * .6); g.strokeStyle = '#2b3238'; g.lineWidth = 12; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, -24); g.lineTo(0, -R.h * .3); g.stroke(); g.strokeStyle = '#8f9aa4'; g.lineWidth = 6; g.stroke(); g.restore(); }
+        pbar(x - 24, q.c.y + 36, 48, S.step === 0 ? 1 - S.nut[k] : S.step === 3 ? S.nut[k] : S.step > 3 ? 1 : 0); });
+      if (S.step === 2 && !S.nw.in) { const x = S.nw.grab ? S.nw.x : q.tray.x, y = S.nw.grab ? S.nw.y : q.tray.y + 14; body(x, y, false); if (!S.nw.grab) trayLabel('NEW VALVE', R.w * .16, q.tray.y); }
+      g.restore(); hint(S.flow ? '<b>No more drip.</b>' : ['<b>Swipe left</b> across each nut, again and again, to ratchet it loose.', '<b>Drag</b> the weeping valve out of the line.', '<b>Drag</b> the new valve into the gap.', '<b>Swipe right</b> across each nut to ratchet it tight.'][S.step]); },
+    down(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R), k = q.nx.findIndex(x => Math.abs(p.x - x) < 46 && Math.abs(p.y - q.c.y) < R.h * .36);
+      if ((S.step === 0 || S.step === 3) && k >= 0) { S.sel = k; S.lx = p.x; S.ang = 0; } else if (S.step === 1 && near(p, q.c, 60)) S.old.grab = p; else if (S.step === 2 && near(p, q.tray, 80)) { S.nw.grab = true; S.nw.x = p.x; S.nw.y = p.y; } },
+    move(p0) { const R = S.R; if (!R) return; const p = inR(p0, R);
+      if (S.sel >= 0) { const dx = p.x - S.lx; S.lx = p.x; S.ang = clamp(S.ang + dx / 40, -1, 1); const k = S.sel; if (S.step === 0 && dx < 0) S.nut[k] = Math.max(0, S.nut[k] + dx / 230); if (S.step === 3 && dx > 0) S.nut[k] = Math.min(1, S.nut[k] + dx / 230);
+        if (S.step === 0 && S.nut[0] <= 0 && S.nut[1] <= 0) { S.step = 1; S.sel = -1; } if (S.step === 3 && S.nut[0] >= 1 && S.nut[1] >= 1) { S.step = 4; S.sel = -1; S.flow = .01; finish('New valve in the line, both nuts tight.'); } }
+      oldMove(S.old, p); if (S.nw.grab) { S.nw.x = p.x; S.nw.y = p.y; } },
+    up() { const R = S.R; if (!R) return; const q = geo(R); S.sel = -1; oldUp(S.old); if (S.nw.grab) { S.nw.grab = false; if (near(S.nw, q.c, 70)) { S.nw.in = true; S.step = 3; } } }
+  };
+}
+
+// breakers: reset a tripped one, or replace a burnt one (main off first)
+function breakerPip(TT, mode) {
+  const N = 8, bad = Math.random() * N | 0, names = ['LIFT', 'LIGHTS A', 'LIGHTS B', 'GALLEY', 'LAUNDRY', 'DOCK', 'FANS', 'SPARE'];
+  const S = { step: 0, main: 1, st: Array(N).fill(1), old: OLD(), nw: NEW(), spark: 0, R: null, t: 0 }; if (mode === 'reset') S.st[bad] = .5;
+  const geo = R => ({ bw: R.w * .15, bh: R.h * .2, at: k => ({ x: R.w * (.14 + (k % 4) * .24), y: R.h * (.4 + (k / 4 | 0) * .27) }), main: { x: R.w * .5, y: R.h * .13, w: R.w * .34, h: R.h * .12 }, tray: { x: R.w * .86, y: R.h * .13 } });
+  function brk(x, y, w, h, st, burnt, live) { g.save(); shadowOn(8, 4); g.fillStyle = burnt ? '#3a2f28' : '#2a3036'; rr(x - w / 2, y - h / 2, w, h, 6); g.fill(); g.restore(); g.fillStyle = '#0c0f12'; rr(x - w * .22, y - h * .3, w * .44, h * .6, 4); g.fill();
+    const ty = y + h * (.18 - st * .36); g.save(); shadowOn(4, 2); g.fillStyle = st === .5 ? '#ffb347' : st ? '#e8eef0' : '#8d969e'; rr(x - w * .17, ty - h * .1, w * .34, h * .2, 3); g.fill(); g.restore();
+    g.fillStyle = live && st === 1 ? '#5dff8a' : '#253b33'; g.beginPath(); g.arc(x + w * .34, y - h * .38, 3.5, 0, TAU); g.fill(); if (burnt) { g.fillStyle = 'rgba(15,8,4,.75)'; g.beginPath(); g.ellipse(x - 4, y - h * .2, w * .4, h * .18, .3, 0, TAU); g.fill(); } }
+  return {
+    draw(dt) { S.t += dt; S.spark = Math.max(0, S.spark - dt * 3); const R = S.R = pip(TT || (mode === 'reset' ? 'Light relays · Small fault: tripped breaker' : 'Main lift · Repair: breaker')), q = geo(R);
+      metal(0, 0, R.w, R.h, '#aab2b9', '#6d7780'); brushed(R.w, R.h); if (oldTick(S.old, dt)) S.step = 2;
+      for (let k = 0; k < N; k++) { const a = q.at(k); text(names[k], a.x, a.y + q.bh / 2 + 11, '600 9px ' + FONT, '#20262c'); if (mode !== 'reset' && k === bad) { g.fillStyle = '#14181c'; rr(a.x - q.bw / 2, a.y - q.bh / 2, q.bw, q.bh, 6); g.fill(); if (S.nw.in) brk(a.x, a.y, q.bw, q.bh, S.main, false, S.main); else oldDraw(S.old, R, () => brk(a.x, a.y, q.bw, q.bh, 0, true, false)); } else brk(a.x, a.y, q.bw, q.bh, S.st[k] === 1 ? S.main && 1 : S.st[k], false, S.main); }
+      if (mode !== 'reset') { const m = q.main; g.save(); shadowOn(10, 5); g.fillStyle = '#20262c'; rr(m.x - m.w / 2, m.y - m.h / 2, m.w, m.h, 8); g.fill(); g.restore(); g.save(); shadowOn(5, 2); g.fillStyle = S.main ? '#c0392b' : '#5a6068'; rr(m.x + (S.main ? 4 : -m.w / 2 + 4), m.y - m.h / 2 + 4, m.w / 2 - 8, m.h - 8, 6); g.fill(); g.restore(); text(S.main ? 'MAIN ON' : 'MAIN OFF', m.x + (S.main ? -m.w / 4 : m.w / 4), m.y, '700 10px ' + FONT, '#e8eef0');
+        if (S.step === 2 && !S.nw.in) { const x = S.nw.grab ? S.nw.x : q.tray.x, y = S.nw.grab ? S.nw.y : q.tray.y; brk(x, y, q.bw, q.bh, 0, false, false); if (!S.nw.grab) trayLabel('NEW', q.tray.x, q.tray.y + q.bh / 2 + 10); } }
+      if (S.spark > 0) { const a = q.at(bad); g.strokeStyle = 'rgba(255,240,150,' + S.spark + ')'; g.lineWidth = 3; for (let k = 0; k < 7; k++) { const t = k * .9 + S.t * 20; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(a.x + Math.cos(t) * 40, a.y + Math.sin(t) * 40); g.stroke(); } }
+      g.restore(); hint(mode === 'reset' ? (S.st[bad] === 1 ? '<b>Lights back on.</b>' : S.st[bad] === 0 ? '<b>Tap</b> it again to switch it back on.' : '<b>Find</b> the tripped breaker (sitting halfway, amber) and <b>tap</b> it fully off.')
+        : S.spark > 0 ? '<b>Live!</b> Switch the main off before you pull a breaker.' : ['<b>Tap</b> the main switch off. Never pull a breaker live.', '<b>Drag</b> the burnt breaker out.', '<b>Drag</b> the new breaker into the gap.', '<b>Tap</b> the main switch back on.', '<b>Power restored.</b>'][S.step]); },
+    down(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R), k = [...Array(N).keys()].find(k => Math.abs(p.x - q.at(k).x) < q.bw * .7 && Math.abs(p.y - q.at(k).y) < q.bh * .65), onMain = Math.abs(p.x - q.main.x) < q.main.w / 2 + 8 && Math.abs(p.y - q.main.y) < q.main.h / 2 + 10;
+      if (mode === 'reset') { if (k === bad) { if (S.st[bad] === .5) S.st[bad] = 0; else if (S.st[bad] === 0) { S.st[bad] = 1; finish('Breaker reset.'); } } return; }
+      if (S.step === 0 && onMain) { S.main = 0; S.step = 1; } else if (S.step === 0 && k === bad) S.spark = 1; else if (S.step === 1 && k === bad) S.old.grab = p; else if (S.step === 2 && near(p, q.tray, 60)) { S.nw.grab = true; S.nw.x = p.x; S.nw.y = p.y; } else if (S.step === 3 && onMain) { S.main = 1; S.step = 4; finish('New breaker in, main back on.'); } },
+    move(p0) { if (!S.R) return; const p = inR(p0, S.R); oldMove(S.old, p, 70); if (S.nw.grab) { S.nw.x = p.x; S.nw.y = p.y; } },
+    up() { const R = S.R; if (!R) return; const q = geo(R); oldUp(S.old); if (S.nw.grab) { S.nw.grab = false; if (near(S.nw, q.at(bad), 50)) { S.nw.in = true; S.step = 3; } } }
+  };
+}
+
+// cable: pull the old run, route the new one clip by clip
+function cablePip(TT) {
+  const S = { step: 0, old: OLD(), drag: false, k: 0, x: 0, y: 0, R: null, t: 0 };
+  const pts = R => [[.08, .16], [.34, .16], [.34, .6], [.66, .6], [.66, .26], [.9, .26]].map(([u, v]) => ({ x: R.w * u, y: R.h * v }));
+  function run(P, n, col, extra) { g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); for (let k = 0; k <= n; k++) k ? g.lineTo(P[k].x, P[k].y) : g.moveTo(P[k].x, P[k].y); if (extra) g.lineTo(extra.x, extra.y); g.save(); shadowOn(6, 3); g.strokeStyle = '#14181c'; g.lineWidth = 12; g.stroke(); g.restore(); g.strokeStyle = col; g.lineWidth = 8; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 2; g.stroke(); }
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || 'Light relays · Repair: cable'), P = pts(R), last = P.length - 1;
+      metal(0, 0, R.w, R.h, '#4d5761', '#222930'); brushed(R.w, R.h); if (oldTick(S.old, dt)) S.step = 1;
+      oldDraw(S.old, R, () => { run(P, last, '#6b5a48'); g.fillStyle = 'rgba(15,8,4,.8)'; g.beginPath(); g.ellipse(P[2].x + 40, P[2].y, 16, 8, 0, 0, TAU); g.fill(); });
+      if (S.step >= 1) run(P, S.k, '#ff9f1c', S.drag ? { x: S.x, y: S.y } : null);
+      P.forEach((a, k) => { if (k === 0 || k === last) { metal(a.x - 13, a.y - 18, 26, 36, '#e6ebef', '#77828c'); g.fillStyle = '#20262c'; g.beginPath(); g.arc(a.x, a.y, 7, 0, TAU); g.fill(); } else { g.strokeStyle = '#c3ccd4'; g.lineWidth = 5; g.beginPath(); g.arc(a.x, a.y, 12, Math.PI, 0); g.stroke(); g.fillStyle = '#8f9aa4'; g.fillRect(a.x - 18, a.y - 2, 8, 6); g.fillRect(a.x + 10, a.y - 2, 8, 6); }
+        if (S.step === 1 && k === S.k + 1) { g.strokeStyle = 'rgba(76,195,181,' + (.6 + .4 * Math.sin(S.t * 6)) + ')'; g.lineWidth = 3; g.beginPath(); g.arc(a.x, a.y, 22, 0, TAU); g.stroke(); } });
+      pbar(R.w * .15, R.h * .88, R.w * .7, S.k / last); g.restore();
+      hint(S.k >= last ? '<b>Terminated.</b> The circuit is whole again.' : S.step === 0 ? '<b>Drag</b> the scorched cable out of its clips.' : '<b>Draw</b> the new cable from the left terminal through each clip in turn to the right terminal.'); },
+    down(p0) { if (!S.R) return; const p = inR(p0, S.R), P = pts(S.R); if (S.step === 0) S.old.grab = p; else if (S.k < P.length - 1 && near(p, P[S.k], 46)) { S.drag = true; S.x = p.x; S.y = p.y; } },
+    move(p0) { if (!S.R) return; const p = inR(p0, S.R), P = pts(S.R); oldMove(S.old, p); if (S.drag) { S.x = p.x; S.y = p.y; while (S.k < P.length - 1 && near(p, P[S.k + 1], 26)) S.k++; if (S.k >= P.length - 1) { S.drag = false; finish('New cable clipped in and terminated.'); } } },
+    up() { oldUp(S.old); S.drag = false; }
+  };
+}
+
+// cell: find the flat cell, fit the new one the right way round
+function cellPip(TT) {
+  const N = 4, bad = Math.random() * N | 0, lv = [...Array(N)].map((_, k) => k === bad ? .16 : rnd(.8, .95));
+  const S = { step: 0, read: -1, old: OLD(), nw: NEW(), up: false, moved: 0, shake: 0, R: null, t: 0 };
+  const geo = R => ({ w: R.w * .15, h: R.h * .4, at: k => ({ x: R.w * (.2 + k * .2), y: R.h * .44 }), tray: { x: R.w * .5, y: R.h * .88 } });
+  function cell(x, y, w, h, level, up, small) { g.save(); shadowOn(10, 5); const gr = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0); gr.addColorStop(0, '#3d6fa5'); gr.addColorStop(.5, '#6ea3d8'); gr.addColorStop(1, '#22456b'); g.fillStyle = gr; rr(x - w / 2, y - h / 2, w, h, 8); g.fill(); g.restore();
+    g.fillStyle = up ? '#c0392b' : '#14181c'; rr(x - w * .18, y - h / 2 - 8, w * .36, 10, 3); g.fill(); text(up ? '+' : '−', x, y - h / 2 + 14, '700 14px ' + FONT, '#fff');
+    if (!small) { g.fillStyle = '#0c1116'; rr(x - w * .22, y - h * .28, w * .44, h * .66, 4); g.fill(); g.fillStyle = level < .3 ? '#d9534f' : '#5dff8a'; const fh = h * .62 * level; rr(x - w * .18, y + h * .36 - fh, w * .36, fh, 3); g.fill(); } }
+  return {
+    draw(dt) { S.t += dt; S.shake = Math.max(0, S.shake - dt * 3); const R = S.R = pip(TT || 'Cart dock · Repair: cell'), q = geo(R);
+      metal(0, 0, R.w, R.h, '#3b4650', '#1a2027'); brushed(R.w, R.h); if (oldTick(S.old, dt)) S.step = 2;
+      g.fillStyle = '#05100c'; rr(R.w * .2, R.h * .05, R.w * .6, R.h * .11, 6); g.fill(); text(S.nw.in ? 'ALL CELLS 3.7 V' : S.read < 0 ? 'TAP A CELL TO READ' : 'CELL ' + (S.read + 1) + ': ' + (2.6 + lv[S.read] * 1.2).toFixed(2) + ' V', R.w * .5, R.h * .105, '600 13px ' + MONO, S.read === bad && !S.nw.in ? '#ffb347' : '#5dff8a');
+      for (let k = 0; k < N; k++) { const a = q.at(k); g.fillStyle = '#0c0f12'; rr(a.x - q.w / 2 - 4, a.y - q.h / 2 - 4, q.w + 8, q.h + 8, 8); g.fill(); if (k === bad) { if (S.nw.in) cell(a.x, a.y, q.w, q.h, .92, true); else oldDraw(S.old, R, () => cell(a.x, a.y, q.w, q.h, lv[k], true)); } else cell(a.x, a.y, q.w, q.h, lv[k], true); }
+      if (S.step === 2 && !S.nw.in) { const sx = (Math.random() - .5) * S.shake * 12, x = (S.nw.grab ? S.nw.x : q.tray.x) + sx, y = S.nw.grab ? S.nw.y : q.tray.y; cell(x, y, q.w, S.nw.grab ? q.h : q.h * .4, .92, S.up, !S.nw.grab); if (!S.nw.grab) trayLabel('NEW CELL: TAP TO TURN', R.w * .24, q.tray.y); }
+      g.restore(); hint(S.nw.in ? '<b>Dock charging again.</b>' : S.shake > 0 ? '<b>Wrong way round.</b> Tap the new cell to turn it so + is on top.' : ['<b>Tap</b> each cell to read it. Find the flat one.', '<b>Drag</b> the flat cell out.', '<b>Tap</b> the new cell to turn it + side up, then <b>drag</b> it into the gap.'][S.step]); },
+    down(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R), k = [...Array(N).keys()].find(k => Math.abs(p.x - q.at(k).x) < q.w * .65 && Math.abs(p.y - q.at(k).y) < q.h * .6);
+      if (S.step === 0 && k != null) { S.read = k; if (k === bad) S.step = 1; } else if (S.step === 1 && k === bad) S.old.grab = p; else if (S.step === 2 && near(p, q.tray, 70)) { S.nw.grab = true; S.nw.x = p.x; S.nw.y = p.y; S.moved = 0; S.sx = p.x; S.sy = p.y; } },
+    move(p0) { if (!S.R) return; const p = inR(p0, S.R); oldMove(S.old, p, 70); if (S.nw.grab) { S.nw.x = p.x; S.nw.y = p.y; S.moved = Math.max(S.moved, Math.hypot(p.x - S.sx, p.y - S.sy)); } },
+    up() { const R = S.R; if (!R) return; const q = geo(R); oldUp(S.old); if (S.nw.grab) { S.nw.grab = false; if (S.moved < 12) S.up = !S.up; else if (near(S.nw, q.at(bad), 60)) { if (S.up) { S.nw.in = true; S.step = 3; finish('Flat cell swapped, right way up.'); } else S.shake = 1; } } }
+  };
+}
+
+// signal card: copy the switch settings, then seat the card
+function cardPip(TT) {
+  const N = 5, bad = 1 + (Math.random() * 3 | 0), want = [0, 0, 0, 0].map(() => Math.random() < .5 ? 1 : 0), S = { step: 0, old: OLD(), sw: want.map(v => 1 - v), nw: NEW(), R: null, t: 0 };
+  const geo = R => ({ w: R.w * .075, h: R.h * .5, at: k => ({ x: R.w * (.1 + k * .105), y: R.h * .36 }), oldD: { x: R.w * .68, y: R.h * .2 }, newD: { x: R.w * .68, y: R.h * .5 }, tray: { x: R.w * .3, y: R.h * .86 } });
+  function card(x, y, w, h, fault, on) { g.save(); shadowOn(8, 4); metal(x - w / 2, y - h / 2, w, h, '#2e7d5b', '#174533'); g.restore(); g.fillStyle = '#d6be6e'; for (let j = 0; j < 6; j++) g.fillRect(x - w / 2 + 2, y - h * .4 + j * h * .12, w - 4, 2); g.fillStyle = '#14181c'; g.fillRect(x - w * .3, y + h * .1, w * .6, h * .2);
+    g.fillStyle = fault ? (Math.sin(S.t * 14) > 0 ? '#ff5d5d' : '#5a1b1b') : on ? '#5dff8a' : '#253b33'; g.beginPath(); g.arc(x, y - h / 2 + 9, 4, 0, TAU); g.fill(); }
+  function dips(d, v, label) { text(label, d.x + 39, d.y - 26, '600 10px ' + FONT, '#93a6ae'); g.save(); shadowOn(6, 3); g.fillStyle = '#b3261e'; rr(d.x - 8, d.y - 16, 110, 54, 6); g.fill(); g.restore(); v.forEach((b, i) => { g.fillStyle = '#3a0d0a'; rr(d.x + i * 26, d.y - 10, 18, 42, 3); g.fill(); g.fillStyle = '#fff'; rr(d.x + i * 26 + 2, d.y - 8 + (b ? 0 : 20), 14, 18, 2); g.fill(); }); }
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || 'Cold store chiller · Repair: sensor card'), q = geo(R), ok = S.sw.every((v, i) => v === want[i]);
+      metal(0, 0, R.w, R.h, '#444d57', '#1d232a'); brushed(R.w, R.h); if (oldTick(S.old, dt)) S.step = 1; g.fillStyle = '#0c0f12'; rr(R.w * .04, R.h * .07, R.w * .52, R.h * .58, 8); g.fill();
+      for (let k = 0; k < N; k++) { const a = q.at(k); if (k === bad) { if (S.nw.in) card(a.x, a.y, q.w, q.h, false, true); else { g.save(); g.translate(0, 0); oldDraw({ ...S.old, dy: Math.min(0, S.old.dy), dx: 0, gone: 0 }, R, () => { if (S.old.gone < 1) { g.globalAlpha = 1 - S.old.gone; g.translate(0, -S.old.gone * R.h * .5); card(a.x, a.y, q.w, q.h, true, false); } }); g.restore(); } } else card(a.x, a.y, q.w, q.h, false, S.nw.in || S.step === 0); }
+      if (S.step >= 1) { dips(q.oldD, want, 'OLD CARD'); dips(q.newD, S.sw, 'NEW CARD'); if (S.step === 1 && ok) S.step = 2; }
+      if (S.step >= 1 && !S.nw.in) { const x = S.nw.grab ? S.nw.x : q.tray.x, y = S.nw.grab ? S.nw.y : q.tray.y; g.save(); if (!S.nw.grab) { g.translate(x, y); g.rotate(Math.PI / 2); card(0, 0, q.w, q.h * .7, false, false); } else card(x, y, q.w, q.h, false, false); g.restore(); }
+      g.restore(); hint(S.nw.in ? '<b>Sensor reading true.</b>' : ['<b>Drag</b> the card with the flashing red light up and out.', '<b>Tap</b> the new card’s four switches until they match the old card.', '<b>Drag</b> the new card into the empty slot.'][S.step]); },
+    down(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R), a = q.at(bad);
+      if (S.step === 0 && Math.abs(p.x - a.x) < q.w && Math.abs(p.y - a.y) < q.h * .6) S.old.grab = p;
+      else if (S.step === 1) { const i = Math.floor((p.x - q.newD.x + 4) / 26); if (i >= 0 && i < 4 && Math.abs(p.y - q.newD.y - 11) < 34) S.sw[i] = 1 - S.sw[i]; }
+      else if (S.step === 2 && near(p, q.tray, 80)) { S.nw.grab = true; S.nw.x = p.x; S.nw.y = p.y; } },
+    move(p0) { if (!S.R) return; const p = inR(p0, S.R); oldMove(S.old, p, 70); if (S.nw.grab) { S.nw.x = p.x; S.nw.y = p.y; } },
+    up() { const R = S.R; if (!R) return; const q = geo(R); oldUp(S.old); if (S.nw.grab) { S.nw.grab = false; if (near(S.nw, q.at(bad), 70)) { S.nw.in = true; S.step = 3; finish('New card set to match and seated.'); } } }
+  };
+}
+
+// bearing: pull the old one off the shaft, tap the new one on square
+function bearingPip(TT) {
+  const S = { step: 0, acc: 0, last: null, nw: NEW(), seat: 0, tgt: Math.random() * 4 | 0, wrong: 0, spin: 0, R: null, t: 0 }, NEED = Math.PI * 3;
+  const geo = R => ({ c: { x: R.w * .45, y: R.h * .42 }, r: R.w * .22, tray: { x: R.w * .86, y: R.h * .84 } });
+  function ring(x, y, r, old, sq, ang) { g.save(); g.translate(x, y); g.rotate(ang || 0); g.scale(1 - (sq || 0), 1); shadowOn(12, 6); let gr = g.createRadialGradient(-r * .3, -r * .3, r * .2, 0, 0, r); gr.addColorStop(0, old ? '#b09a7a' : '#f4f7f9'); gr.addColorStop(1, old ? '#4e3f2c' : '#6b757f'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.arc(0, 0, r * .46, 0, TAU, true); g.fill(); g.shadowColor = 'transparent';
+    g.strokeStyle = 'rgba(15,20,25,.75)'; g.lineWidth = r * .2; g.beginPath(); g.arc(0, 0, r * .73, 0, TAU); g.stroke(); for (let k = 0; k < 9; k++) { const a = S.spin + k * TAU / 9; g.fillStyle = old ? '#6d5a40' : '#dfe5ea'; g.beginPath(); g.arc(Math.cos(a) * r * .73, Math.sin(a) * r * .73, r * .085, 0, TAU); g.fill(); } g.restore(); }
+  const spot = (q, k) => ({ x: q.c.x + Math.cos(k * Math.PI / 2 - Math.PI / 2) * q.r * 1.28, y: q.c.y + Math.sin(k * Math.PI / 2 - Math.PI / 2) * q.r * 1.28 });
+  return {
+    draw(dt) { S.t += dt; S.wrong = Math.max(0, S.wrong - dt * 3); if (S.step === 3) S.spin += dt * 7; const R = S.R = pip(TT || 'Washer 2 · Repair: drum bearing'), q = geo(R), prog = clamp(S.acc / NEED, 0, 1);
+      metal(0, 0, R.w, R.h, '#505a64', '#20272e'); brushed(R.w, R.h); g.fillStyle = '#10151a'; g.beginPath(); g.arc(q.c.x, q.c.y, q.r * 1.15, 0, TAU); g.fill();
+      let gr = g.createRadialGradient(q.c.x - 6, q.c.y - 6, 2, q.c.x, q.c.y, q.r * .44); gr.addColorStop(0, '#f4f7f9'); gr.addColorStop(1, '#59636c'); g.fillStyle = gr; g.beginPath(); g.arc(q.c.x, q.c.y, q.r * .44, 0, TAU); g.fill(); g.fillStyle = '#20262c'; g.fillRect(q.c.x - 4, q.c.y - q.r * .44, 8, q.r * .2);
+      if (S.step === 0) { g.save(); g.globalAlpha = 1 - prog * .9; g.translate(q.c.x, q.c.y); g.scale(1 + prog * .5, 1 + prog * .5); g.translate(-q.c.x, -q.c.y); ring(q.c.x, q.c.y, q.r, true); g.restore(); g.strokeStyle = 'rgba(12,17,22,.9)'; g.lineWidth = 8; g.beginPath(); g.arc(q.c.x, q.c.y, q.r + 26, 0, TAU); g.stroke(); g.strokeStyle = '#4cc3b5'; g.lineCap = 'round'; g.beginPath(); g.arc(q.c.x, q.c.y, q.r + 26, -Math.PI / 2, -Math.PI / 2 + TAU * prog); g.stroke(); text('↻', q.c.x + q.r + 52, q.c.y - q.r, '700 30px ' + FONT, '#e8c06a'); }
+      if (S.nw.in) ring(q.c.x, q.c.y, q.r, false, .14 * (1 - S.seat / 6), S.tgt * Math.PI / 2 + (Math.random() - .5) * S.wrong * .1);
+      if (S.step === 1 && !S.nw.in) { const x = S.nw.grab ? S.nw.x : q.tray.x, y = S.nw.grab ? S.nw.y : q.tray.y; ring(x, y, q.r * (S.nw.grab ? 1 : .5), false); if (!S.nw.grab) trayLabel('NEW', q.tray.x, q.tray.y - q.r * .5 - 12); }
+      if (S.step === 2) for (let k = 0; k < 4; k++) { const s = spot(q, k), on = k === S.tgt; g.fillStyle = on ? 'rgba(232,192,106,' + (.7 + .3 * Math.sin(S.t * 8)) + ')' : 'rgba(12,17,22,.6)'; g.beginPath(); g.arc(s.x, s.y, on ? 17 : 11, 0, TAU); g.fill(); }
+      pbar(R.w * .15, R.h * .9, R.w * .55, S.step === 0 ? prog : S.step >= 2 ? S.seat / 6 : 0); g.restore();
+      hint(['<b>Circle clockwise</b> round the bearing to wind the puller and draw it off the shaft.', '<b>Drag</b> the new bearing onto the shaft.', '<b>Tap</b> the glowing spot each time to drive it on square.', '<b>Runs true.</b>'][S.step]); },
+    down(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R); if (S.step === 0) S.last = null, circ(S, p, q.c); else if (S.step === 1 && near(p, q.tray, 70)) { S.nw.grab = true; S.nw.x = p.x; S.nw.y = p.y; }
+      else if (S.step === 2) { const k = [0, 1, 2, 3].find(k => near(p, spot(q, k), 30)); if (k === S.tgt) { S.seat++; S.tgt = (S.tgt + 1 + (Math.random() * 3 | 0)) % 4; if (S.seat >= 6) { S.step = 3; finish('New bearing seated square and spinning.'); } } else if (k != null) S.wrong = 1; } },
+    move(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R); if (S.step === 0 && S.last != null) { S.acc = Math.max(0, S.acc + circ(S, p, q.c)); if (S.acc >= NEED) { S.step = 1; S.last = null; } } if (S.nw.grab) { S.nw.x = p.x; S.nw.y = p.y; } },
+    up() { const R = S.R; if (!R) return; const q = geo(R); S.last = null; if (S.nw.grab) { S.nw.grab = false; if (near(S.nw, q.c, q.r)) { S.nw.in = true; S.step = 2; } } }
+  };
+}
+
+// calibrate: bring the reading onto the reference at two points
+function calibratePip(TT, unit) {
+  const refs = [20, 180], S = { stage: 0, off: [0, 1].map(() => (Math.random() < .5 ? -1 : 1) * rnd(2, 5)), dir: 0, hd: 0, shake: 0, R: null, t: 0 }; unit = unit || '°C';
+  const geo = R => ({ d: { x: R.w * .08, y: R.h * .07, w: R.w * .84, h: R.h * .36 }, minus: { x: R.w * .2, y: R.h * .66, r: 30 }, plus: { x: R.w * .8, y: R.h * .66, r: 30 }, set: { x: R.w * .5, y: R.h * .66, r: 38 } });
+  return {
+    draw(dt) { S.t += dt; S.shake = Math.max(0, S.shake - dt * 3); const R = S.R = pip(TT || 'Oven 1 · Chore: calibrate'), q = geo(R), st = Math.min(S.stage, 1);
+      if (S.dir && S.stage < 2) { S.hd += dt; S.off[st] += S.dir * dt * (.5 + S.hd * 2.5); }
+      metal(0, 0, R.w, R.h, '#3f474f', '#1b1f24'); brushed(R.w, R.h); g.fillStyle = '#05100c'; rr(q.d.x, q.d.y, q.d.w, q.d.h, 10); g.fill();
+      const err = S.stage < 2 ? S.off[st] : 0, ok = Math.abs(err) < .15, sx = (Math.random() - .5) * S.shake * 10;
+      text('TEST BLOCK', q.d.x + 14, q.d.y + 18, '600 11px ' + MONO, '#ffb347', 'left'); text(refs[st].toFixed(1) + ' ' + unit, q.d.x + q.d.w - 14, q.d.y + 18, '600 13px ' + MONO, '#ffb347', 'right');
+      g.save(); g.shadowColor = '#5dff8a'; g.shadowBlur = 12; text((refs[st] + err + (S.stage < 2 ? Math.sin(S.t * 9) * .02 : 0)).toFixed(1), q.d.x + q.d.w / 2 + sx, q.d.y + q.d.h * .58, '700 46px ' + MONO, ok ? '#e6ffe9' : '#5dff8a'); g.restore();
+      text(S.stage > 1 ? 'CALIBRATED' : (S.stage ? 'HIGH POINT' : 'LOW POINT') + (ok ? ' · ON THE MARK' : ''), q.d.x + q.d.w / 2, q.d.y + q.d.h - 14, '600 11px ' + MONO, '#5dff8a');
+      rbtn(q.minus, '−', S.dir < 0, '#7d8791', '#2b3238'); rbtn(q.plus, '+', S.dir > 0, '#7d8791', '#2b3238'); rbtn(q.set, 'SET', false, ok ? '#7ff0dc' : '#5c6670', ok ? '#1f8a7c' : '#2b3238');
+      for (let k = 0; k < 2; k++) { g.fillStyle = k < S.stage ? '#4cc3b5' : '#0c1116'; g.beginPath(); g.arc(R.w / 2 + (k - .5) * 22, R.h * .9, 7, 0, TAU); g.fill(); }
+      g.restore(); hint(S.stage > 1 ? '<b>Reads true at both ends.</b>' : '<b>Hold</b> + or − until the reading matches the test block, then press <b>Set</b>. ' + (S.stage ? 'Now the high point.' : 'Low point first.')); },
+    down(p0) { if (!S.R || S.stage > 1) return; const p = inR(p0, S.R), q = geo(S.R); if (near(p, q.minus, 42)) { S.dir = -1; S.hd = 0; S.off[S.stage] -= .1; } else if (near(p, q.plus, 42)) { S.dir = 1; S.hd = 0; S.off[S.stage] += .1; }
+      else if (near(p, q.set, 46)) { if (Math.abs(S.off[S.stage]) < .15) { S.stage++; if (S.stage > 1) finish('Calibrated at both points.'); } else S.shake = 1; } },
+    move() {}, up() { S.dir = 0; }
+  };
+}
+
+// jam: pick the rubbish out of the mechanism
+function jamPip(TT, what) {
+  const S = { it: [[-.75, .7], [.8, .55], [-.15, 1.02], [.45, -.6]].map(([u, v], k) => ({ u, v, dx: 0, dy: 0, gone: false, k })), grab: -1, gp: null, roll: 0, R: null, t: 0 }, names = ['RAG', 'BOLT', 'WIRE', 'WRAPPER'];
+  const geo = R => ({ c: { x: R.w * .5, y: R.h * .42 }, r: R.w * .2 }), home = (q, i) => ({ x: q.c.x + i.u * q.r, y: q.c.y + i.v * q.r });
+  function junk(k, x, y) { g.save(); g.translate(x, y); shadowOn(6, 3); if (k === 0) { g.fillStyle = '#d9c7a3'; g.beginPath(); g.moveTo(-26, -8); g.quadraticCurveTo(-8, -22, 8, -10); g.quadraticCurveTo(28, -14, 24, 8); g.quadraticCurveTo(4, 20, -12, 10); g.quadraticCurveTo(-30, 14, -26, -8); g.fill(); }
+    else if (k === 1) { g.fillStyle = '#aeb7bf'; g.beginPath(); for (let j = 0; j < 6; j++) g.lineTo(Math.cos(j * TAU / 6) * 11, Math.sin(j * TAU / 6) * 11); g.closePath(); g.fill(); g.fillRect(-4, 8, 8, 20); }
+    else if (k === 2) { g.shadowColor = 'transparent'; g.strokeStyle = '#ff9f1c'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); for (let a = 0; a < 14; a += .3) g.lineTo(-20 + a * 3, Math.sin(a * 2) * 9); g.stroke(); }
+    else { g.fillStyle = '#cfd6dc'; g.beginPath(); g.moveTo(-20, -6); g.lineTo(-4, -16); g.lineTo(6, -6); g.lineTo(20, -12); g.lineTo(16, 10); g.lineTo(-2, 6); g.lineTo(-16, 14); g.closePath(); g.fill(); }
+    g.restore(); }
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || 'Cart dock · Small fault: jammed cart'), q = geo(R), left = S.it.filter(i => !i.gone).length; if (!left) S.roll += dt;
+      metal(0, 0, R.w, R.h, '#4a545e', '#1f262c'); brushed(R.w, R.h); metal(0, q.c.y + q.r, R.w, 18, '#c3ccd4', '#67727c'); g.fillStyle = '#2b3238'; g.fillRect(0, q.c.y + q.r + 18, R.w, 10);
+      const wx = q.c.x + Math.min(1, S.roll) * R.w * .2; g.fillStyle = '#39424a'; rr(wx - q.r * 1.5, q.c.y - q.r * 1.5, q.r * 3, q.r * .9, 10); g.fill(); text(what || 'CART 3', wx, q.c.y - q.r * 1.05, '700 12px ' + FONT, '#e8c06a');
+      g.save(); shadowOn(10, 5); g.fillStyle = '#16191d'; g.beginPath(); g.arc(wx, q.c.y, q.r, 0, TAU); g.fill(); g.restore(); pulley({ x: wx, y: q.c.y }, q.r * .7, S.roll * 5);
+      S.it.forEach(i => { if (i.gone) return; const h = home(q, i); junk(i.k, h.x + i.dx, h.y + i.dy); if (S.grab !== i.k) text(names[i.k], h.x, h.y + 30, '600 9px ' + FONT, '#93a6ae'); });
+      pbar(R.w * .15, R.h * .9, R.w * .7, 1 - left / 4); g.restore(); if (S.roll > .2) finish('Track clear, cart rolling free.');
+      hint(!left ? '<b>Rolling free.</b>' : '<b>Drag</b> each bit of rubbish out of the wheel. ' + left + ' to go.'); },
+    down(p0) { if (!S.R) return; const p = inR(p0, S.R), q = geo(S.R), i = S.it.find(i => !i.gone && near(p, home(q, i), 40)); if (i) { S.grab = i.k; S.gp = p; } },
+    move(p0) { if (!S.R || S.grab < 0) return; const p = inR(p0, S.R), i = S.it[S.grab]; i.dx = p.x - S.gp.x; i.dy = p.y - S.gp.y; },
+    up() { if (S.grab < 0) return; const i = S.it[S.grab]; if (Math.hypot(i.dx, i.dy) > 70) i.gone = true; else i.dx = i.dy = 0; S.grab = -1; }
+  };
+}
+
+// burst joint / making it safe: shut the valve, sleeve the split, bolt it down
+function burstPip(TT) {
+  const S = { step: 0, acc: 0, last: null, nw: NEW(), bolts: [0, 0], hold: -1, R: null, t: 0 }, NEED = Math.PI * 5;
+  const geo = R => ({ y: R.h * .46, sp: { x: R.w * .64, y: R.h * .46 }, wc: { x: R.w * .2, y: R.h * .46 }, wr: R.w * .14, tray: { x: R.w * .64, y: R.h * .87 } });
+  function sleeve(x, y) { g.save(); shadowOn(8, 4); metal(x - 46, y - 24, 92, 48, '#e6ebef', '#6b757f'); g.restore(); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x - 2, y - 24, 4, 48); }
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || 'Deck 4 corridor · Burst joint'), q = geo(R), shut = clamp(S.acc / NEED, 0, 1);
+      if (S.hold >= 0 && S.bolts[S.hold] < 1) S.bolts[S.hold] = Math.min(1, S.bolts[S.hold] + dt * 1.8); if (S.step === 2 && S.bolts[0] >= 1 && S.bolts[1] >= 1) { S.step = 3; finish('Valve shut, split sleeved and bolted.'); }
+      metal(0, 0, R.w, R.h, '#59636d', '#252c33'); brushed(R.w, R.h); metal(0, q.y - 17, R.w, 34, '#c9d2d9', '#66717b');
+      if (!S.nw.in) { g.strokeStyle = '#14181c'; g.lineWidth = 3; g.beginPath(); g.moveTo(q.sp.x - 14, q.y - 6); g.lineTo(q.sp.x - 4, q.y + 3); g.lineTo(q.sp.x + 5, q.y - 4); g.lineTo(q.sp.x + 15, q.y + 5); g.stroke();
+        const n = Math.round(16 * (1 - shut)); g.lineCap = 'round'; for (let k = 0; k < n; k++) { const a = -Math.PI / 2 + (k / 15 - .5) * 1.6, ph = (S.t * 3 + k * .37) % 1, len = (60 + (k * 37 % 50)) * (1 - shut * .6); g.strokeStyle = 'rgba(150,215,255,' + (.8 * (1 - ph)) + ')'; g.lineWidth = 3; g.beginPath(); g.moveTo(q.sp.x + Math.cos(a) * len * ph, q.y - 8 + Math.sin(a) * len * ph); g.lineTo(q.sp.x + Math.cos(a) * len * (ph + .2), q.y - 8 + Math.sin(a) * len * (ph + .2) + ph * ph * 30); g.stroke(); } }
+      else { sleeve(q.sp.x, q.y); [-28, 28].forEach((dx, k) => { bolt(q.sp.x + dx, q.y - 34, 11, S.bolts[k] * 9, 1); if (S.hold === k && S.bolts[k] < 1) { g.strokeStyle = '#4cc3b5'; g.lineWidth = 3; g.beginPath(); g.arc(q.sp.x + dx, q.y - 34, 18, -Math.PI / 2, -Math.PI / 2 + TAU * S.bolts[k]); g.stroke(); } if (S.bolts[k] >= 1) { g.fillStyle = '#4cc3b5'; g.beginPath(); g.arc(q.sp.x + dx, q.y - 52, 4, 0, TAU); g.fill(); } }); }
+      g.save(); g.translate(q.wc.x, q.wc.y); g.rotate(S.acc); shadowOn(10, 5); g.strokeStyle = '#c0392b'; g.lineWidth = 12; g.beginPath(); g.arc(0, 0, q.wr, 0, TAU); g.stroke(); g.shadowColor = 'transparent'; g.lineWidth = 7; for (let k = 0; k < 3; k++) { g.rotate(TAU / 6); g.beginPath(); g.moveTo(-q.wr, 0); g.lineTo(q.wr, 0); g.stroke(); } g.fillStyle = '#7a1f15'; g.beginPath(); g.arc(0, 0, 10, 0, TAU); g.fill(); g.restore();
+      if (S.step === 0) { text('↻', q.wc.x, q.wc.y - q.wr - 26, '700 28px ' + FONT, '#e8c06a'); pbar(q.wc.x - 40, q.wc.y + q.wr + 22, 80, shut); }
+      if (S.step === 1 && !S.nw.in) { const x = S.nw.grab ? S.nw.x : q.tray.x, y = S.nw.grab ? S.nw.y : q.tray.y; sleeve(x, y); if (!S.nw.grab) trayLabel('REPAIR SLEEVE', R.w * .24, q.tray.y); }
+      g.restore(); hint(['<b>Circle clockwise</b> on the red wheel to shut the water off.', '<b>Drag</b> the repair sleeve over the split.', '<b>Hold</b> each bolt to wind it down.', '<b>Safe and dry.</b>'][S.step]); },
+    down(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R); if (S.step === 0) { S.last = null; circ(S, p, q.wc); } else if (S.step === 1 && near(p, q.tray, 80)) { S.nw.grab = true; S.nw.x = p.x; S.nw.y = p.y; } else if (S.step === 2) S.hold = [-28, 28].findIndex(dx => near(p, { x: q.sp.x + dx, y: q.y - 34 }, 28)); },
+    move(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R); if (S.step === 0 && S.last != null) { S.acc = Math.max(0, S.acc + circ(S, p, q.wc)); if (S.acc >= NEED) { S.acc = NEED; S.step = 1; S.last = null; } } if (S.nw.grab) { S.nw.x = p.x; S.nw.y = p.y; } },
+    up() { const R = S.R; if (!R) return; const q = geo(R); S.last = null; S.hold = -1; if (S.nw.grab) { S.nw.grab = false; if (near(S.nw, q.sp, 60)) { S.nw.in = true; S.step = 2; } } }
+  };
+}
+
+// small repair: drive three screws flush, not past
+function screwPip(TT) {
+  const S = { d: [0, 0, 0], hold: -1, strip: 0, R: null, t: 0 }, okd = d => d >= .84 && d <= 1.02;
+  const geo = R => ({ y: R.h * .44, xs: [R.w * .27, R.w * .5, R.w * .73] });
+  return {
+    draw(dt) { S.t += dt; S.strip = Math.max(0, S.strip - dt * .8); const R = S.R = pip(TT || 'Bow lounge · Small repair: sofa leg'), q = geo(R);
+      if (S.hold >= 0) { S.d[S.hold] += dt * .62; if (S.d[S.hold] > 1.02) { S.d[S.hold] = .4; S.hold = -1; S.strip = 1; } }
+      metal(0, 0, R.w, R.h, '#9a6b3f', '#5b3a1e'); g.strokeStyle = 'rgba(60,35,15,.35)'; g.lineWidth = 2; for (let k = 0; k < 9; k++) { g.beginPath(); g.moveTo(0, R.h * (.08 + k * .1)); g.bezierCurveTo(R.w * .3, R.h * (.05 + k * .1), R.w * .6, R.h * (.12 + k * .1), R.w, R.h * (.07 + k * .1)); g.stroke(); }
+      g.fillStyle = '#3d6f8f'; g.fillRect(0, 0, R.w, R.h * .1); g.save(); shadowOn(8, 4); metal(R.w * .14, q.y - 36, R.w * .72, 72, '#e6ebef', '#7d8791'); g.restore();
+      q.xs.forEach((x, k) => { const d = S.d[k], r = 17 - d * 4; g.fillStyle = '#20262c'; g.beginPath(); g.arc(x, q.y, 19, 0, TAU); g.fill(); g.save(); g.translate(x, q.y); g.rotate(d * 14); shadowOn(4 * (1.1 - d), 2 * (1.1 - d)); const gr = g.createRadialGradient(-4, -4, 1, 0, 0, r); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#6b757f'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, TAU); g.fill(); g.shadowColor = 'transparent'; g.fillStyle = '#20262c'; g.fillRect(-r * .7, -2, r * 1.4, 4); g.fillRect(-2, -r * .7, 4, r * 1.4); g.restore();
+        const A = v => -Math.PI / 2 + TAU * v * .9; g.lineCap = 'butt'; g.strokeStyle = 'rgba(12,17,22,.8)'; g.lineWidth = 7; g.beginPath(); g.arc(x, q.y, 28, A(0), A(1.1)); g.stroke(); g.strokeStyle = 'rgba(76,195,181,.7)'; g.beginPath(); g.arc(x, q.y, 28, A(.84), A(1.02)); g.stroke(); g.strokeStyle = okd(d) ? '#fff' : '#e8c06a'; g.lineWidth = 4; g.beginPath(); g.arc(x, q.y, 28, A(0), A(d)); g.stroke(); });
+      g.restore(); const n = S.d.filter(okd).length; hint(n === 3 ? '<b>Solid as a rock.</b>' : S.strip > 0 ? '<b>Too far:</b> that one stripped and backed out. Stop in the green.' : '<b>Hold</b> each screw to drive it in. <b>Let go</b> in the green: flush, not buried.'); },
+    down(p0) { if (!S.R) return; const p = inR(p0, S.R), q = geo(S.R), k = q.xs.findIndex(x => near(p, { x, y: q.y }, 38)); if (k >= 0 && !okd(S.d[k])) S.hold = k; },
+    move() {}, up() { S.hold = -1; if (S.d.every(okd)) finish('Three screws driven flush.'); }
+  };
+}
+
+// soap test: brush the soapy water on, find the bubbles, (pipe) wrap it
+function soapPip(TT, shape) {
+  const N = 30, door = shape === 'door', leaks = door ? [4 + (Math.random() * 8 | 0), 18 + (Math.random() * 8 | 0)] : [8 + (Math.random() * 14 | 0)];
+  const S = { step: 0, soap: Array(N).fill(0), found: [], drag: false, x: 0, y: 0, acc: 0, last: null, R: null, t: 0 }, NEED = Math.PI * 4;
+  const pts = R => { const out = []; if (!door) { for (let k = 0; k < N; k++) out.push({ x: R.w * (.06 + .88 * k / (N - 1)), y: R.h * .42 }); return out; } const q = { x: R.w * .18, y: R.h * .1, w: R.w * .64, h: R.h * .68 }, per = 2 * (q.w + q.h); for (let k = 0; k < N; k++) { let d = per * k / N; if (d < q.w) out.push({ x: q.x + d, y: q.y }); else if ((d -= q.w) < q.h) out.push({ x: q.x + q.w, y: q.y + d }); else if ((d -= q.h) < q.w) out.push({ x: q.x + q.w - d, y: q.y + q.h }); else { d -= q.w; out.push({ x: q.x, y: q.y + q.h - d }); } } return out; };
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || (door ? 'Pressure door · Check a pressure seal' : 'Pipe gallery · Leak hunt')), P = pts(R);
+      metal(0, 0, R.w, R.h, '#4f5a65', '#20272e'); brushed(R.w, R.h);
+      if (door) { g.save(); shadowOn(12, 6); metal(R.w * .18, R.h * .1, R.w * .64, R.h * .68, '#8f9aa4', '#525c66'); g.restore(); g.strokeStyle = '#14181c'; g.lineWidth = 12; g.lineJoin = 'round'; rr(R.w * .18, R.h * .1, R.w * .64, R.h * .68, 10); g.stroke(); g.save(); shadowOn(6, 3); g.strokeStyle = '#c0392b'; g.lineWidth = 9; g.beginPath(); g.arc(R.w * .5, R.h * .44, R.w * .1, 0, TAU); g.stroke(); g.restore(); }
+      else { metal(0, R.h * .42 - 18, R.w, 36, '#c9d2d9', '#66717b'); [.3, .7].forEach(u => metal(R.w * u - 9, R.h * .42 - 27, 18, 54, '#e6ebef', '#77828c')); }
+      P.forEach((a, k) => { if (S.soap[k]) { g.fillStyle = 'rgba(255,255,255,.75)'; for (let j = 0; j < 4; j++) { g.beginPath(); g.arc(a.x + ((k * 7 + j * 13) % 14) - 7, a.y + ((k * 5 + j * 11) % 14) - 7, 4 + j % 2 * 2, 0, TAU); g.fill(); } } else if (S.step === 0) { g.fillStyle = 'rgba(76,195,181,.6)'; g.beginPath(); g.arc(a.x, a.y, 2.5, 0, TAU); g.fill(); } });
+      leaks.forEach(L => { const a = P[L]; if (!S.soap[L]) return; if (S.found.includes(L)) { g.strokeStyle = '#e8c06a'; g.lineWidth = 3; g.beginPath(); g.arc(a.x, a.y, 20, 0, TAU); g.stroke(); } for (let j = 0; j < 5; j++) { const ph = (S.t * .9 + j * .2) % 1; g.strokeStyle = 'rgba(255,255,255,' + (1 - ph) + ')'; g.fillStyle = 'rgba(200,235,255,' + .35 * (1 - ph) + ')'; g.lineWidth = 1.5; g.beginPath(); g.arc(a.x + Math.sin(j * 2.1) * 10, a.y - ph * 26, 3 + ph * 9, 0, TAU); g.fill(); g.stroke(); } });
+      if (S.step === 2) { const a = P[leaks[0]], pr = clamp(S.acc / NEED, 0, 1); g.fillStyle = 'rgba(40,44,48,.95)'; g.fillRect(a.x - 22 * pr, a.y - 20, 44 * pr, 40); g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 1; for (let j = -3; j <= 3; j++) if (Math.abs(j * 7) < 22 * pr) { g.beginPath(); g.moveTo(a.x + j * 7 - 4, a.y - 20); g.lineTo(a.x + j * 7 + 4, a.y + 20); g.stroke(); } text('↻', a.x, a.y - 44, '700 26px ' + FONT, '#e8c06a'); pbar(a.x - 40, a.y + 34, 80, pr); }
+      if (S.drag && S.step === 0) { g.save(); shadowOn(6, 3); g.fillStyle = '#d9a25b'; rr(S.x - 8, S.y - 34, 16, 30, 4); g.fill(); g.fillStyle = '#f4f4f4'; rr(S.x - 13, S.y - 8, 26, 18, 5); g.fill(); g.restore(); }
+      const n = S.soap.reduce((a, b) => a + b, 0); pbar(R.w * .15, R.h * .9, R.w * .7, S.step === 0 ? n / N : 1); g.restore();
+      hint(['<b>Brush</b> soapy water all along the ' + (door ? 'door seal' : 'pipe') + ' and watch for bubbles.', '<b>Tap</b> where it bubbles: that is the leak. ' + (leaks.length - S.found.length) + ' to mark.', '<b>Circle</b> round the leak to wrap it in sealing tape.', door ? '<b>Both leaks flagged for a new seal.</b>' : '<b>Wrapped tight.</b> No more bubbles.'][S.step]); },
+    down(p0) { if (!S.R) return; const p = inR(p0, S.R), P = pts(S.R); if (S.step === 0) { S.drag = true; this.move(p0); } else if (S.step === 1) { const L = leaks.find(L => !S.found.includes(L) && near(p, P[L], 36)); if (L != null) { S.found.push(L); if (S.found.length === leaks.length) { if (door) { S.step = 3; finish('Leaks found and flagged.'); } else S.step = 2; } } } else if (S.step === 2) { S.last = null; circ(S, p, P[leaks[0]]); } },
+    move(p0) { if (!S.R) return; const p = inR(p0, S.R), P = pts(S.R); if (S.step === 0 && S.drag) { S.x = p.x; S.y = p.y; P.forEach((a, k) => { if (near(p, a, 26)) S.soap[k] = 1; }); if (S.soap.every(Boolean)) { S.step = 1; S.drag = false; } }
+      if (S.step === 2 && S.last != null) { S.acc += Math.abs(circ(S, p, P[leaks[0]])); if (S.acc >= NEED) { S.step = 3; finish('Leak found and wrapped.'); } } },
+    up() { S.drag = false; S.last = null; }
+  };
+}
+
+// scanner: sweep for the strongest signal and hold on it
+function scanPip(TT, parts) {
+  parts = parts || ['BELT', 'FILTER', 'RELAY', 'MOTOR', 'FAN']; const bad = Math.random() * 5 | 0, S = { x: -99, y: -99, drag: false, lock: 0, won: false, R: null, t: 0 };
+  const comps = R => [[.24, .2, .3, .2], [.72, .18, .26, .16], [.26, .52, .28, .2], [.74, .5, .3, .22], [.5, .36, .16, .12]].map(([u, v, w, h]) => ({ x: R.w * u, y: R.h * v * 1.05 + R.h * .04, w: R.w * w, h: R.h * h }));
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || 'Galley extractor · Look it over'), C = comps(R), f = C[bad], d = Math.hypot(S.x - f.x, S.y - f.y), sig = S.won ? 1 : clamp(1 - d / (R.w * .55), 0, 1) ** 2;
+      if (!S.won) { S.lock = S.drag && d < 30 ? S.lock + dt : Math.max(0, S.lock - dt * 2); if (S.lock > 1) { S.won = true; finish('Scanner reads it: the ' + parts[bad].toLowerCase() + ' is the fault.'); } }
+      metal(0, 0, R.w, R.h, '#2b333b', '#12171c'); g.strokeStyle = 'rgba(111,240,220,.1)'; g.lineWidth = 1; for (let x = 0; x < R.w; x += 22) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, R.h * .72); g.stroke(); } for (let y = 0; y < R.h * .72; y += 22) { g.beginPath(); g.moveTo(0, y); g.lineTo(R.w, y); g.stroke(); }
+      C.forEach((c, k) => { const hot = S.won && k === bad; g.fillStyle = hot ? 'rgba(255,93,93,.35)' : 'rgba(111,240,220,.06)'; g.strokeStyle = hot ? '#ff5d5d' : 'rgba(111,240,220,.5)'; g.lineWidth = hot ? 3 : 1.5; rr(c.x - c.w / 2, c.y - c.h / 2, c.w, c.h, 6); g.fill(); g.stroke(); text(parts[k], c.x, c.y, '600 11px ' + MONO, hot ? '#fff' : 'rgba(111,240,220,.75)'); });
+      if (S.x > -50) { const col = 'hsl(' + Math.round(190 - sig * 190) + ',90%,60%)'; g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.arc(S.x, S.y, 26, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(S.x - 36, S.y); g.lineTo(S.x - 14, S.y); g.moveTo(S.x + 14, S.y); g.lineTo(S.x + 36, S.y); g.moveTo(S.x, S.y - 36); g.lineTo(S.x, S.y - 14); g.moveTo(S.x, S.y + 14); g.lineTo(S.x, S.y + 36); g.stroke(); if (S.lock > 0 && !S.won) { g.lineWidth = 5; g.beginPath(); g.arc(S.x, S.y, 34, -Math.PI / 2, -Math.PI / 2 + TAU * S.lock); g.stroke(); } }
+      g.fillStyle = '#05100c'; rr(R.w * .04, R.h * .76, R.w * .92, R.h * .2, 8); g.fill(); for (let k = 0; k < 14; k++) { g.fillStyle = k / 14 < sig ? 'hsl(' + Math.round(190 - k / 14 * 190) + ',90%,55%)' : '#12231d'; g.fillRect(R.w * .08 + k * R.w * .042, R.h * .8, R.w * .032, R.h * .08); }
+      text(S.won ? 'FAULT: ' + parts[bad] : 'SIGNAL ' + String(Math.round(sig * 100)).padStart(3, ' ') + '%', R.w * .08, R.h * .925, '600 12px ' + MONO, '#5dff8a', 'left'); text((Math.sin(S.t * (4 + sig * 30)) > 0 ? '●' : '○'), R.w * .9, R.h * .84, '14px ' + MONO, '#5dff8a');
+      g.restore(); hint(S.won ? '<b>Found it.</b> Now you know which part to fetch.' : '<b>Sweep</b> the scanner over the machine. Where the signal peaks, <b>hold still</b> to lock on.'); },
+    down(p0) { if (!S.R || S.won) return; const p = inR(p0, S.R); S.drag = true; S.x = p.x; S.y = Math.min(p.y, S.R.h * .72); },
+    move(p0) { if (!S.R || !S.drag || S.won) return; const p = inR(p0, S.R); S.x = p.x; S.y = Math.min(p.y, S.R.h * .72); },
+    up() { S.drag = false; }
+  };
+}
+
+// tracing: clip the gauge on, open the cock, bleed it steady, log it
+function gaugePip(TT) {
+  const S = { step: 0, nw: NEW(), v: 0, jit: 1, bleed: false, R: null, t: 0 };
+  const geo = R => ({ y: R.h * .66, port: { x: R.w * .28, y: R.h * .66 - 30 }, c: { x: R.w * .62, y: R.h * .3 }, r: R.w * .21, home: { x: R.w * .86, y: R.h * .6 }, bl: { x: R.w * .62, y: R.h * .88, r: 28 }, lg: { x: R.w * .86, y: R.h * .88, r: 28 } });
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || 'Junction 4B · Tracing: take a reading'), q = geo(R);
+      if (S.step >= 2) S.v = lerp(S.v, .34, Math.min(1, dt * 3)); if (S.step === 2 && S.bleed) { S.jit = Math.max(0, S.jit - dt * .9); if (S.jit <= .03) S.step = 3; }
+      metal(0, 0, R.w, R.h, '#3f4c58', '#1a222a'); brushed(R.w, R.h); metal(0, q.y - 16, R.w, 32, '#c9d2d9', '#66717b'); metal(q.port.x - 9, q.port.y, 18, 20, '#ffe08a', '#a8781c');
+      g.save(); g.translate(q.port.x, q.port.y + 6); g.rotate(S.step >= 2 ? 0 : -Math.PI / 2); shadowOn(4, 2); g.fillStyle = '#c0392b'; rr(-4, -4, 34, 8, 4); g.fill(); g.restore();
+      const e = S.nw.in ? { x: q.port.x, y: q.port.y - 10 } : S.nw.grab ? S.nw : q.home; g.lineCap = 'round'; g.beginPath(); g.moveTo(q.c.x, q.c.y + q.r); g.bezierCurveTo(q.c.x, q.c.y + q.r + 70, e.x + 40, e.y - 60, e.x, e.y); g.save(); shadowOn(6, 3); g.strokeStyle = '#14181c'; g.lineWidth = 11; g.stroke(); g.restore(); g.strokeStyle = '#3a4249'; g.lineWidth = 6; g.stroke(); metal(e.x - 10, e.y - 12, 20, 24, '#e6ebef', '#77828c');
+      dial(q.c, q.r, S.v + (S.step >= 2 ? Math.sin(S.t * 31) * .09 * S.jit + Math.sin(S.t * 13) * .05 * S.jit : 0), .55, .75, 'bar');
+      if (S.step >= 2) rbtn(q.bl, 'BLEED', S.bleed, '#ffe29a', '#b07a18', '#2a1c04'); if (S.step >= 3) rbtn(q.lg, 'LOG', false, '#7ff0dc', '#1f8a7c', '#08201d');
+      g.restore(); hint(['<b>Drag</b> the gauge hose onto the brass test port.', '<b>Tap</b> the red lever to open the port.', '<b>Hold</b> Bleed until the needle stops shaking.', '<b>Tap</b> Log to record the reading.', '<b>2.1 bar here, 3.4 at the manifold.</b> The drop is upstream of this junction.'][S.step]); },
+    down(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R); if (S.step === 0 && near(p, q.home, 50)) { S.nw.grab = true; S.nw.x = p.x; S.nw.y = p.y; } else if (S.step === 1 && near(p, q.port, 50)) S.step = 2; else if (S.step === 2 && near(p, q.bl, 44)) S.bleed = true; else if (S.step === 3 && near(p, q.lg, 44)) { S.step = 4; finish('Reading logged: the fault is upstream.'); } },
+    move(p0) { if (S.R && S.nw.grab) { const p = inR(p0, S.R); S.nw.x = p.x; S.nw.y = p.y; } },
+    up() { const R = S.R; if (!R) return; const q = geo(R); S.bleed = false; if (S.nw.grab) { S.nw.grab = false; if (near(S.nw, q.port, 50)) { S.nw.in = true; S.step = 1; } } }
+  };
+}
+
+// irrigation: prick the blocked nozzles clear
+function nozzlePip(TT) {
+  const N = 6, S = { hp: Array(N).fill(0), pin: -1, pt: 0, R: null, t: 0 }; while (S.hp.filter(Boolean).length < 3) S.hp[Math.random() * N | 0] = 3;
+  const nx = (R, k) => R.w * (.1 + k * .16);
+  return {
+    draw(dt) { S.t += dt; S.pt = Math.max(0, S.pt - dt * 5); const R = S.R = pip(TT || 'Garden · Irrigation: nozzles'), ok = S.hp.filter(h => !h).length;
+      metal(0, 0, R.w, R.h, '#2c3a30', '#141c17'); metal(0, R.h * .08, R.w, 20, '#c9d2d9', '#66717b');
+      for (let k = 0; k < N; k++) { const x = nx(R, k), y = R.h * .17; metal(x - 8, R.h * .08 + 18, 16, 16, '#ffe08a', '#a8781c'); g.fillStyle = S.hp[k] ? '#5a4a2a' : '#20262c'; g.beginPath(); g.moveTo(x - 10, y + 8); g.lineTo(x + 10, y + 8); g.lineTo(x + 4, y + 22); g.lineTo(x - 4, y + 22); g.closePath(); g.fill();
+        if (!S.hp[k]) { g.lineCap = 'round'; for (let j = 0; j < 7; j++) { const a = (j / 6 - .5) * .9, ph = (S.t * 1.6 + j * .23 + k * .1) % 1; g.strokeStyle = 'rgba(150,215,255,' + .75 * (1 - ph) + ')'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x + Math.sin(a) * R.h * .42 * ph, y + 24 + Math.cos(a) * R.h * .42 * ph); g.lineTo(x + Math.sin(a) * R.h * .42 * (ph + .1), y + 24 + Math.cos(a) * R.h * .42 * (ph + .1)); g.stroke(); } }
+        else { const ph = (S.t * .8 + k * .3) % 1; g.fillStyle = 'rgba(150,215,255,.9)'; g.beginPath(); g.ellipse(x, y + 26 + ph * 40, 2.5, 4, 0, 0, TAU); g.fill(); for (let j = 0; j < 3; j++) { g.fillStyle = j < 3 - S.hp[k] ? '#4cc3b5' : '#0c1116'; g.beginPath(); g.arc(x - 9 + j * 9, y - 22 + 0, 3, 0, TAU); g.fill(); } }
+        if (S.pin === k && S.pt > 0) { g.strokeStyle = '#e8eef0'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y + 20 + S.pt * 10); g.lineTo(x + 16, y + 56 + S.pt * 10); g.stroke(); }
+        const hgt = S.hp[k] ? 16 : 34, c = S.hp[k] ? '#6f8a4a' : '#5fd08a', by = R.h * .74; g.strokeStyle = c; g.lineWidth = 3; g.beginPath(); g.moveTo(x, by); g.quadraticCurveTo(x + (S.hp[k] ? 10 : 0), by - hgt * .6, x + (S.hp[k] ? 12 : 0), by - hgt); g.stroke(); g.fillStyle = c; g.beginPath(); g.ellipse(x + (S.hp[k] ? 4 : -9), by - hgt, 10, 5, S.hp[k] ? .9 : -.5, 0, TAU); g.ellipse(x + (S.hp[k] ? 18 : 9), by - hgt - 4, 10, 5, S.hp[k] ? 1.2 : .5, 0, TAU); g.fill(); }
+      g.fillStyle = '#3b2a1d'; g.fillRect(0, R.h * .74, R.w, R.h * .08); pbar(R.w * .15, R.h * .9, R.w * .7, ok / N); g.restore(); if (ok === N) finish('Every nozzle spraying a clean fan.');
+      hint(ok === N ? '<b>The bed is drinking again.</b>' : '<b>Tap</b> each dribbling nozzle three times to prick it clear. ' + (N - ok) + ' blocked.'); },
+    down(p0) { if (!S.R) return; const p = inR(p0, S.R), R = S.R; if (p.y > R.h * .6) return; const k = [...Array(N).keys()].find(k => Math.abs(p.x - nx(R, k)) < R.w * .075); if (k != null && S.hp[k]) { S.hp[k]--; S.pin = k; S.pt = 1; } },
+    move() {}, up() {}
+  };
+}
+
+// machine shop: file the blank down to the scribed line
+function makePip(TT) {
+  const S = { h: 1.2, drag: false, lx: 0, x: 0, y: 0, shake: 0, msg: '', R: null, t: 0 }, PX = 34;
+  const geo = R => ({ x0: R.w * .24, x1: R.w * .76, line: R.h * .4, base: R.h * .62, b: { x: R.w * .5, y: R.h * .86, w: R.w * .5, h: 40 } });
+  return {
+    draw(dt) { S.t += dt; S.shake = Math.max(0, S.shake - dt * 1.2); const R = S.R = pip(TT || 'Machine shop · Make a part: bracket'), q = geo(R), top = q.line - S.h * PX;
+      metal(0, 0, R.w, R.h, '#4a4f55', '#1f2226'); brushed(R.w, R.h); metal(q.x0 - 40, q.base - 30, 46, R.h * .3, '#5c6670', '#2b3238'); metal(q.x1 - 6, q.base - 30, 46, R.h * .3, '#5c6670', '#2b3238'); metal(q.x0 - 60, q.base + R.h * .1, q.x1 - q.x0 + 120, 16, '#39424a', '#1b1f24');
+      g.save(); shadowOn(8, 4); metal(q.x0, top, q.x1 - q.x0, q.base + 20 - top, '#eef2f5', '#8f9aa4'); g.restore(); g.strokeStyle = '#1b6fa8'; g.lineWidth = 2; g.setLineDash([8, 5]); g.beginPath(); g.moveTo(q.x0 - 12, q.line); g.lineTo(q.x1 + 12, q.line); g.stroke(); g.setLineDash([]); text('SCRIBED LINE', q.x1 + 14, q.line - 10, '600 9px ' + FONT, '#7ab8e0', 'left');
+      if (S.drag) { g.save(); shadowOn(8, 4); g.translate(S.x, top - 6); g.fillStyle = '#2b3238'; rr(-70, -7, 140, 14, 3); g.fill(); g.shadowColor = 'transparent'; g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 1; for (let k = -66; k < 66; k += 5) { g.beginPath(); g.moveTo(k, -6); g.lineTo(k + 4, 6); g.stroke(); } g.fillStyle = '#9a6b3f'; rr(70, -9, 44, 18, 8); g.fill(); g.restore(); g.fillStyle = 'rgba(230,235,240,.8)'; for (let k = 0; k < 6; k++) g.fillRect(S.x - 40 + (k * 31 + S.t * 200) % 80, top + 4 + (k * 17 + S.t * 90) % 30, 2, 2); }
+      const b = q.b, sx = (Math.random() - .5) * S.shake * 8; g.save(); shadowOn(8, 4); g.fillStyle = '#4cc3b5'; rr(b.x - b.w / 2 + sx, b.y - b.h / 2, b.w, b.h, 20); g.fill(); g.restore(); text('CHECK WITH THE GAUGE', b.x + sx, b.y, '700 11px ' + FONT, '#08201d');
+      g.restore(); hint(S.msg && S.shake > 0 ? S.msg : '<b>File</b> back and forth across the top of the blank until it meets the blue line. Check it with the gauge; too far and the blank is scrap.'); },
+    down(p0) { if (!S.R || G.over) return; const p = inR(p0, S.R), q = geo(S.R), b = q.b;
+      if (Math.abs(p.x - b.x) < b.w / 2 && Math.abs(p.y - b.y) < b.h / 2 + 8) { if (Math.abs(S.h) <= .07) { S.msg = ''; finish('Filed to the line, within ' + Math.abs(S.h).toFixed(2) + ' mm.'); } else if (S.h > 0) { S.msg = '<b>Still proud</b> by ' + S.h.toFixed(2) + ' mm. Keep filing.'; S.shake = 1; } else { S.msg = '<b>Too far:</b> ' + (-S.h).toFixed(2) + ' mm under. That blank is scrap; here is a fresh one.'; S.shake = 1; S.h = 1.2; } }
+      else if (p.y < q.base) { S.drag = true; S.lx = p.x; S.x = p.x; } },
+    move(p0) { if (!S.R || !S.drag) return; const p = inR(p0, S.R), q = geo(S.R); if (p.x > q.x0 - 30 && p.x < q.x1 + 30) S.h -= Math.abs(p.x - S.lx) * .0024; S.lx = p.x; S.x = p.x; },
+    up() { S.drag = false; }
+  };
+}
+
+// team job: keep your end level with Zeke's
+function teamPip(TT) {
+  const S = { v: .5, vel: 0, hold: false, prog: 0, won: false, R: null, t: 0 };
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || 'Recycler room · Team job: lift the panel'), zp = .5 + .2 * Math.sin(S.t * .9) + .08 * Math.sin(S.t * 2.3);
+      if (!S.won) { S.vel += (S.hold ? 1.6 : -1.3) * dt; S.vel *= Math.pow(.15, dt); S.v = clamp(S.v + S.vel * dt, 0, 1); if (S.v <= 0 || S.v >= 1) S.vel = 0; }
+      const diff = S.v - zp, inb = Math.abs(diff) < .09; if (!S.won) { S.prog = clamp(S.prog + (inb ? dt / 6 : -dt / 12), 0, 1); if (S.prog >= 1) { S.won = true; finish('Panel carried across level, no fingers lost.'); } }
+      metal(0, 0, R.w, R.h, '#4b5661', '#1f262d'); brushed(R.w, R.h); const base = R.h * .66, span = R.h * .4, ax = R.w * .14, bx = R.w * .86, ay = base - zp * span, by = base - S.v * span, ang = Math.atan2(by - ay, bx - ax), mx = (ax + bx) / 2, my = (ay + by) / 2, len = Math.hypot(bx - ax, by - ay);
+      g.save(); g.translate(mx, my); g.rotate(ang); shadowOn(14, 8); metal(-len / 2 - 10, -22, len + 20, 44, '#dfe5ea', '#7d8791'); g.shadowColor = 'transparent'; g.fillStyle = 'rgba(0,0,0,.18)'; for (let k = -3; k <= 3; k++) g.fillRect(k * len / 8 - 1, -22, 2, 44);
+      g.fillStyle = '#12231d'; rr(-34, -9, 68, 18, 9); g.fill(); g.fillStyle = inb ? '#5dff8a' : '#ffb347'; g.beginPath(); g.arc(clamp(-diff * 5, -1, 1) * 22, 0, 7, 0, TAU); g.fill(); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-9, -9); g.lineTo(-9, 9); g.moveTo(9, -9); g.lineTo(9, 9); g.stroke(); g.restore();
+      [[ax, ay, 'ZEKE', '#ffb347'], [bx, by, 'YOU', '#4cc3b5']].forEach(([x, y, n, c]) => { g.save(); shadowOn(6, 3); g.fillStyle = c; g.beginPath(); g.arc(x, y + 26, 13, 0, TAU); g.fill(); g.restore(); text(n, x, y + 52, '700 11px ' + FONT, '#e8eef0'); });
+      pbar(R.w * .15, R.h * .9, R.w * .7, S.prog); g.restore(); hint(S.won ? '<b>Set down gently.</b>' : '<b>Hold</b> to lift your end, <b>let go</b> to lower it. Keep the bubble in the middle while Zeke walks his end.'); },
+    down() { S.hold = true; }, move() {}, up() { S.hold = false; }
+  };
+}
+
 // ---------- the list ----------
-const JOBS = [
-  { h: 'Service · Galley extractor · fan belt', p: 'A worn machine: one part, the new belt already in your hand.' },
-  { h: 'Repair · Light relays · relay', p: 'A faulty machine: find what failed, then swap it.' },
-  { h: 'Tune · Oven · thermostat drift', p: 'Nothing broken: a setting has wandered and needs bringing back.' },
-  { h: 'The next ten · all picture-in-picture', p: 'One for each of ten more early jobs, each built round what your hands would really do at that machine. Hauling, carrying and deliveries get none: walking the ship is the job there.' } ];
-const TESTS = [
-  { job: 0, name: 'Open it up', how: 'Picture-in-picture', style: 'Detailed', d: 'A window over the game. Undo the bolts, pull the old belt, fit and tension the new one by hand.', make: beltPip },
-  { job: 0, name: 'Loop the belt', how: 'Full screen', style: 'Cartoon', d: 'One-tap timing: drop the belt over three wheels as it swings past.', make: beltToon },
-  { job: 0, name: 'Spanner ring', how: 'In the world', style: 'Simple', d: 'No window at all. A ring appears on the machine where you stand; three well-timed taps.', make: beltWorld },
-  { job: 1, name: 'Find the dead relay', how: 'Picture-in-picture', style: 'Detailed', d: 'A circuit board. Test the relays, pull the dead one, seat the new one, press Test.', make: relayPip },
-  { job: 1, name: 'Match the wires', how: 'Full screen', style: 'Cartoon', d: 'Drag four chunky wires to their matching sockets.', make: wiresToon },
-  { job: 1, name: 'Trace the circuit', how: 'On your device', style: 'Phosphor', d: 'A puzzle on your device screen, in its own look. Turn the squares to join power to the lamp.', make: circuitCrt },
-  { job: 2, name: 'Match the trace', how: 'Picture-in-picture', style: 'Detailed', d: 'An oscilloscope and two knobs. Bring the live trace onto the set one and hold it.', make: tunePip },
-  { job: 3, name: 'Swap the element', sub: 'Repair · Oven', how: 'Unplug, swap, plug in', style: 'Oven', d: 'Unplug the burnt element, slide it out, fit the new one and watch it glow.', make: elementPip },
-  { job: 3, name: 'Press in the seal', sub: 'Service · Oven', how: 'Trace', style: 'Oven', d: 'Peel the perished door seal, then run your finger all the way round to press the new one in.', make: sealPip },
-  { job: 3, name: 'Scrub the filter', sub: 'Service · Galley plant', how: 'Scrub', style: 'Galley plant', d: 'Wipe the grease off the steel mesh until it shines.', make: scrubPip },
-  { job: 3, name: 'Swap the pump', sub: 'Repair · Washer', how: 'Hoses off, swap, hoses on', style: 'Washer', d: 'Pull two hoses, lift out the seized pump, drop in the new one and reconnect.', make: pumpPip },
-  { job: 3, name: 'Twist in the lamp', sub: 'Service · Grow lights', how: 'Twist and swap', style: 'Grow lights', d: 'Twist the dead tube free, fit the new one, twist it home and the seedlings light up.', make: lampPip },
-  { job: 3, name: 'Slide in the filter', sub: 'Service · Air scrubber', how: 'Latches and slide', style: 'Air scrubber', d: 'Flip two latches, slide the clogged cartridge out and a clean one in.', make: filterPip },
-  { job: 3, name: 'Charge to the mark', sub: 'Repair · Cold store chiller', how: 'Hold and release', style: 'Chiller', d: 'Hold to raise the pressure and let go in the green. Too far and the relief valve vents.', make: chargePip },
-  { job: 3, name: 'Unscrew the bowl', sub: 'Service · Water filter bank', how: 'Circle to turn', style: 'Water filter', d: 'Circle your finger to unscrew the bowl, swap the cartridge, and screw it back.', make: bowlPip },
-  { job: 3, name: 'Pack the bearing', sub: 'Service · Main fan', how: 'Pump to the line', style: 'Main fan', d: 'Pump grease into the bearing, stop in the green, cap it and spin.', make: greasePip },
-  { job: 3, name: 'Read the panel', sub: 'Rounds · Works panel', how: 'Spot the fault', style: 'Rounds', d: 'Four live gauges. Tap the one outside its green band, three times over.', make: roundsPip },
-  { job: 2, name: 'Hold the heat', how: 'Full screen', style: 'Cartoon', d: 'Hold to heat, let go to cool. Keep the pointer in the moving green band.', make: tuneToon } ];
-function list() { const el = $('list'); el.textContent = ''; el.style.cssText = 'display:flex;flex-direction:column;gap:18px';
-  JOBS.forEach((j, ji) => { const s = document.createElement('section'); s.className = 'job'; s.innerHTML = '<h2></h2><p></p>'; s.children[0].textContent = j.h; s.children[1].textContent = j.p;
-    TESTS.forEach((t, i) => { if (t.job !== ji) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'test'; b.id = 'test' + i;
-      b.innerHTML = '<b></b><div class="chips"><i class="chip"></i><i class="chip st"></i>' + (t.played ? '<i class="chip ok">Played</i>' : '') + '</div><span></span>'; b.querySelector('b').textContent = t.name; const c = b.querySelectorAll('.chip'); c[0].textContent = t.how; c[1].textContent = t.style; c[0].style.fontStyle = c[1].style.fontStyle = 'normal'; if (c[2]) c[2].style.fontStyle = 'normal'; b.querySelector('span').textContent = t.d; b.onclick = () => open(i); s.appendChild(b); });
+// par: real seconds the game allots today (0.6 ship minutes a second): a Tier 1 service is 12 ship minutes = 20 s, a repair 22 = 37 s,
+// Tier 2 a tenth more; a lamp chore 15 minutes = 25 s, a vent 20 = 33 s, a round's look 5 minutes = 8 s a stop
+const SV = 20, RP = 37, SV2 = 22, RP2 = 40;
+const T = (name, sub, make, par, d) => ({ name, sub, make, par, d });
+const GROUPS = [
+  { h: 'Week 1 · Repairs and services, machine by machine', p: 'Every fault a Junior Technician can meet in the first week, each with the minigame that fits the part in your hand.', rows: [
+    T('Oven · heating element', 'Swap the element', () => elementPip('Oven 2 · Repair: heating element'), RP),
+    T('Oven · door seal', 'Press in the seal', () => sealPip('Oven 1 · Service: door seal'), SV),
+    T('Oven · fan belt', 'Open it up', () => beltPip('Oven 2 · Repair: fan belt'), RP),
+    T('Oven · thermostat drift', 'Match the trace', () => tunePip('Oven 2 · Tune: thermostat drift'), 2),
+    T('Range · element', 'Swap the element', () => elementPip('Range · Repair: ring element'), RP),
+    T('Range · relay', 'Find the dead relay', () => relayPip('Range · Repair: relay'), RP),
+    T('Galley plant · fan belt', 'Open it up', () => beltPip('Galley plant · Service: fan belt'), SV),
+    T('Galley plant · grease filter', 'Scrub the filter', () => scrubPip('Galley plant · Repair: grease filter'), RP),
+    T('Galley plant · bearing', 'Pull and seat the bearing', () => bearingPip('Galley plant · Repair: fan bearing'), RP),
+    T('Galley extractor · fan belt', 'Open it up', () => beltPip('Galley extractor · Service: fan belt'), SV),
+    T('Galley extractor · filter', 'Scrub the filter', () => scrubPip('Galley extractor · Repair: grease filter'), RP),
+    T('Galley extractor · relay', 'Find the dead relay', () => relayPip('Galley extractor · Repair: relay'), RP),
+    T('Cold store chiller · compressor', 'Charge to the mark', () => chargePip('Cold store chiller · Service: recharge'), SV),
+    T('Cold store chiller · door seal', 'Press in the seal', () => sealPip('Cold store chiller · Repair: door seal'), RP),
+    T('Cold store chiller · bearing', 'Pack the bearing', () => greasePip('Cold store chiller · Repair: fan bearing'), RP),
+    T('Cold store chiller · sensor card', 'Copy the switches', () => cardPip(), RP),
+    T('Washer · pump', 'Swap the pump', () => pumpPip('Washer 2 · Service: pump'), SV),
+    T('Washer · door seal', 'Press in the seal', () => sealPip('Washer 3 · Repair: door seal'), RP),
+    T('Washer · inlet valve', 'Ratchet the nuts', () => valvePip(), RP),
+    T('Washer · drum bearing', 'Pull and seat the bearing', () => bearingPip(), RP),
+    T('Washer · relay', 'Find the dead relay', () => relayPip('Washer 1 · Repair: relay'), RP),
+    T('Main lift · relay', 'Find the dead relay', () => relayPip('Main lift · Service: relay'), SV),
+    T('Main lift · door bearing', 'Pack the bearing', () => greasePip('Main lift · Repair: door bearing'), RP),
+    T('Main lift · breaker', 'Main off, swap the breaker', () => breakerPip('Main lift · Repair: breaker'), RP),
+    T('Light relays · relay', 'Find the dead relay', () => relayPip('Light relays · Service: relay'), SV),
+    T('Light relays · lamp', 'Twist in the lamp', () => lampPip('Light relays · Repair: lamp'), RP),
+    T('Light relays · breaker', 'Main off, swap the breaker', () => breakerPip('Light relays · Repair: breaker'), RP),
+    T('Light relays · cable', 'Route the cable', () => cablePip(), RP),
+    T('Cart dock · relay', 'Find the dead relay', () => relayPip('Cart dock · Service: relay'), SV),
+    T('Cart dock · cell', 'Right way round', () => cellPip(), RP),
+    T('Cart dock · cable', 'Route the cable', () => cablePip('Cart dock · Repair: charge cable'), RP),
+    T('Grow lights · lamp', 'Twist in the lamp', () => lampPip(), SV),
+    T('Grow lights · relay', 'Find the dead relay', () => relayPip('Grow lights · Repair: relay'), RP) ] },
+  { h: 'Week 1 · Chores and small faults', p: 'The short jobs between repairs.', rows: [
+    T('Replace a lamp', 'Twist in the lamp', () => lampPip('Bow lounge · Chore: replace a lamp'), 25),
+    T('Clean a vent', 'Scrub it clean', () => scrubPip('Mess hall · Chore: clean a vent'), 33),
+    T('Calibrate a machine', 'Two-point calibration', () => calibratePip(), 0),
+    T('Inspection round', 'Read the panel', () => roundsPip('Inspection round · Deck 3'), 24),
+    T('Reset a tripped breaker', 'Off, then on', () => breakerPip(null, 'reset'), 0),
+    T('Free a jammed cart', 'Pick out the rubbish', () => jamPip(), 0),
+    T('Small repair', 'Drive the screws flush', () => screwPip(), 0),
+    T('Burst joint', 'Shut, sleeve, bolt', () => burstPip(), 0) ] },
+  { h: 'Week 1 · What you are taught', p: 'Rounds (Day 2), tuning (Day 4), the scanner (Day 5), the machine shop, and making it safe (Day 8). Hauling (Day 3) has none.', rows: [
+    T('Rounds with the clipboard', 'Read the panel', () => roundsPip(), 24),
+    T('Tuning', 'Match the trace', () => tunePip('Range · Tune: running hot'), 2),
+    T('The scanner: look it over', 'Sweep and lock on', () => scanPip(), 0),
+    T('Machine shop: make a part', 'File to the line', () => makePip(), 0),
+    T('Making it safe: the burst pipe', 'Shut, sleeve, bolt', () => burstPip('Deck 4 · Making it safe: burst pipe'), 0) ] },
+  { h: 'Week 2 · Officer work (from about Day 9)', p: 'Air, water and heat: the connected systems, and the new things you are shown on Days 11 to 13.', rows: [
+    T('Air scrubber · filter', 'Slide in the filter', () => filterPip(), SV2),
+    T('Air plant · filter', 'Slide in the filter', () => filterPip('Air plant · Service: filter'), SV2),
+    T('Air plant · fan belt', 'Open it up', () => beltPip('Air plant · Repair: fan belt'), RP2),
+    T('Main fan · bearing', 'Pack the bearing', () => greasePip(), SV2),
+    T('Main fan · bearing, worn out', 'Pull and seat the bearing', () => bearingPip('Main fan · Repair: bearing'), RP2),
+    T('Water recycler · membrane', 'Slide in the membrane', () => filterPip('Water recycler · Service: membrane'), SV2),
+    T('Water recycler · pump', 'Swap the pump', () => pumpPip('Water recycler · Repair: pump'), RP2),
+    T('Water filter bank · cartridge', 'Unscrew the bowl', () => bowlPip(), SV2),
+    T('UV steriliser · lamp', 'Twist in the lamp', () => lampPip('UV steriliser · Service: UV lamp'), SV2),
+    T('Heating plant · valve', 'Ratchet the nuts', () => valvePip('Heating plant · Service: valve'), SV2),
+    T('Heating pumps · pump', 'Swap the pump', () => pumpPip('Heating pumps · Service: pump'), SV2),
+    T('Manifold · regulator', 'Charge to the mark', () => chargePip('Manifold · Repair: set the regulator'), RP2),
+    T('Oxygen cells · cell', 'Right way round', () => cellPip('Oxygen cells · Service: oxygen cell'), SV2),
+    T('Swap the filters (chore)', 'Slide in the filter', () => filterPip('Air scrubber · Chore: swap the filters'), 0),
+    T('Check a pressure seal (chore)', 'Soap test', () => soapPip(null, 'door'), 0),
+    T('Team jobs (Day 11)', 'Keep it level', () => teamPip(), 0),
+    T('Tracing (Day 12)', 'Take a reading', () => gaugePip(), 8),
+    T('Leak hunting (Day 12)', 'Soap test and wrap', () => soapPip(), 0),
+    T('Tool upkeep (Day 12)', 'Clean the kit', () => scrubPip('Works bay · Tool upkeep: pipe kit'), 3),
+    T('Garden irrigation (Day 13)', 'Prick the nozzles', () => nozzlePip(), 0) ] },
+  { h: 'The first experiments, in other styles', p: 'Kept for comparison: full screen, in the world, and on the device.', rows: [
+    T('Loop the belt', 'Full screen, cartoon', beltToon, SV), T('Spanner ring', 'In the world', beltWorld, SV), T('Match the wires', 'Full screen, cartoon', wiresToon, RP), T('Trace the circuit', 'On your device', circuitCrt, RP), T('Hold the heat', 'Full screen, cartoon', tuneToon, 2) ] } ];
+const TESTS = GROUPS.flatMap(G => G.rows);
+function list() { const el = $('list'); el.textContent = ''; el.style.cssText = 'display:flex;flex-direction:column;gap:18px'; let i = 0;
+  GROUPS.forEach(G => { const s = document.createElement('section'); s.className = 'job'; s.innerHTML = '<h2></h2><p></p><div class="grid"></div>'; s.children[0].textContent = G.h; s.children[1].textContent = G.p;
+    G.rows.forEach(t => { const n = i++, b = document.createElement('button'); b.type = 'button'; b.className = 'test'; b.id = 'test' + n;
+      b.innerHTML = '<b></b><div class="chips"><i class="chip"></i>' + (t.par ? '<i class="chip st"></i>' : '') + (t.best ? '<i class="chip ok"></i>' : '') + '</div>'; b.querySelector('b').textContent = t.name; const c = b.querySelectorAll('.chip'); c[0].textContent = t.sub; if (t.par) c[1].textContent = 'Game allots ' + t.par + ' s'; if (t.best) c[c.length - 1].textContent = 'You: ' + t.best.toFixed(0) + ' s'; b.onclick = () => open(n); s.children[2].appendChild(b); });
     el.appendChild(s); }); }
-function open(i) { cur = i; const t = TESTS[i]; $('menu').hidden = true; $('stage').hidden = false; $('card').hidden = true; $('sT').textContent = t.name; $('sS').textContent = t.sub ? t.sub + ' · Picture-in-picture' : JOBS[t.job].h.split(' · ').slice(0, 2).join(' · ') + ' · ' + t.how; fit(); G = t.make(); T0 = performance.now(); last = T0; $('hint').dataset.s = ''; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+function open(i) { cur = i; const t = TESTS[i]; $('menu').hidden = true; $('stage').hidden = false; $('card').hidden = true; $('sT').textContent = t.name; $('sS').textContent = t.sub + (t.par ? ' · the game allots ' + t.par + ' s' : ''); fit(); G = t.make(); T0 = performance.now(); last = T0; $('hint').dataset.s = ''; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
 function close() { cancelAnimationFrame(raf); G = null; $('stage').hidden = true; $('menu').hidden = false; list(); }
 function frame(now) { if (!G) return; const dt = Math.min(.05, (now - last) / 1000); last = now; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H); g.save(); try { G.draw(dt); } catch (e) { hint('Something went wrong in this test: ' + e.message); } g.restore(); raf = requestAnimationFrame(frame); }
 const pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
