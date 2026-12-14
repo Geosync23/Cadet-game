@@ -120,7 +120,7 @@ Branch `claude/minigame` (from `claude/u101` 20824114), build `0.99.101-minigame
 - **Off for checks:** `MG.live()` is false under `navigator.webdriver` unless `?mg` is in the address (mg_check sets `URL_FLAGS.set('mg', '1')`), and with a controller in use. So cadet_test against 0.99.101-review is ALL IDENTICAL with the switch on.
 - **Nothing is saved:** which games you have won lives in memory only (a reload lets you play one again).
 - **Also in this build, each behind its own switch (the user, 2026-12-14):** `JOBPIN101_ON`: at your job's machine the arrow's pin stands on the machine itself (`jobPin101`: the thing with the machine's name, else its JOB_THING, else whatever is at its tile), a tap whose line passes the pin starts the work, and the label starts "Tap to" (walking there, the doorways and nearness still use the standing spot). `ZEKEWAIT101_ON`: when you sign the manifest your escort is put at the foot of the ramp (measured: signing after 30 s he stood 12 m off and walked up; now 0 m either way). pin_check.py covers the first.
-- **Android:** the parallel app is built with `-PappId=app.starshipcadet.minigame -PappLabel="Cadet Minigames"` so it installs beside the main app and keeps its own saves.
+- **Android:** the parallel app is built with `-PappId=app.starshipcadet.minigame` so it installs beside the main app and keeps its own saves. The name stays "Starship Cadet" (the user, 2026-12-14: no `-PappLabel`).
 
 ## Builds
 
