@@ -80,6 +80,15 @@ with sync_playwright() as pw:
         print(f'  every game: {len(bad)} problems'); [print('   ', b) for b in bad[:12]]
         check(not bad, f'every game opens, draws and takes a press ({len(bad)} problems: {bad[:3]})')
         g.ev("MG.skip()")
+    # F. Settings' "Minigames only once": off by default; on, a kind finished once opens no window again
+    st = g.ev("[SHIP.device.settings.mgOnce === true, (SHIP.device.settings.mgDone || []).slice()]"); print('  setting:', st)
+    check(st[0] is False and 'pumpPip' in st[1] or 'relayPip' in st[1], f'the games you finish are remembered, and the setting starts off ({st})')
+    j = at_machine('again'); g.step(3); s = g.ev(ST); name = g.ev("MG.state() && MG.state().title")
+    if check(s['mg'], f'only once, off: the window still opens ({s})'):
+        g.ev("MG.win()"); time.sleep(1.1); g.step(35); g.ev("SHIP.device.settings.mgOnce = true")
+        j = at_machine('again'); g.step(3); s = g.ev(ST); print('  only once, on:', s)
+        check(s['mg'] is None and s['bar'] == 'Repairing', f'only once, on: a kind done before is just the bar ({s})')
+        check(g.ev("(() => { const v = DEVICE_APPS.get('settings').view(); return JSON.stringify(v).includes('Minigames only once'); })()"), 'Settings lists the choice')
     check(not g.errors, f'page errors: {g.errors[:3]}')
     g.close()
 print('MG CHECK ' + ('OK' if not fails else f'FAILED ({len(fails)})'))

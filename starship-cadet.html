@@ -12255,7 +12255,7 @@ function deviceLoad(s) {
       kind: typeof a.kind === 'string' ? a.kind : 'social', status: ['asked', 'yes', 'no', 'kept', 'missed'].includes(a.status) ? a.status : 'no', by: typeof a.by === 'string' ? a.by : null,
       ...(Number.isInteger(a.grp) ? { grp: a.grp } : {}), ...(a.places && typeof a.places === 'object' ? { places: Object.fromEntries(Object.entries(a.places).filter(([k, v]) => typeof v === 'string').slice(0, 8)) } : { places: undefined }) }));   // places: each person's seat (0.71.2)
   const pointsSeen = {}; if (d.pointsSeen && typeof d.pointsSeen === 'object') for (const k in d.pointsSeen) if (Number.isInteger(d.pointsSeen[k]) && d.pointsSeen[k] > 0 && k.length < 60) pointsSeen[k] = Math.min(99, d.pointsSeen[k]);
-  return { memos, tipsSeen, appts, booted: d.booted === true, settings: { phosphor: PHOSPHORS[st.phosphor] ? st.phosphor : 'cyan', fx: st.fx !== false, tips: st.tips !== false, quiet: st.quiet === true,
+  return { memos, tipsSeen, appts, booted: d.booted === true, settings: { phosphor: PHOSPHORS[st.phosphor] ? st.phosphor : 'cyan', fx: st.fx !== false, tips: st.tips !== false, quiet: st.quiet === true, ...(st.mgOnce === true ? { mgOnce: true } : {}), ...(Array.isArray(st.mgDone) && st.mgDone.length ? { mgDone: st.mgDone.filter(k => typeof k === 'string' && k.length < 24).slice(-60) } : {}),   // (15m) the minigame version's setting and the games you have finished, kept only once there is something to keep
       ...(['all', 'first', 'off'].includes(st.teach) ? { teach: st.teach } : {}), ...(st.doors === 'all' || st.doors === 'none' ? { doors: st.doors } : st.autoDoors === false ? { doors: 'none' } : {}) },   // autoDoors: 0.93.2, kept only when off   // the arrows plan: Teaching arrows, kept only once chosen
     ...(Object.keys(pointsSeen).length ? { pointsSeen } : {}),   // the panel pointer's counts (piece C), only once one has shown
     calendarRemind: { on: r.on !== false, ahead: [15, 30, 60].includes(r.ahead) ? r.ahead : 15, morning: r.morning !== false, per, everyday: r.everyday !== false,
@@ -13664,7 +13664,7 @@ function saveIO101Blocks() {
 }
 deviceApp({ id: 'settings', title: 'Settings', icon: 'gear', order: 99,
   act(verb, arg) {
-    if (devNewAct(verb)) return; if (GFX100_ON && gfxSettingsAct(verb, arg)) return; if (SND.settingsAct(verb, arg)) return; const st = SHIP.device.settings; if (verb === 'phosphor' && PHOSPHORS[arg]) { st.phosphor = arg; devPhosphorPage(); deviceFire('phosphor'); } else if (verb === 'fx') st.fx = !!arg; else if (verb === 'tips') st.tips = !!arg; else if (verb === 'quiet') st.quiet = !!arg;
+    if (devNewAct(verb)) return; if (GFX100_ON && gfxSettingsAct(verb, arg)) return; if (SND.settingsAct(verb, arg)) return; const st = SHIP.device.settings; if (verb === 'phosphor' && PHOSPHORS[arg]) { st.phosphor = arg; devPhosphorPage(); deviceFire('phosphor'); } else if (verb === 'fx') st.fx = !!arg; else if (verb === 'tips') st.tips = !!arg; else if (verb === 'mgonce') st.mgOnce = !!arg; else if (verb === 'quiet') st.quiet = !!arg;
     else if (verb === 'heads') SHIP.device.calendarRemind.on = !!arg; else if (verb === 'everyday') SHIP.device.calendarRemind.everyday = !!arg;
     else if (verb === 'ahead' && [15, 30, 60].includes(arg)) SHIP.device.calendarRemind.ahead = arg;
     else if (verb === 'teach' && TEACH_MODES[arg]) st.teach = arg;
@@ -13684,6 +13684,7 @@ deviceApp({ id: 'settings', title: 'Settings', icon: 'gear', order: 99,
       { kind: 'buttons', items: Object.entries(PHOSPHORS).map(([k, label]) => ({ label, action: { app: 'settings', do: 'phosphor', arg: k }, on: st.phosphor === k })) },
       { kind: 'text', text: 'Screen effects (flicker and roll)' }, { kind: 'buttons', items: on(st.fx, 'fx') },
       { kind: 'text', text: 'Tips' }, { kind: 'buttons', items: on(st.tips, 'tips') },
+      ...(MINIGAME_ON && MG.live() ? [{ kind: 'text', text: 'Minigames only once (after you have done a kind of minigame once, that job just shows its progress bar)' }, { kind: 'buttons', items: on(st.mgOnce === true, 'mgonce') }] : []),   // (15m, the user 2026-12-14) off unless you choose it
       { kind: 'text', text: 'Quiet off shift (work news as badges, no pop-ups, outside your shift)' }, { kind: 'buttons', items: on(st.quiet, 'quiet') },
       ...(AUTO_DOORS_ON ? [{ kind: 'text', text: ADOOR_WORDS }, { kind: 'buttons', items: ADOOR_CHOICES.map(([k, label]) => ({ label, action: { app: 'settings', do: 'doors', arg: k }, on: doorsMode() === k })) }] : []),   // 0.93.2: Auto doors (15b)
       ...SND.settingsBlocks(),                         // section 27: Sound On/Off and Volume
@@ -15685,7 +15686,7 @@ let cv = null, g = null, pad = null, hintEl = null, skipEl = null, W = 0, H = 0,
 const PT = { x: 0, y: 0 }, WON = new Set(), FONT = '"Avenir Next","Segoe UI",system-ui,sans-serif', MONO = 'ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace';
 function hint(s) { if (hintEl && hintEl.dataset.s !== s) { hintEl.dataset.s = s; hintEl.innerHTML = s; } }
 function machinePt() { return PT; }
-function finish(msg) { if (!cur || cur.won) return; cur.won = true; cur.wonAt = performance.now(); WON.add(cur.key); G.over = true; }
+function finish(msg) { if (!cur || cur.won) return; cur.won = true; cur.wonAt = performance.now(); WON.add(cur.key); G.over = true; try { const L = doneList(); if (cur.n && !L.includes(cur.n)) L.push(cur.n); } catch (e) { /* no device yet */ } }
 // the window: the game stays in view above it, a thin line ties it to where you are working
 function pip(title) {
   const w = Math.min(W - 20, 460), x = (W - w) / 2, h = Math.min(H * .56, w * 1.04), y = H - h - 10, mp = PT;
@@ -16632,20 +16633,20 @@ function forPart(part, kind, jk) {
   return null;
 }
 function pick(A) {
-  if (A.kind === 'make') return { f: makePip, t: 'Machine shop \u00B7 Make a part: ' + (A.o.part || 'part'), key: 'make:' + (A.o.part || '') + ':' + (SHIP.player.work && SHIP.player.work.job || '') };
+  if (A.kind === 'make') return { f: makePip, n: 'make', t: 'Machine shop \u00B7 Make a part: ' + (A.o.part || 'part'), key: 'make:' + (A.o.part || '') + ':' + (SHIP.player.work && SHIP.player.work.job || '') };
   if (A.kind === 'job') {
     const mw = myWork(), m = mw && machineById(mw.j.machine); if (!m) return null;
     const name = machineLabel(m).split(',')[0], j = mw.j;
     if (A.o.repair) {
       const part = (mw.w.fitted && mw.w.fitted[0]) || (j.parts && j.parts[0]) || (MACHINE_KINDS[m.kind] || {}).part, f = forPart(part, m.kind, j.kind);
-      return f ? { f, t: name + ' \u00B7 ' + cap1(j.kind) + ': ' + part, key: j.id + ':fix' } : null;
+      return f ? { f, n: f.name, t: name + ' \u00B7 ' + cap1(j.kind) + ': ' + part, key: j.id + ':fix' } : null;
     }
     if (A.def.title === 'Inspecting' && typeof scanHave === 'function' && scanHave()) {
       const rows = typeof FAULT_CAUSES !== 'undefined' && FAULT_CAUSES[m.kind] || [], parts = []; let bad = null;
       for (const r of rows) { const p = String(r.part || (r.setting ? 'setting' : '')).toUpperCase(); if (p && !parts.includes(p) && parts.length < 5) parts.push(p); }
       for (const p of ['MOTOR', 'FAN', 'WIRING', 'SWITCH', 'FUSE']) if (parts.length < 5 && !parts.includes(p)) parts.push(p);
       const want = String(j.parts && j.parts[0] || '').toUpperCase(); if (want && parts.includes(want)) bad = parts.indexOf(want);
-      return { f: t => scanPip(t, parts, bad), t: name + ' \u00B7 Look it over', key: j.id + ':scan' };
+      return { f: t => scanPip(t, parts, bad), n: 'scanPip', t: name + ' \u00B7 Look it over', key: j.id + ':scan' };
     }
     return null;
   }
@@ -16655,10 +16656,14 @@ function pick(A) {
     if (j.kind === 'chore') f = { lamp: lampPip, vent: scrubPip, calibrate: calibratePip, filter: filterPip, joint: burstPip, fix: screwPip, round: roundsPip,
       seal: t => soapPip(t, 'door'), fault: /breaker/i.test(T2) ? t => breakerPip(t, 'reset') : /jam/i.test(T2) ? jamPip : null }[j.chore] || null;
     else if (j.kind === 'leak') f = soapPip; else if (j.kind === 'nozzle') f = nozzlePip; else if (j.kind === 'team' && st.tag === 'team') f = teamPip;
-    return f ? { f, t: T2, key } : null;
+    return f ? { f, n: j.kind === 'chore' ? 'chore:' + j.chore : j.kind, t: T2, key } : null;
   }
   return null;
 }
+// (the user, 2026-12-14) Settings' "Minigames only once": the kinds of game you have finished are kept with your settings (mgDone);
+// with the setting on, a kind already done once opens no window: its job is the plain bar
+function doneList() { const st = SHIP.device && SHIP.device.settings; return st ? (Array.isArray(st.mgDone) ? st.mgDone : (st.mgDone = [])) : []; }
+function onceSkip(p) { const st = SHIP.device && SHIP.device.settings; return !!(st && st.mgOnce === true && p.n && doneList().includes(p.n)); }
 // ---- the window on the page ----
 function live() { return MINIGAME_ON && (!navigator.webdriver || URL_FLAGS.has('mg')) && !document.body.classList.contains('pad'); }
 function make() {
@@ -16682,7 +16687,7 @@ function make() {
 function fit() { const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, 2); if (w === W && h === H && d === DPR) return; W = w; H = h; DPR = d; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
 function show(on) { for (const e of [cv, pad, hintEl, skipEl]) if (e.hidden === on) e.hidden = !on; }
 function open(A, p) {
-  make(); cur = { A, key: p.key, title: String(p.t || '').slice(0, 60), won: false, wonAt: 0, rect: null }; last = performance.now(); hintEl.dataset.s = ''; hintEl.textContent = '';
+  make(); cur = { A, key: p.key, n: p.n || '', title: String(p.t || '').slice(0, 60), won: false, wonAt: 0, rect: null }; last = performance.now(); hintEl.dataset.s = ''; hintEl.textContent = '';
   try { G = p.f(cur.title); } catch (e) { console.error(e); cur = null; G = null; return; }
   if (typeof TIP_Q !== 'undefined' && TIP_Q[0]) DEVICE_SKIN.tip(TIP_Q[0]);   // a tip on screen steps back until the window goes
 }
@@ -16693,7 +16698,7 @@ function close() {
 function tick() {
   const A = typeof ACT !== 'undefined' ? ACT : null;
   if (cur && (cur.A !== A || A.phase !== 'do')) close();
-  if (!cur && A && A.phase === 'do' && A.body && !A.o.mgTried && live()) { A.o.mgTried = true; let p = null; try { p = pick(A); } catch (e) { console.error(e); } if (p && !WON.has(p.key)) open(A, p); }
+  if (!cur && A && A.phase === 'do' && A.body && !A.o.mgTried && live()) { A.o.mgTried = true; let p = null; try { p = pick(A); } catch (e) { console.error(e); } if (p && !WON.has(p.key) && !onceSkip(p)) open(A, p); }
   if (!cur) return;
   const hide = DEV.open || !!DEV.choose || (typeof DIALOGUE !== 'undefined' && !!DIALOGUE) || PAUSE.on || !live(); show(!hide); if (hide) { last = performance.now(); return; }
   const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now; fit();
@@ -18398,7 +18403,7 @@ function talkPlanEnd(C) {
 // ('t:devwork') as soon as your first work step of TP997_WORK minutes or more is under way, from Day 1 (it waited for a
 // step of 10 minutes already running, and for a quiet moment, so it came well into the job): in front of any tip
 // waiting (15b's tipFront), never over a dialogue, a choice, the arrival or sleep. Its words are TEACH's own.
-const TP997_WORK = 5;
+const TP997_WORK = 5, DEVTIPJOB101_ON = true;
 function tp997DevWork(now) {
   if (MINIGAME_ON && MG.open()) return false;             // (15m) the "good time to open your device" tip waits for the minigame: it comes with the bar, when you finish early
   const D = SHIP.device, d = SHIP.time.day;
@@ -18407,6 +18412,7 @@ function tp997DevWork(now) {
   if (!id97 || !D.settings.tips || d < 1 || d > (id97 === 't:devwork' ? 7 : 21) || DEV.open || sleeping || ride || DEV.choose || teachHeld() || devLocked()) return false;
   if (document.body.classList.contains('dlgon') || typeof DIALOGUE !== 'undefined' && DIALOGUE) return false;
   if (!ACT || ACT.phase !== 'do' || !WORK_ACTS.has(ACT.kind) || !(ACT.def.mins >= TP997_WORK) || !(ACT.done < ACT.def.mins - 1)) return false;
+  if (DEVTIPJOB101_ON && id97 === 't:devwork' && !(ACT.kind === 'job' && ACT.o.repair)) return false;   // (0.99.101, the user 2026-12-14: "it should actually be just on the first light relay when you go upstairs. That's your very first job") the first time, at your first repair at a machine (in the minigame version: once its window has gone, with the bar), not while making a part at the lathe
   const row = TEACH.find(x => x[0] === 't:devwork'); let tx = row && row[2]; if (typeof tx === 'function') { try { tx = tx(); } catch (e) { tx = null; } }
   if (id97 !== 't:devwork') tx = WAITTIP101_ON && wait101Text(id97) || introText('tip.devjob97', DEVJOB97_TIP);
   if (!tx || !tipFront(id97, bedText(tx))) return false;
@@ -60475,7 +60481,7 @@ function introSay(lines) {                                // his lines, one now 
   INTRO_UI.sayEnd = simNow() + (lines || []).length * 4800 + 3000;   // (introFollowTick waits for them)
   (lines || []).forEach((text, i) => INTRO_UI.said.push(simTimeout(() => { const a = introWalker(); if (a && typeof bubbleSay === 'function') bubbleSay(a.h, text, 4.5); }, i * 4800)));
 }
-const ZEKEWAIT101_ON = true;                             // (0.99.101) your escort is already at the ramp's foot when you sign (introManifest's submit). false: he may still be walking up
+const ZEKEWAIT101_ON = true, CLOCKFWD101_ON = true;                             // (0.99.101) your escort is already at the ramp's foot when you sign (introManifest's submit). false: he may still be walking up
 // A0: the shuttle's manifest, before the fade-in. The ship's clock holds at 17:15 (INTRO_START) until you've typed your name.
 function introManifest() {
   if (INTRO_UI.manifest) return;
@@ -61163,7 +61169,7 @@ const CLOTHES_BEATS = [
   // day, I'm with you all day"; sets SHIP.intro.done['d1-opener'] for O5's clock arrow); after your first job's turn-in, "jobs
   // get better as you go" (walk.train.better)
   { id: 'd1-opener', day: 1, at: (INTRO_WEEK.find(b => b.id === 'd1-briefing') || { until: 9 * 60 }).until, till: 12 * 60, who: INTRO_ESCORT, where: 'seek', when: () => true,
-    keys: () => ['walk.train.open'], lines: () => ['Training day today. I\'m with you all day to help.'], then: () => { SHIP.intro.done['d1-opener'] = Math.floor(shipNow()); } },
+    keys: () => ['walk.train.open'], lines: () => ['Training day today. I\'m with you all day to help.'], then: () => { SHIP.intro.done['d1-opener'] = Math.floor(shipNow()); if (CLOCKFWD101_ON) try { if (typeof careerClockedIn === 'function' && careerClockedIn(1) && typeof IX_GOAL !== 'undefined' && IX_GOAL && /clock in/i.test(String(IX_GOAL.label || '')) && typeof clearGoal === 'function') clearGoal(); } catch (e) { console.error(e); } } },   // CLOCKFWD101_ON (0.99.101, the user 2026-12-14): Zeke says "First, clock in" and you already have: an arrow still asking you to clock in goes, so the job board's comes up (introArrowWant)
   { id: 'd1-better', day: 1, at: 8 * 60, till: 17 * 60, who: INTRO_ESCORT, where: 'seek', when: C => C.said['d1:turnin'] !== undefined,
     keys: () => ['walk.train.better'], lines: () => ['Don\'t worry. The jobs get better as you go.'] },
   { id: 'd2-laundry', day: 2, at: 16 * 60 + 45, till: 18 * 60, who: INTRO_ESCORT, where: 'seek', when: C => !C.kit && !(C.hamper && C.hamper.state !== 'dirty'),
