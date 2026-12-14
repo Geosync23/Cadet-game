@@ -5,7 +5,8 @@ android {
     namespace 'app.starshipcadet'
     compileSdk 35
     defaultConfig {
-        applicationId 'app.starshipcadet'
+        applicationId((project.findProperty('appId') ?: 'app.starshipcadet') as String)   // a parallel version installs beside the main app: -PappId=app.starshipcadet.minigame
+        manifestPlaceholders = [appLabel: (project.findProperty('appLabel') ?: 'Starship Cadet') as String]
         minSdk 24
         targetSdk 35
         versionCode((project.findProperty('gameCode') ?: '1') as int)
