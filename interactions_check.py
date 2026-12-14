@@ -420,7 +420,7 @@ with sync_playwright() as pw:
         g.page.mouse.move(*xy); g.page.mouse.down(); g.page.mouse.up(); g.step(150)
         cal = g.ev("JSON.stringify([ACT && ACT.kind, ACT && ACT.placeId, document.getElementById('tx').textContent])")
         print('   calibrate:', lab, cal[:160])
-        check(lab == 'Calibrate the galley plant', f'the calibrate chore\'s arrow says Calibrate ({lab})')
+        check(lab in ('Calibrate the galley plant', 'Tap to calibrate the galley plant'), f'the calibrate chore\'s arrow says Calibrate ({lab})')
         check('"job","3-galleyplant-1-panel"' in cal, f'a tap at the arrow\'s pin starts the calibration, not the chiller in front ({cal})')
         pb = g.ev(r"""(() => { actEnd(true); SHIP.jobs = SHIP.jobs.filter(j => j.id !== 'fx3-cal'); SHIP.player.work = null; SHIP.player.carry = ['relay']; const a = ixJobStep() || {};
           const t = shipNow(); SHIP.jobs.push({ id: 'fx3-cart', machine: null, deck: 3, kind: 'restock', cargo: 'stores', urgency: 1, posted: t, found: t, claimedBy: null, parts: [], status: 'open' }); MACH_REV++;
@@ -1239,7 +1239,7 @@ with sync_playwright() as pw:
           const run = (day, min) => { setShipNow((day - 1) * 1440 + min); POP.busy = false; POP.toast = POP.tip = POP.card = POP.warn = -1e9; TEACH_CK = -1e9; TIP_Q.length = 0; if (DEV.open) deviceClose(); return teachTick(performance.now() + 1e7); };
           for (const [id] of TEACH) D.tipsSeen[id] = true; delete D.tipsSeen['t:devwork']; delete D.tipsSeen['t:laund2'];
           // the patch (#13): the device tip waits for a long work step under way (a stand-in 40-minute job here)
-          const longJob = f => { const old = ACT; ACT = { kind: 'job', def: { mins: 40 }, done: 5, phase: 'do', o: {} }; try { return f(); } finally { ACT = old; } };
+          const longJob = f => { const old = ACT; ACT = { kind: 'job', def: { mins: 40 }, done: 5, phase: 'do', o: { repair: true } }; try { return f(); } finally { ACT = old; } };
           out.idle = run(1, 10 * 60); out.d1 = longJob(() => run(1, 10 * 60)); out.d2 = run(2, 6 * 60 + 30); out.again = [longJob(() => run(1, 11 * 60)), run(2, 7 * 60)];
           delete D.tipsSeen['career.late']; TIP_Q.length = 0; out.ct = [careerTip('late'), (TIP_Q.length = 0, careerTip('late')), !!D.tipsSeen['career.late']];
           return out; })()""")

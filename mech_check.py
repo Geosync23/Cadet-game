@@ -472,10 +472,10 @@ def m7_taps(g):
     check(said and not any('undefined' in x for x in said), f"m7: the clue toasts have a title and a line, no 'undefined' ({said})")
     after = g.ev(M7_LATER)
     print('  24g an ordinary job once you have the scanner:', after)
-    check(after['before'] and after['before'].startswith('Look over') and after['scan'] and after['after'] and after['after'].startswith('Fetch') and after['use'] == after['use0'] + 1,
+    check(after['before'] and (lambda t: t[7].upper() + t[8:] if t and t.startswith('Tap to ') else t)(after['before']).startswith('Look over') and after['scan'] and after['after'] and after['after'].startswith('Fetch') and after['use'] == after['use0'] + 1,
           f"m7: scan first on any faulty job (look it over, then the part), and the use counts with no Fetch pressed ({after})")
     print('  24g scanner training by taps:', st, took, json.dumps(seen), call, json.dumps(end))
-    check(st['st'] == 'do' and took and seen[0]['goal'].startswith('Look over') and not seen[0]['scan'], f"m7 taps: after Take it the arrow says look it over ({seen[0]['goal']})")
+    check(st['st'] == 'do' and took and (lambda t: t[7].upper() + t[8:] if t and t.startswith('Tap to ') else t)(seen[0]['goal']).startswith('Look over') and not seen[0]['scan'], f"m7 taps: after Take it the arrow says look it over ({seen[0]['goal']})")
     check(seen[1][0] and seen[1][1]['scan'] and seen[1][1]['shown'], f"m7 taps: the look-over is the scan, and the head-scratcher shows ({seen[1]})")
     check(seen[2][0] and not seen[2][1]['work'], f"m7 taps: a repair before the call leaves it faulty ({seen[2]})")
     check(call and seen[3][0] and seen[4][0] and seen[4][1]['work'], f"m7 taps: called, fetched and fitted: the work's done ({seen[3:]})")
@@ -506,7 +506,7 @@ def part_fix2_c(g):
       const m = machineList().find(x => x.kind === 'oven'); const j = tuneJob(m.id, shipNow()); if (!j) return null; SHIP.jobs.push(j); claimJob(j.id);
       const g = ixJobStep(); dropJob(j.id); SHIP.jobs = []; SHIP.works = null; return g && g.label; })()""")
     print('  a tune job\'s arrow:', t)
-    check(t and t.startswith('Tune the'), f"m5: a tune job's arrow says Tune ({t})")
+    check(t and (lambda t: t[7].upper() + t[8:] if t and t.startswith('Tap to ') else t)(t).startswith('Tune the'), f"m5: a tune job's arrow says Tune ({t})")
     cal = g.ev("(() => { const e = DEV_WEEK[3][0]; return [e.at, e.title]; })()")
     print('  the Calendar\'s Thursday:', cal)
     check(cal[0] == 390, f"m3i: the Calendar's inspection is at 06:30, the walk ({cal})")

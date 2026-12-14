@@ -114,6 +114,13 @@ Read this first in any new session, together with **design-doc.md** and **starsh
 
 
 ## The minigame version (a parallel version; lead 54, 2026-12-14)
+
+**Fixes after the first round (Dec 14, early morning).** The round on the first minigame build found four things, all from the night's own changes:
+- Zeke at the ramp was done by moving him by hand at sign-in, which left him standing there for good (Torres not with you on Monday's shadow shift). Now `ZEKEWAIT101_ON` only makes `escortPlan` return the ramp step's own wait plan while the manifest is open. Nothing is moved by hand.
+- With the arrow on the machine (`JOBPIN101_ON`), the doorway-arrow tap box (`dn101PinTap`) was being recorded for the machine's arrow too, so a tap on Washer 2 started Washer 1's repair. The box is recorded only for a real doorway arrow (`w1 !== w0`).
+- Where the arrow stands on a thing that is not the machine by name, or on a bare tile (the auditorium's seat hinges), a tap on it starts the job at its work spot (`playerTap`'s first lines) instead of the thing's own use.
+- The first device tip could still come at the lathe through TEACH's older row; that row now has the same rule (`DEVTIPJOB101_ON`) and waits for the minigame window.
+Checks updated for the new arrow wording: interactions_check, mech_check. Rerun on the final file: intro, interactions, mech, mg, pin, arrows step6 OK; cadet_test against 0.99.101-review ALL IDENTICAL. The full round was not rerun.
 Branch `claude/minigame` (from `claude/u101` 20824114), build `0.99.101-minigame`, switch `MINIGAME_ON` (section 15m, just above `actProgress`). The user's rules and the timing table are in `plans/minigame-analysis.md` (on `claude/lead-54`); the prototype page's source is `plans/minigame-tests-src.html` there.
 - **How it hooks in (four small edits outside 15m):** `actBar` calls `MG.tick()` once a frame; `actProgress` returns null while a window is up (the bar hides); the activity's end in section 15's tick also asks `!MG.holds(A)`; the device skin's tip card and `tp997DevWork` wait while `MG.open()`.
 - **Which game:** `pick(A)` in 15m: a repair (`A.kind === 'job' && A.o.repair`) by the part fitted and the machine kind (`forPart`), the scanner's look (`Inspecting` with the scanner), the machine shop (`make`), and chore / leak / nozzle / team stops (`ixStop`). Anything else, or any error, gives null: the plain bar as ever. Not covered yet: tuning's card, tracing's read, rounds' looks, incident steps (they are `workStep`s with their own cards).
