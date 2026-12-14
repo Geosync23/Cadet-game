@@ -17151,7 +17151,7 @@ function jobTap(it, at) {
   const own = !!(it && it.t && typeof machineName === 'function' && String(it.t).toLowerCase() === String(machineName(m)).toLowerCase() && dm <= MACHINE_NEAR + 1);   // FX1: the machine itself, by its name (Deck 5's light relays sit 1.25 m from their middle: a tap on them did nothing, and the job's arrow stayed up all day)
   if (!(dm <= MACHINE_NEAR || dp <= .8 || own) || roomAt(...c) !== (m.room || PLACE_OF.get(pid).room)   // a stand-in with no room (the main lift): its panel place's room
     || machineList().some(o => o.id !== m.id && !o.stub && o.deck === m.deck && o.room === m.room && o.at && (q => Math.hypot(q.x - at.x, q.z - at.z))(cellPos(...o.at)) < mine)) {
-    if (!(typeof ray !== 'undefined' && jobRayDist(spot) < JOB_RAY)) return false;   // the tap passed over your job's spot (the arrow's pin) though something else caught it first (FX3: the chiller in front of the galley plant's panel)
+    if (!(typeof ray !== 'undefined' && (jobRayDist(spot) < JOB_RAY || (p101 => !!p101 && jobRayDist(p101) < JOB_RAY)(jobPin101(m.id))))) return false;   // (0.99.101: or over the pin on the machine) the tap passed over your job's spot (the arrow's pin) though something else caught it first (FX3: the chiller in front of the galley plant's panel)
     it = { ...it, t: machineName(m).replace(/^./, x => x.toUpperCase()) };   // named for your machine, not the thing in front
   }
   actStart('job', pid, { title: it.t, pose: (typeof poseOf === 'function' ? poseOf(PLACE_OF.get(pid)) : null) || 'work' });
@@ -19136,7 +19136,9 @@ function ixJobStep() {
     return { deck: 5, room: 'r', place: null, label: 'No ' + [...new Set(need)].join(' or ') + ' in storage, and it can\'t be made: a restock brings more' };   // none on the shelves and none to make (backlog DV1-3: it said "Look over the" machine, and tapping it did nothing)
   }
   const pid = typeof panelPlace === 'function' ? panelPlace(m.id) : null;
-  return { deck: m.deck, place: pid, at: m.at, room: m.room, label: (j.kind === 'chore' && !need.length && j.title) || (need.length || typeof scanFirst === 'function' && scanFirst(j) ? 'Look over the ' : j.kind === 'tune' ? 'Tune the ' : 'Repair the ') + name };   // a chore on a machine says what it is ("Calibrate the galley plant": FX3); a tune job (24e) is tuned, scan first (p5-fix2)
+  const lb101 = (j.kind === 'chore' && !need.length && j.title) || (need.length || typeof scanFirst === 'function' && scanFirst(j) ? 'Look over the ' : j.kind === 'tune' ? 'Tune the ' : 'Repair the ') + name;
+  if (JOBPIN101_ON) return { deck: m.deck, place: pid, at: m.at, room: m.room, mach: m.id, label: (typeof padWord === 'function' && document.body.classList.contains('pad') ? 'Press ' + padWord('a') + ' to ' : 'Tap to ') + lb101.charAt(0).toLowerCase() + lb101.slice(1) };   // (0.99.101) "Tap to repair the light relays", and the pin on the machine itself (jobPin101)
+  return { deck: m.deck, place: pid, at: m.at, room: m.room, label: lb101 };   // a chore on a machine says what it is ("Calibrate the galley plant": FX3); a tune job (24e) is tuned, scan first (p5-fix2)
 }
 // parts in your hands that nothing you hold needs (a dropped job's relay, FX3): put them back first, since a cart won't take
 // full hands. Only with no job, or one that needs no part from storage (a cart run, a chore without parts); a tap on any
@@ -19163,7 +19165,7 @@ function ixWorkStep() {
 // thing nearest its place. Only when the tap's line passes over the goal's point (JOB_RAY)
 function ixPinTap(point) {
   const g = goalNow(); if (!g || typeof deckDef === 'undefined' || g.deck !== deckDef.num || g.crew || g.xz || typeof jobRayDist !== 'function') return false;
-  const w = ixGoalWorld(g); if (!w || jobRayDist(w) >= JOB_RAY) return false;
+  const w = ixGoalWorld(g), w101 = g.mach ? jobPin101(g.mach) : null; if (!w || jobRayDist(w) >= JOB_RAY && !(w101 && jobRayDist(w101) < JOB_RAY)) return false;   // (0.99.101) the pin on the machine counts too
   const pos = i => { i.hit.getWorldPosition(ixP); return ixP.clone(); };
   let it = g.item ? ITEMS.find(i => g.item instanceof RegExp ? g.item.test(i.t) : i.t === g.item) : null;
   if (!it && g.place) { let bd = 1.6; for (const i of ITEMS) { if (!i.hit || i.lift) continue; const q = pos(i), d = Math.hypot(q.x - w.x, q.z - w.z); if (d < bd) { bd = d; it = i; } } }
@@ -19182,6 +19184,29 @@ function ixGoalTap() {
   const p = it.hit.getWorldPosition(new THREE.Vector3());
   if (typeof playerTap === 'function' && playerTap(it, p.clone(), p)) return true;
   approach(p.clone(), it.front, it.depth, () => toast(it.t, it.x)); return true;
+}
+// JOBPIN101_ON (0.99.101, the user 2026-12-14: "the yellow arrow's got to point to exactly where you need to click... you just
+// click in the vicinity of the arrow and it gets you going", the light relays in their narrow closet as the example; and "it should
+// say something along the lines of click to repair"): at your job's machine the pin stands on the machine itself (the thing you
+// tap), not on the floor where you will stand; a tap whose line passes the pin starts the work (ixPinTap, machineTap); and the
+// label starts "Tap to". Walking there, the doorways and how near you are still go by the standing spot (ixGoalWorld). Off: as before
+const JOBPIN101_ON = true;
+const JOBPIN101 = { id: null, at: 0, w: null };
+function jobPin101(mid) {
+  if (!JOBPIN101_ON || !mid || typeof deckDef === 'undefined' || !deckDef) return null;
+  const now = performance.now(), C = JOBPIN101; if (C.id === mid + '@' + deckDef.num && now - C.at < 400) return C.w;
+  C.id = mid + '@' + deckDef.num; C.at = now; C.w = null;
+  const m = machineById(mid); if (!m || !m.at || m.deck !== deckDef.num) return null;
+  const mc = cellPos(...m.at), name = String(machineName(m)).toLowerCase(); let best = null, bd = MACHINE_NEAR + 1.01;
+  for (const it of ITEMS) { if (!it.hit || String(it.t || '').toLowerCase() !== name) continue; it.hit.getWorldPosition(ixP); const d = Math.hypot(ixP.x - mc.x, ixP.z - mc.z); if (d < bd) { bd = d; best = it; } }
+  // no thing with the machine's own name: the thing it sits on by its other name (JOB_THING: "Ovens", "Extractor fans"), else
+  // whatever stands at the machine's tile (a tap there starts the work: machineTap's MACHINE_NEAR), else the tile itself at hand height
+  const thing = typeof JOB_THING !== 'undefined' && JOB_THING[m.kind] || null;
+  if (!best && thing) { bd = 3.01; for (const it of ITEMS) { if (!it.hit || !thing.test(String(it.t || ''))) continue; it.hit.getWorldPosition(ixP); const d = Math.hypot(ixP.x - mc.x, ixP.z - mc.z); if (d < bd && roomAt(...cellAt(ixP.x, ixP.z)) === m.room) { bd = d; best = it; } } }
+  if (!best) { bd = MACHINE_NEAR; for (const it of ITEMS) { if (!it.hit) continue; it.hit.getWorldPosition(ixP); const d = Math.hypot(ixP.x - mc.x, ixP.z - mc.z); if (d < bd) { bd = d; best = it; } } }
+  if (!best) { C.w = { x: mc.x, z: mc.z, y: 1 }; return C.w; }
+  best.hit.getWorldPosition(ixP); ixBox.setFromObject(best.hit); C.w = { x: ixP.x, z: ixP.z, y: (ixBox.min.y + ixBox.max.y) / 2 };
+  return C.w;
 }
 function ixGoalWorld(g) {
   if (g.crew && typeof DECK_CREW !== 'undefined') { const a = DECK_CREW.find(c => c.p && c.p.id === g.crew); if (a) return { x: a.x, z: a.z }; }   // someone on the deck (section 18's tradition leader, 0.70.0)
@@ -19307,7 +19332,7 @@ function ixFrame() {
   if (typeof actProgress === 'function' && actProgress(ACT)) { if (!el.hidden) el.hidden = true; return; }   // section 15's progress bar is up over you: it says it all
   const here = deckDef.num === g.deck, w0 = here ? ixGoalWorld(g) : ixLiftPanel() || { x: LIFT_AT[0], z: LIFT_AT[1] };
   if (!w0) { el.hidden = true; return; }
-  const w = DOORNAV101_ON ? dn101Aim(g, w0, here) : w0;   // (0.99.101) the next doorway on your way there, then the goal itself; the label keeps the goal's own words
+  const w1 = DOORNAV101_ON ? dn101Aim(g, w0, here) : w0, w = here && w1 === w0 && g.mach && jobPin101(g.mach) || w1;   // (JOBPIN101_ON: at the machine itself once no doorway is left) (0.99.101) the next doorway on your way there, then the goal itself; the label keeps the goal's own words
   const gw = g.label ? g.label.replace(new RegExp(',? (on )?Deck ' + g.deck + '$'), '') : '';   // "Food, Deck 3": the deck said once
   const label = here ? g.label : (TOLIFT101_ON && DOORNAV101_ON && w !== w0 ? 'To the lift: ' : 'Tap the lift: ') + (g.deck === 7 ? 'the rec deck' : 'Deck ' + g.deck) + (gw ? ' · ' + gw : '');   // the panel you tap to choose a deck (FX3, the user's: "an arrow pointing to the control panel")
   ixV.set(w.x, w.y != null ? w.y : 1.2, w.z).project(camera);   // a goal with a height (the beam's name spot, the patch #19)
@@ -60450,6 +60475,7 @@ function introSay(lines) {                                // his lines, one now 
   INTRO_UI.sayEnd = simNow() + (lines || []).length * 4800 + 3000;   // (introFollowTick waits for them)
   (lines || []).forEach((text, i) => INTRO_UI.said.push(simTimeout(() => { const a = introWalker(); if (a && typeof bubbleSay === 'function') bubbleSay(a.h, text, 4.5); }, i * 4800)));
 }
+const ZEKEWAIT101_ON = true;                             // (0.99.101) your escort is already at the ramp's foot when you sign (introManifest's submit). false: he may still be walking up
 // A0: the shuttle's manifest, before the fade-in. The ship's clock holds at 17:15 (INTRO_START) until you've typed your name.
 function introManifest() {
   if (INTRO_UI.manifest) return;
@@ -60467,6 +60493,10 @@ function introManifest() {
     const name = input.value.trim(); if (!name) { input.focus(); return; }
     if (typeof playerNameSet === 'function') playerNameSet(name); else SHIP.player.name = name.slice(0, 24);
     el.remove(); INTRO_UI.manifest = null;
+    if (ZEKEWAIT101_ON) try {                             // (0.99.101, the user 2026-12-14: "I like when Zeke is just standing there, waiting for you. So let's just make that the default") however fast you sign, your escort already stands at the foot of the ramp, as he does when you take your time over your name. Nothing else changes: his words, the timing and the pacing are as they were
+      const b101 = INTRO_STEPS.find(x => x.id === 'ramp'), t101 = b101 && b101.checkpoint && b101.checkpoint.tile, a101 = t101 && typeof deckDef !== 'undefined' && deckDef && deckDef.num === b101.checkpoint.deck ? DECK_CREW.find(c => c.p && c.p.id === INTRO_ESCORT) : null;
+      if (a101) { const c101 = cellPos(...t101); if (Math.hypot(a101.x - c101.x, a101.z - c101.z) > .3) { a101.x = a101.lastX = c101.x; a101.z = a101.lastZ = c101.z; a101.path = []; a101.pose = 'stand'; a101.stuck = 0; } }
+    } catch (e) { console.error(e); }
     introDone('manifest', introAbs(INTRO_START.day, INTRO_START.min));
     if (typeof eventFeel === 'function') eventFeel(['jolt'], 1);   // the Tern settles
     if (typeof tipShow === 'function') tipShow('walk', 'Tap where you want to go, or press and hold to walk.');

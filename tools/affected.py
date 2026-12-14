@@ -43,7 +43,7 @@ CHECKS = {
     **{f'day{d}': (f'python3 day_check.py {{g}} {d}', 8) for d in (0, 5, 7, 12, 13, 15, 16, 17, 19, 21, 22, 23, 24, 25, 26, 27)},   # 15, 16: Pillar 5 Step 5's Tier 3 test and Senior Officer days (S5-1); 23-26: Step 6's nights, the badge, the move, mentoring and Calder's question (W6; 17 and 22 were in EVENT_DAYS but not here, so the picker never offered them)
     'interactions': ('python3 interactions_check.py {g}', 8), 'perf': ('python3 perf_check.py {g} OLD.html', 15),
     'mech': ('python3 mech_check.py {g}', 6), 'events': ('python3 events_check.py {g}', 6),
-    'doornav': ('python3 doornav_check.py {g}', 5), 'mg': ('python3 mg_check.py {g}', 4), 'bubble': ('python3 bubble_check.py {g}', 5), 'devmode': ('python3 devmode_check.py {g}', 5), 'dev_arrow': ('python3 dev_arrow_check.py {g}', 2),   # Dev mode's career arrow (DV1)
+    'doornav': ('python3 doornav_check.py {g}', 5), 'mg': ('python3 mg_check.py {g}', 4), 'pin': ('python3 pin_check.py {g}', 3), 'bubble': ('python3 bubble_check.py {g}', 5), 'devmode': ('python3 devmode_check.py {g}', 5), 'dev_arrow': ('python3 dev_arrow_check.py {g}', 2),   # Dev mode's career arrow (DV1)
     'arrows_pointer': ('python3 arrows_pointer_check.py {g}', 4),   # the panel pointer (arrows plan, piece C)
     'disc': ('python3 disc_check.py {g}', 3), 'tiles': ('python3 tiles_check.py {g}', 3),
     'join': ('python3 join_check.py {g}', 3), 'weekend': ('python3 weekend_check.py {g}', 12), 'clothes': ('python3 clothes_check.py {g}', 2),

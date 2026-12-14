@@ -187,7 +187,7 @@ with sync_playwright() as pw:
     g.ev("SHIP.player.carry = [" + json.dumps(job[1]) + "]"); g.step(40); s = st()
     check(s['goal'] and s['goal'].replace('To the lift', 'Tap the lift').startswith('Tap the lift: Deck 3') and 'epair' in s['goal'], f'parts in hand: to the machine ({s["goal"]})')
     g.ev("goToDeck(3)"); g.step(3); s = st()
-    check(s['goal'] and s['goal'].startswith('Repair the'), f'on its deck: repair it ({s["goal"]})')
+    check(s['goal'] and s['goal'].startswith(('Repair the', 'Tap to repair the')), f'on its deck: repair it ({s["goal"]})')
     g.ev("(() => { const m = machineById(myJob().machine), sp = placeSpot(panelPlace(m.id)); player.obj.position.copy(cellPos(...sp.walk)); player.stop(); })()"); g.step(45)
     # off screen: an arrow; on screen: the marker
     g.ev("setGoal({ deck: 3, at: [0, 0], label: 'Far corner' })"); g.step(2); s = st()
@@ -197,7 +197,7 @@ with sync_playwright() as pw:
     check(s['goal'] == 'Right here' and not s['arrow'], 'a goal on screen: the marker, no arrow')
     check(far, 'a goal off screen: an arrow at the edge')
     g.ev("clearGoal()"); g.step(2); s = st()
-    check(s['goal'] and s['goal'].startswith('Repair the'), 'clearGoal: back to the job')
+    check(s['goal'] and s['goal'].startswith(('Repair the', 'Tap to repair the')), 'clearGoal: back to the job')
     g.ev("goToDeck(5)"); g.step(3); tap('Job board'); g.step(150)
     g.ev("document.querySelector('#ixBoardL .ixjob button').click()"); g.step(3); s = st()
     check(not g.ev("myJob()") and (s['goal'] in NO_JOB_GOALS or (s['goal'] or '').endswith('back: main storage')), f'Drop it: no job and the pointer hides (or shows the clock or the board, or, with its part still in your hands, where to put it back: FX3) ({g.ev("JSON.stringify(myJob())")}, {s["goal"]}, board {s["board"]}, {s["toast"][:80]})')
