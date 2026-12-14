@@ -97,7 +97,9 @@ function pip(title) {
   return R;
 }
 const inR = (p, R) => ({ x: p.x - R.x, y: p.y - R.y });
-function finish(msg) { if (!G || G.over) return; G.over = true; setTimeout(() => { $('cH').textContent = 'Job done'; const sec = (performance.now() - T0) / 1000, t = TESTS[cur]; $('cP').textContent = msg + ' You took ' + sec.toFixed(0) + ' seconds.' + (t.par ? ' Today the game gives this job ' + t.par + ' seconds of holding.' : ''); $('card').hidden = false; t.best = Math.min(t.best || 1e9, sec); }, 900); }
+function finish(msg) { if (!G || G.over) return; G.over = true; const t0 = TESTS[cur], used = (performance.now() - T0) / 1000; if (t0.par && used < t0.par - 1) { WAIT = { from: used, par: t0.par, at: performance.now() + 900, msg }; return; } finishCard(msg, used); }
+let WAIT = null;
+function finishCard(msg, used) { setTimeout(() => { $('cH').textContent = 'Job done'; const sec = used, t = TESTS[cur]; $('cP').textContent = msg + ' You took ' + sec.toFixed(0) + ' seconds.' + (t.par ? (sec < t.par - 1 ? ' The job is ' + t.par + ' seconds in the game, so the progress bar ran out the other ' + (t.par - sec).toFixed(0) + '.' : ' The job is ' + t.par + ' seconds in the game, so no waiting after.') : ''); $('card').hidden = false; t.best = Math.min(t.best || 1e9, sec); }, 900); }
 
 // ---------- shared drawing: detailed metal ----------
 function metal(x, y, w, h, a, b) { const gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, a); gr.addColorStop(1, b); g.fillStyle = gr; g.fillRect(x, y, w, h); }
@@ -1013,6 +1015,137 @@ function teamPip(TT) {
   };
 }
 
+// =====================================================================
+// Weeks 3 and 4 (all picture-in-picture)
+// =====================================================================
+// rewiring: follow the chart, a pair per wire, then test
+function rewirePip(TT) {
+  const L = ['A', 'B', 'C', 'D'], C = ['#ff5d5d', '#ffd23f', '#4d9de0', '#3bb273'], map = [0, 1, 2, 3].sort(() => Math.random() - .5), S = { done: [0, 0, 0, 0], drag: -1, x: 0, y: 0, bad: 0, tested: false, R: null, t: 0 };
+  const lt = (R, k) => ({ x: R.w * .13, y: R.h * (.36 + k * .125) }), rt = (R, j) => ({ x: R.w * .87, y: R.h * (.36 + j * .125) }), tb = R => ({ x: R.w * .5, y: R.h * .9, r: 26 });
+  function wire(a, b, col) { const mx = (a.x + b.x) / 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(a.x, a.y); g.bezierCurveTo(mx, a.y, mx, b.y, b.x, b.y); g.save(); shadowOn(6, 3); g.strokeStyle = '#14181c'; g.lineWidth = 11; g.stroke(); g.restore(); g.strokeStyle = col; g.lineWidth = 7; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 2; g.stroke(); }
+  return {
+    draw(dt) { S.t += dt; S.bad = Math.max(0, S.bad - dt * 3); const R = S.R = pip(TT || 'Junction 4C · Rewiring'), all = S.done.every(Boolean);
+      metal(0, 0, R.w, R.h, '#4a545e', '#1f262c'); brushed(R.w, R.h); g.fillStyle = '#f1ead6'; rr(R.w * .1, R.h * .05, R.w * .8, R.h * .17, 6); g.fill(); text('WIRING CHART', R.w * .5, R.h * .085, '700 10px ' + MONO, '#5a4a2a');
+      L.forEach((l, k) => { g.globalAlpha = k === 2 ? .45 : 1; text(l + ' → ' + (map[k] + 1), R.w * (.2 + k * .2), R.h * .16, '700 15px ' + MONO, '#2a1c04'); g.globalAlpha = 1; });
+      L.forEach((l, k) => { if (S.done[k]) wire(lt(R, k), rt(R, map[k]), C[k]); }); if (S.drag >= 0) wire(lt(R, S.drag), { x: S.x + (Math.random() - .5) * S.bad * 12, y: S.y }, C[S.drag]);
+      for (let k = 0; k < 4; k++) { const a = lt(R, k), b = rt(R, k); [[a, L[k], C[k]], [b, String(k + 1), '#c9ced3']].forEach(([p, s, c]) => { g.save(); shadowOn(6, 3); g.fillStyle = '#20262c'; rr(p.x - 22, p.y - 16, 44, 32, 6); g.fill(); g.restore(); g.fillStyle = c; g.beginPath(); g.arc(p.x, p.y, 9, 0, TAU); g.fill(); text(s, p.x + (p === a ? -34 : 34), p.y, '700 13px ' + MONO, '#e8eef0'); }); }
+      if (all) rbtn(tb(R), 'TEST', false, S.tested ? '#7ff0dc' : '#ff9c8a', S.tested ? '#1f8a7c' : '#a8281a');
+      g.restore(); hint(S.tested ? '<b>Every circuit answers.</b>' : S.bad > 0 ? '<b>Not that terminal.</b> Check the chart.' : all ? '<b>Press</b> Test.' : '<b>Drag</b> each lettered wire to the numbered terminal the chart gives it. One entry has faded: read it carefully.'); },
+    down(p0) { if (!S.R) return; const p = inR(p0, S.R), k = [0, 1, 2, 3].find(k => !S.done[k] && near(p, lt(S.R, k), 40)); if (k != null) { S.drag = k; S.x = p.x; S.y = p.y; } else if (S.done.every(Boolean) && near(p, tb(S.R), 40)) { S.tested = true; finish('Junction rewired to the chart and tested.'); } },
+    move(p0) { if (S.R && S.drag >= 0) { const p = inR(p0, S.R); S.x = p.x; S.y = p.y; } },
+    up() { if (S.drag < 0) return; const k = S.drag, j = [0, 1, 2, 3].find(j => near({ x: S.x, y: S.y }, rt(S.R, j), 40)); if (j === map[k]) S.done[k] = 1; else if (j != null) S.bad = 1; S.drag = -1; }
+  };
+}
+
+// conduit run: probe the test points, find the dead stretch
+function testerPip(TT) {
+  const N = 6, brk = 1 + (Math.random() * 3 | 0), S = { x: 0, y: 0, drag: false, read: Array(N).fill(null), last: null, found: false, shake: 0, R: null, t: 0, init: false };
+  const pt = (R, k) => ({ x: R.w * (.1 + k * .16), y: R.h * .34 });
+  return {
+    draw(dt) { S.t += dt; S.shake = Math.max(0, S.shake - dt * 3); const R = S.R = pip(TT || 'Power conduit · Test a conduit run'); if (!S.init) { S.init = true; S.x = R.w * .5; S.y = R.h * .66; }
+      metal(0, 0, R.w, R.h, '#3a424b', '#181d22'); brushed(R.w, R.h); metal(0, R.h * .34 - 13, R.w, 26, '#f0c060', '#9a6d1a');
+      for (let k = 0; k < N - 1; k++) { const a = pt(R, k), b = pt(R, k + 1), dead = S.found && k === brk; if (dead) { g.fillStyle = 'rgba(255,93,93,.55)'; g.fillRect(a.x, a.y - 13, b.x - a.x, 26); } }
+      for (let k = 0; k < N; k++) { const a = pt(R, k); g.save(); shadowOn(5, 2); g.fillStyle = '#20262c'; g.beginPath(); g.arc(a.x, a.y, 12, 0, TAU); g.fill(); g.restore(); g.fillStyle = S.read[k] == null ? '#59636c' : S.read[k] ? '#5dff8a' : '#ff5d5d'; g.beginPath(); g.arc(a.x, a.y, 6, 0, TAU); g.fill(); if (S.read[k] != null) text(S.read[k] ? '24' : '0', a.x, a.y - 26, '700 11px ' + MONO, S.read[k] ? '#5dff8a' : '#ff8a8a'); }
+      g.fillStyle = '#05100c'; rr(R.w * .56, R.h * .56, R.w * .38, R.h * .2, 8); g.fill(); text(S.last == null ? '--.- V' : S.last ? '24.1 V' : ' 0.0 V', R.w * .75, R.h * .66, '700 22px ' + MONO, S.last === 0 ? '#ff8a8a' : '#5dff8a');
+      g.strokeStyle = '#14181c'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(R.w * .6, R.h * .76); g.quadraticCurveTo(S.x + 30, S.y + 90, S.x, S.y + 44); g.stroke(); g.save(); shadowOn(6, 3); g.fillStyle = '#c0392b'; rr(S.x - 9, S.y + 4, 18, 44, 6); g.fill(); g.restore(); g.fillStyle = '#e6ebef'; g.beginPath(); g.moveTo(S.x - 3, S.y + 6); g.lineTo(S.x + 3, S.y + 6); g.lineTo(S.x, S.y - 8); g.closePath(); g.fill();
+      g.restore(); const n = S.read.filter(v => v != null).length; hint(S.found ? '<b>That stretch is dead.</b> Flagged for a new cable.' : S.shake > 0 ? '<b>That stretch is sound.</b> Live at both ends.' : n < 2 ? '<b>Drag</b> the red probe onto the test points along the conduit and read the meter.' : 'Find where it goes from 24 to 0, then <b>tap the stretch between</b> those two points.'); },
+    down(p0) { if (!S.R || S.found) return; const p = inR(p0, S.R), R = S.R; if (near(p, { x: S.x, y: S.y + 24 }, 46)) { S.drag = true; S.gx = p.x - S.x; S.gy = p.y - S.y; return; }
+      if (Math.abs(p.y - R.h * .34) < 26) { const k = Math.floor((p.x / R.w - .1) / .16); if (k >= 0 && k < N - 1 && !near(p, pt(R, k), 16) && !near(p, pt(R, k + 1), 16)) { if (k === brk) { S.found = true; finish('Break found between two test points.'); } else S.shake = 1; } } },
+    move(p0) { if (!S.R || !S.drag) return; const p = inR(p0, S.R); S.x = p.x - S.gx; S.y = p.y - S.gy; for (let k = 0; k < N; k++) if (near({ x: S.x, y: S.y - 6 }, pt(S.R, k), 18)) { S.read[k] = k <= brk ? 1 : 0; S.last = S.read[k]; } },
+    up() { S.drag = false; }
+  };
+}
+
+// the lift roof: centre the car between its guide rails
+function liftRoofPip(TT) {
+  const S = { v: [.15, .9], grab: -1, ok: 0, won: false, R: null, t: 0 };
+  const gaps = () => [clamp(S.v[0] + (S.v[1] - .5) * .3, 0, 1), clamp(S.v[1] + (S.v[0] - .5) * .3, 0, 1)], sx = (R, k) => R.w * (k ? .88 : .12), sy = (R, v) => R.h * (.7 - v * .5);
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || 'Main lift · On the car roof: guide shoes'), G2 = gaps(), inb = G2.every(v => Math.abs(v - .5) < .06);
+      if (!S.won) { S.ok = inb && S.grab < 0 ? S.ok + dt : 0; if (S.ok > .7) { S.won = true; finish('Car centred between its rails.'); } }
+      metal(0, 0, R.w, R.h, '#2a3138', '#101418'); metal(R.w * .24, 0, 14, R.h, '#c9d2d9', '#66717b'); metal(R.w * .76 - 14, 0, 14, R.h, '#c9d2d9', '#66717b');
+      const off = (G2[0] - G2[1]) * R.w * .1, cx = R.w * .5 + off; g.save(); shadowOn(14, 8); metal(cx - R.w * .2, R.h * .22, R.w * .4, R.h * .44, '#7d8791', '#3a4249'); g.restore(); g.fillStyle = '#20262c'; rr(cx - R.w * .08, R.h * .34, R.w * .16, R.h * .16, 6); g.fill(); text('CAR ROOF', cx, R.h * .6, '600 10px ' + FONT, '#cfd6dc');
+      [0, 1].forEach(k => { const x = sx(R, k), mm = (G2[k] * 6).toFixed(1), good = Math.abs(G2[k] - .5) < .06; g.fillStyle = '#0c1116'; rr(x - 7, R.h * .2, 14, R.h * .5, 7); g.fill(); g.fillStyle = 'rgba(76,195,181,.5)'; g.fillRect(x - 7, sy(R, .62), 14, R.h * .5 * .24);
+        g.save(); shadowOn(8, 4); const gr = g.createLinearGradient(0, sy(R, S.v[k]) - 16, 0, sy(R, S.v[k]) + 16); gr.addColorStop(0, '#ffcf70'); gr.addColorStop(1, '#b97a1c'); g.fillStyle = gr; rr(x - 20, sy(R, S.v[k]) - 14, 40, 28, 7); g.fill(); g.restore();
+        g.fillStyle = '#05100c'; rr(x - 26, R.h * .78, 52, 26, 5); g.fill(); text(mm + ' mm', x, R.h * .78 + 13, '700 11px ' + MONO, good ? '#5dff8a' : '#ffb347'); });
+      text('TARGET 3.0 mm EACH SIDE', R.w * .5, R.h * .93, '600 10px ' + MONO, '#93a6ae'); g.restore();
+      hint(S.won ? '<b>Runs smooth and silent.</b>' : '<b>Slide</b> the two adjusters until both gaps read 3.0 mm. Moving one nudges the other.'); },
+    down(p0) { if (!S.R || S.won) return; const p = inR(p0, S.R); S.grab = [0, 1].findIndex(k => Math.abs(p.x - sx(S.R, k)) < 44 && p.y > S.R.h * .12 && p.y < S.R.h * .76); this.move(p0); },
+    move(p0) { if (!S.R || S.grab < 0) return; const p = inR(p0, S.R); S.v[S.grab] = clamp((S.R.h * .7 - p.y) / (S.R.h * .5), 0, 1); },
+    up() { S.grab = -1; }
+  };
+}
+
+// the sensor array: bring three returns onto the centre line
+function arrayPip(TT) {
+  const C = ['#ff6b8a', '#6fe0ff', '#ffd23f'], S = { p: [rnd(.12, .3), rnd(.7, .88), rnd(.32, .42)], grab: -1, ok: 0, won: false, R: null, t: 0 };
+  const geo = R => ({ x: R.w * .06, y: R.h * .08, w: R.w * .88, h: R.h * .6 });
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || 'Sensor array · Calibrate'), q = geo(R), err = S.p.map(v => Math.abs(v - .5)), sig = 1 - clamp(err.reduce((a, b) => a + b, 0) / .9, 0, 1), inb = err.every(e => e < .03);
+      if (!S.won) { S.ok = inb ? S.ok + dt : 0; if (S.ok > .8) { S.won = true; S.p = [.5, .5, .5]; finish('Three returns stacked on the centre line.'); } }
+      metal(0, 0, R.w, R.h, '#2c3440', '#12161c'); g.fillStyle = '#050b10'; rr(q.x, q.y, q.w, q.h, 10); g.fill(); g.save(); rr(q.x, q.y, q.w, q.h, 10); g.clip();
+      g.strokeStyle = 'rgba(111,224,255,.12)'; g.lineWidth = 1; for (let k = 1; k < 10; k++) { g.beginPath(); g.moveTo(q.x + q.w * k / 10, q.y); g.lineTo(q.x + q.w * k / 10, q.y + q.h); g.stroke(); }
+      g.strokeStyle = 'rgba(255,255,255,.6)'; g.setLineDash([5, 6]); g.beginPath(); g.moveTo(q.x + q.w / 2, q.y); g.lineTo(q.x + q.w / 2, q.y + q.h); g.stroke(); g.setLineDash([]); g.globalCompositeOperation = 'lighter';
+      S.p.forEach((v, k) => { g.beginPath(); g.moveTo(q.x, q.y + q.h); for (let x = 0; x <= q.w; x += 4) { const u = x / q.w - v; g.lineTo(q.x + x, q.y + q.h - Math.exp(-u * u / .004) * q.h * (.55 + k * .1) - Math.sin(S.t * 9 + x * .2 + k) * 1.5); } g.lineTo(q.x + q.w, q.y + q.h); g.closePath(); g.fillStyle = C[k] + '55'; g.fill(); g.strokeStyle = C[k]; g.lineWidth = 2.5; g.stroke(); });
+      g.globalCompositeOperation = 'source-over'; g.restore();
+      S.p.forEach((v, k) => { const x = q.x + q.w * v; g.save(); shadowOn(6, 3); g.fillStyle = C[k]; g.beginPath(); g.moveTo(x, q.y + q.h + 6); g.lineTo(x - 13, q.y + q.h + 30); g.lineTo(x + 13, q.y + q.h + 30); g.closePath(); g.fill(); g.restore(); });
+      text('RETURN STRENGTH', R.w * .08, R.h * .87, '600 10px ' + MONO, '#93a6ae', 'left'); pbar(R.w * .08, R.h * .91, R.w * .84, sig); g.restore();
+      hint(S.won ? '<b>The array sees clearly.</b>' : '<b>Drag</b> each coloured marker sideways until all three peaks stack on the dashed centre line.'); },
+    down(p0) { if (!S.R || S.won) return; const p = inR(p0, S.R), q = geo(S.R); let best = -1, bd = 46; S.p.forEach((v, k) => { const d = Math.abs(p.x - (q.x + q.w * v)); if (d < bd) { bd = d; best = k; } }); S.grab = best; },
+    move(p0) { if (!S.R || S.grab < 0) return; const p = inR(p0, S.R), q = geo(S.R); S.p[S.grab] = clamp((p.x - q.x) / q.w, .04, .96); },
+    up() { S.grab = -1; }
+  };
+}
+
+// engine work: lower the new drive coil while it hangs true
+function coilPip(TT) {
+  const S = { depth: 0, hold: false, scrape: 0, won: false, R: null, t: 0 };
+  return {
+    draw(dt) { S.t += dt; S.scrape = Math.max(0, S.scrape - dt * 2); const R = S.R = pip(TT || 'Engine room · Night work: drive coil'), ang = S.won ? 0 : .42 * Math.sin(S.t * 1.7) * (1 - S.depth * .55), ok = Math.abs(ang) < .1;
+      if (!S.won && S.hold) { if (ok) S.depth = Math.min(1, S.depth + dt / 4.5); else { S.scrape = 1; S.depth = Math.max(0, S.depth - dt * .12); } if (S.depth >= 1) { S.won = true; finish('Drive coil lowered home without a scrape.'); } }
+      metal(0, 0, R.w, R.h, '#2b2f3a', '#101218'); metal(0, R.h * .04, R.w, 18, '#ffcf70', '#b97a1c'); const hx = R.w * .5, hy = R.h * .04 + 18, len = R.h * (.2 + S.depth * .34), cx = hx + Math.sin(ang) * len, cy = hy + Math.cos(ang) * len;
+      g.fillStyle = '#0a0c10'; rr(R.w * .26, R.h * .62, R.w * .48, R.h * .26, 10); g.fill(); g.strokeStyle = ok ? '#4cc3b5' : 'rgba(150,200,196,.3)'; g.lineWidth = 3; g.setLineDash([6, 6]); g.strokeRect(R.w * .34, R.h * .62, R.w * .32, 4); g.setLineDash([]);
+      g.strokeStyle = '#8f9aa4'; g.lineWidth = 4; g.beginPath(); g.moveTo(hx, hy); g.lineTo(cx, cy); g.stroke();
+      g.save(); g.translate(cx, cy); g.rotate(-ang); shadowOn(14, 8); for (let k = 0; k < 6; k++) { const gr = g.createLinearGradient(-R.w * .14, 0, R.w * .14, 0); gr.addColorStop(0, '#8a4a1c'); gr.addColorStop(.5, '#f0a35a'); gr.addColorStop(1, '#7a3d14'); g.fillStyle = gr; rr(-R.w * .14, k * 13, R.w * .28, 11, 5); g.fill(); g.shadowColor = 'transparent'; } g.restore();
+      if (S.scrape > 0) { g.strokeStyle = 'rgba(255,220,120,' + S.scrape + ')'; g.lineWidth = 2; for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(cx + Math.sign(ang) * R.w * .14, cy + 40); g.lineTo(cx + Math.sign(ang) * (R.w * .14 + 10 + k * 5), cy + 30 - k * 6); g.stroke(); } }
+      rbtn({ x: R.w * .86, y: R.h * .78, r: 30 }, 'LOWER', S.hold, '#ffe29a', '#b07a18', '#2a1c04'); pbar(R.w * .08, R.h * .94, R.w * .6, S.depth); g.restore();
+      hint(S.won ? '<b>Seated.</b> The drive can spin up again.' : S.scrape > 0 ? '<b>Scraping!</b> Wait for it to hang true.' : '<b>Hold</b> Lower only while the coil hangs straight over the housing. Let go when it swings.'); },
+    down(p0) { if (!S.R) return; const p = inR(p0, S.R); if (near(p, { x: S.R.w * .86, y: S.R.h * .78 }, 46)) S.hold = true; },
+    move() {}, up() { S.hold = false; }
+  };
+}
+
+// the reactor: bring three coolant pumps in, each at its mark
+function reactorPip(TT) {
+  const sp = [.2, .29, .4], S = { v: [0, 0, 0], on: [0, 0, 0], miss: 0, R: null, t: 0 };
+  const at = (R, k) => ({ x: R.w * (.2 + k * .3), y: R.h * .3 }), bt = (R, k) => ({ x: R.w * (.2 + k * .3), y: R.h * .74, r: 28 });
+  return {
+    draw(dt) { S.t += dt; S.miss = Math.max(0, S.miss - dt * 2); const R = S.R = pip(TT || 'Reactor · Start-up: coolant pumps'), next = S.on.indexOf(0);
+      metal(0, 0, R.w, R.h, '#3a3340', '#15121a'); brushed(R.w, R.h);
+      for (let k = 0; k < 3; k++) { if (!S.on[k] && k === next) S.v[k] = (S.v[k] + dt * sp[k]) % 1.05; dial(at(R, k), R.w * .12, S.on[k] ? .68 + Math.sin(S.t * 7 + k) * .006 : S.v[k], .6, .76, 'P' + (k + 1), .9);
+        rbtn(bt(R, k), 'PUMP ' + (k + 1), false, S.on[k] ? '#7ff0dc' : k === next ? '#ff9c8a' : '#6b757f', S.on[k] ? '#1f8a7c' : k === next ? '#a8281a' : '#2b3238'); g.fillStyle = S.on[k] ? '#5dff8a' : '#253b33'; g.beginPath(); g.arc(at(R, k).x, R.h * .53, 6, 0, TAU); g.fill(); }
+      g.restore(); hint(next < 0 ? '<b>Three pumps running.</b> Core temperature steady.' : S.miss > 0 ? '<b>Missed the window.</b> The pressure bled off; wait for it to build again.' : '<b>Tap</b> Pump ' + (next + 1) + ' as its needle crosses the green. One at a time, in order.'); },
+    down(p0) { if (!S.R) return; const p = inR(p0, S.R), next = S.on.indexOf(0); if (next < 0 || !near(p, bt(S.R, next), 44)) return; if (S.v[next] > .59 && S.v[next] < .77) { S.on[next] = 1; if (S.on.every(Boolean)) finish('All three coolant pumps brought in on their marks.'); } else { S.v[next] = 0; S.miss = 1; } },
+    move() {}, up() {}
+  };
+}
+
+// leading a team: call each step only when both hands are ready
+function callPip(TT) {
+  const steps = ['Isolate the coil', 'Take the weight', 'Slide it out', 'Seat the new coil'], crew = ['ZEKE · the coupling', 'REYES · the lifting frame'], S = { k: 0, rd: [0, 0], early: 0, who: 0, R: null, t: 0 };
+  const deal = () => { S.rd = [S.t + rnd(1.2, 3.6), S.t + rnd(1.2, 3.6)]; }; deal();
+  return {
+    draw(dt) { S.t += dt; S.early = Math.max(0, S.early - dt * 1.5); const R = S.R = pip(TT || 'Drive panel · Leading the team: coil swap'), ready = S.rd.map(t => S.t >= t), done = S.k >= steps.length;
+      metal(0, 0, R.w, R.h, '#2f3640', '#14181d'); brushed(R.w, R.h); g.fillStyle = '#05100c'; rr(R.w * .06, R.h * .06, R.w * .88, R.h * .3, 8); g.fill();
+      steps.forEach((s, i) => text((i < S.k ? '✓ ' : i === S.k ? '> ' : '  ') + (i + 1) + '. ' + s.toUpperCase(), R.w * .1, R.h * (.11 + i * .065), (i === S.k ? '700 ' : '') + '12px ' + MONO, i < S.k ? '#2f7a55' : i === S.k ? '#e6ffe9' : '#3f8a66', 'left'));
+      crew.forEach((c, i) => { const y = R.h * (.46 + i * .12), ok = done || ready[i]; g.fillStyle = '#20262c'; rr(R.w * .06, y - 18, R.w * .88, 36, 8); g.fill(); g.save(); g.shadowColor = ok ? '#5dff8a' : '#ffb347'; g.shadowBlur = 10; g.fillStyle = ok ? '#5dff8a' : (Math.sin(S.t * 8) > 0 ? '#ffb347' : '#7a5a20'); g.beginPath(); g.arc(R.w * .13, y, 8, 0, TAU); g.fill(); g.restore(); text(c, R.w * .2, y, '600 12px ' + FONT, '#e8eef0', 'left'); text(ok ? 'READY' : 'SETTING UP', R.w * .9, y, '700 10px ' + MONO, ok ? '#5dff8a' : '#ffb347', 'right'); });
+      const b = { x: R.w * .5, y: R.h * .82 }, sx = (Math.random() - .5) * S.early * 8; g.save(); shadowOn(10, 5); g.fillStyle = ready.every(Boolean) && !done ? '#4cc3b5' : '#3a4249'; rr(b.x - R.w * .3 + sx, b.y - 24, R.w * .6, 48, 24); g.fill(); g.restore(); text(done ? 'JOB DONE' : 'CALL THE NEXT STEP', b.x + sx, b.y, '700 12px ' + FONT, ready.every(Boolean) && !done ? '#08201d' : '#93a6ae');
+      g.restore(); hint(done ? '<b>Clean swap.</b> Everyone goes home with ten fingers.' : S.early > 0 ? '<b>Not yet:</b> ' + crew[S.who].split(' ')[0].charAt(0) + crew[S.who].split(' ')[0].slice(1).toLowerCase() + ' is still setting up.' : '<b>Call</b> each step only when both lamps are green.'); },
+    down(p0) { if (!S.R || S.k >= steps.length) return; const p = inR(p0, S.R); if (Math.abs(p.x - S.R.w * .5) > S.R.w * .32 || Math.abs(p.y - S.R.h * .82) > 34) return; const nr = S.rd.findIndex(t => S.t < t); if (nr >= 0) { S.early = 1; S.who = nr; S.rd = S.rd.map(t => Math.max(t, S.t) + .6); } else { S.k++; if (S.k >= steps.length) finish('Four steps called, each one when the team was ready.'); else deal(); } },
+    move() {}, up() {}
+  };
+}
+
 // ---------- the list ----------
 // par: real seconds the game allots today (0.6 ship minutes a second): a Tier 1 service is 12 ship minutes = 20 s, a repair 22 = 37 s,
 // Tier 2 a tenth more; a lamp chore 15 minutes = 25 s, a vent 20 = 33 s, a round's look 5 minutes = 8 s a stop
@@ -1089,6 +1222,14 @@ const GROUPS = [
     T('Leak hunting (Day 12)', 'Soap test and wrap', () => soapPip(), 0),
     T('Tool upkeep (Day 12)', 'Clean the kit', () => scrubPip('Works bay · Tool upkeep: pipe kit'), 3),
     T('Garden irrigation (Day 13)', 'Prick the nozzles', () => nozzlePip(), 0) ] },
+  { h: 'Weeks 3 and 4 · Senior Officer and Engine Specialist', p: 'Where a minigame makes sense. Shutdown planning, the briefings, mentoring and the head-scratcher cases keep their own shape.', rows: [
+    T('Rewiring (Day 17)', 'Follow the chart', () => rewirePip(), 0),
+    T('Power and relays (Day 17)', 'Probe for the break', () => testerPip(), 44),
+    T('The lift roof (Day 18)', 'Centre the car', () => liftRoofPip(), 0),
+    T('The sensor array (Day 19)', 'Stack the returns', () => arrayPip(), 0),
+    T('Engine work (Day 22)', 'Lower the coil', () => coilPip(), 0),
+    T('The reactor (Day 22)', 'Pumps on their marks', () => reactorPip(), 0),
+    T('Leading a team (Day 24)', 'Call the steps', () => callPip(), 0) ] },
   { h: 'The first experiments, in other styles', p: 'Kept for comparison: full screen, in the world, and on the device.', rows: [
     T('Loop the belt', 'Full screen, cartoon', beltToon, SV), T('Spanner ring', 'In the world', beltWorld, SV), T('Match the wires', 'Full screen, cartoon', wiresToon, RP), T('Trace the circuit', 'On your device', circuitCrt, RP), T('Hold the heat', 'Full screen, cartoon', tuneToon, 2) ] } ];
 const TESTS = GROUPS.flatMap(G => G.rows);
@@ -1097,11 +1238,17 @@ function list() { const el = $('list'); el.textContent = ''; el.style.cssText = 
     G.rows.forEach(t => { const n = i++, b = document.createElement('button'); b.type = 'button'; b.className = 'test'; b.id = 'test' + n;
       b.innerHTML = '<b></b><div class="chips"><i class="chip"></i>' + (t.par ? '<i class="chip st"></i>' : '') + (t.best ? '<i class="chip ok"></i>' : '') + '</div>'; b.querySelector('b').textContent = t.name; const c = b.querySelectorAll('.chip'); c[0].textContent = t.sub; if (t.par) c[1].textContent = 'Game allots ' + t.par + ' s'; if (t.best) c[c.length - 1].textContent = 'You: ' + t.best.toFixed(0) + ' s'; b.onclick = () => open(n); s.children[2].appendChild(b); });
     el.appendChild(s); }); }
-function open(i) { cur = i; const t = TESTS[i]; $('menu').hidden = true; $('stage').hidden = false; $('card').hidden = true; $('sT').textContent = t.name; $('sS').textContent = t.sub + (t.par ? ' · the game allots ' + t.par + ' s' : ''); fit(); G = t.make(); T0 = performance.now(); last = T0; $('hint').dataset.s = ''; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
-function close() { cancelAnimationFrame(raf); G = null; $('stage').hidden = true; $('menu').hidden = false; list(); }
-function frame(now) { if (!G) return; const dt = Math.min(.05, (now - last) / 1000); last = now; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H); g.save(); try { G.draw(dt); } catch (e) { hint('Something went wrong in this test: ' + e.message); } g.restore(); raf = requestAnimationFrame(frame); }
+function open(i) { cur = i; WAIT = null; const t = TESTS[i]; $('menu').hidden = true; $('stage').hidden = false; $('card').hidden = true; $('sT').textContent = t.name; $('sS').textContent = t.sub + (t.par ? ' · the game allots ' + t.par + ' s' : ''); fit(); G = t.make(); T0 = performance.now(); last = T0; $('hint').dataset.s = ''; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+function close() { WAIT = null; cancelAnimationFrame(raf); G = null; $('stage').hidden = true; $('menu').hidden = false; list(); }
+function frame(now) { if (!G) return; const dt = Math.min(.05, (now - last) / 1000); last = now; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H); g.save(); try { G.draw(dt); } catch (e) { hint('Something went wrong in this test: ' + e.message); } g.restore();
+  if (WAIT && now > WAIT.at) { const el = WAIT.from + (now - WAIT.at) / 1000, v = clamp(el / WAIT.par, 0, 1);   // the game's own bar for what is left of the job
+    g.fillStyle = 'rgba(8,12,20,.55)'; g.fillRect(0, 0, W, H); const bw = Math.min(300, W - 40), bx = (W - bw) / 2, by = H * .42; rr(bx - 14, by - 40, bw + 28, 84, 14); g.fillStyle = 'rgba(13,21,33,.95)'; g.fill(); g.strokeStyle = 'rgba(150,200,196,.4)'; g.lineWidth = 1.5; g.stroke();
+    text('Finishing up\u2026', W / 2, by - 18, '600 14px ' + FONT, '#bdeee6'); g.fillStyle = '#0c1116'; rr(bx, by, bw, 12, 6); g.fill(); g.fillStyle = '#4cc3b5'; rr(bx, by, bw * v, 12, 6); g.fill(); text(Math.ceil(WAIT.par - el) + ' s left \u00B7 tap to skip (test page only)', W / 2, by + 28, '12px ' + FONT, '#93a6ae');
+    hint('<b>Tip:</b> longer jobs are a good time to check your device.');
+    if (v >= 1) { const w = WAIT; WAIT = null; finishCard(w.msg, w.from); } }
+  raf = requestAnimationFrame(frame); }
 const pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} if (G && !G.over) G.down(pt(e)); });
+cv.addEventListener('pointerdown', e => { e.preventDefault(); if (WAIT && performance.now() > WAIT.at) { const w = WAIT; WAIT = null; finishCard(w.msg, w.from); return; } try { cv.setPointerCapture(e.pointerId); } catch (x) {} if (G && !G.over) G.down(pt(e)); });
 cv.addEventListener('pointermove', e => { if (G && !G.over) G.move(pt(e)); });
 ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, e => { if (G) G.up(pt(e)); }));
 $('back').onclick = close; $('cL').onclick = close; $('again').onclick = () => open(cur); $('cA').onclick = () => open(cur); $('cN').onclick = () => open((cur + 1) % TESTS.length);
