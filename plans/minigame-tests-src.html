@@ -1,0 +1,411 @@
+<title>Repair minigame tests</title>
+<meta name="claude:search" content="Eight playable test minigames for Starship Cadet's first repair jobs: servicing the galley extractor's fan belt, repairing the light relays and tuning the oven. Each job is tried in several ways: picture-in-picture over the game, full screen, in the world, and on the device screen, in detailed and cartoon styles. A touch prototype for comparing approaches.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: a one-screen test bench. A list of tests grouped by job; a test takes the whole screen like the game does on a phone. */
+:root{
+  color-scheme:dark;
+  --bg:#121a27; --bg2:#0c111b; --ink:#e8eef0; --muted:#93a6ae; --teal:#4cc3b5; --amber:#e8c06a;
+  --glass:rgba(13,21,33,.86); --line:rgba(150,200,196,.22); --hot:#bdeee6;
+  --font:"Avenir Next","Segoe UI",system-ui,sans-serif; --mono:ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 30%,#22304a 0%,var(--bg) 55%,var(--bg2) 100%) fixed;color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+#menu{max-width:560px;margin:0 auto;padding-block:22px 40px;display:flex;flex-direction:column;gap:18px}
+h1{font-size:24px;line-height:1.15;margin:0;font-weight:600;text-wrap:balance}
+.lede{margin:0;color:var(--muted)}
+.job{display:flex;flex-direction:column;gap:8px}
+.job h2{margin:6px 0 0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--amber);font-weight:600}
+.job p{margin:0;color:var(--muted);font-size:13.5px}
+.test{appearance:none;width:100%;text-align:left;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:inherit;border-radius:14px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.test:focus-visible,.bar button:focus-visible,.card button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.test b{font-size:16px;font-weight:600}
+.test span{color:var(--muted);font-size:13.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:11.5px;font-weight:600;letter-spacing:.03em;padding:2px 9px;border-radius:999px;border:1px solid rgba(95,214,198,.4);background:rgba(95,214,198,.14);color:var(--hot)}
+.chip.st{border-color:rgba(232,192,106,.45);background:rgba(232,192,106,.14);color:#f1d79a}
+.chip.ok{border-color:var(--teal);background:var(--teal);color:#08201d}
+#stage{position:fixed;inset:0;z-index:5;background:var(--bg2);display:flex;justify-content:center;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.col{position:relative;width:100%;max-width:460px;height:100%;display:flex;flex-direction:column;background:#0a0f18}
+.bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px 10px;background:#0d1521;border-bottom:1px solid var(--line)}
+.bar button,.card button{appearance:none;border:1px solid var(--line);background:var(--glass);color:var(--ink);font:inherit;font-size:13.5px;padding:8px 14px;border-radius:999px;cursor:pointer;min-height:40px}
+.bar .t{min-width:0;flex:1}
+.bar .t b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .t small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none}
+#hint{position:absolute;left:10px;right:10px;top:10px;z-index:2;pointer-events:none;padding:9px 13px;border-radius:12px;border:1px solid var(--line);background:var(--glass);font-size:14px;text-align:center}
+#hint b{color:var(--hot);font-weight:600}
+.card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;width:min(320px,calc(100% - 28px));background:rgba(13,21,33,.95);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:10px;text-align:center}
+.card h3{margin:0;font-size:17px;color:var(--hot);font-weight:600}
+.card p{margin:0;color:var(--muted);font-size:13.5px}
+.card .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.card button.go{background:var(--teal);color:#08201d;border-color:var(--teal);font-weight:600}
+</style>
+
+<div id="menu">
+  <h1>Repair minigame tests</h1>
+  <p class="lede">Eight short tests for three of the first jobs. In the game you would still take the job, fetch the part and walk to the machine exactly as now; each test replaces only the moment where you stand at the machine and wait. Nothing here is in the game yet. Play them on your phone and tell me which ones feel right.</p>
+  <div id="list"></div>
+</div>
+
+<div id="stage" hidden>
+  <div class="col">
+    <div class="bar"><button id="back" type="button">Back</button><div class="t"><b id="sT"></b><small id="sS"></small></div><button id="again" type="button">Restart</button></div>
+    <div class="wrap">
+      <canvas id="cv"></canvas>
+      <div id="hint"></div>
+      <div class="card" id="card" hidden><h3 id="cH">Job done</h3><p id="cP"></p><div class="row"><button type="button" id="cA">Again</button><button type="button" class="go" id="cN">Next test</button><button type="button" id="cL">All tests</button></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a);
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const BG = new Image(); BG.src = '__BG__';
+const cv = $('cv'), g = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, G = null, cur = -1, T0 = 0, raf = 0, last = 0;
+const FONT = '"Avenir Next","Segoe UI",system-ui,sans-serif', MONO = 'ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace';
+function fit() { const r = cv.getBoundingClientRect(); DPR = Math.min(devicePixelRatio || 1, 2.5); W = r.width; H = r.height; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
+function rr(x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function text(s, x, y, font, fill, align) { g.font = font; g.fillStyle = fill; g.textAlign = align || 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); }
+function hint(s) { if ($('hint').dataset.s !== s) { $('hint').dataset.s = s; $('hint').innerHTML = s; } }
+// the game's own picture behind picture-in-picture and in-world tests (a real screenshot: Galley, Deck 3)
+function bgMap() { const s = Math.max(W / 390, H / 844); return { s, ox: (W - 390 * s) / 2, oy: (H - 844 * s) * .35 }; }
+function drawBg(dim) { const m = bgMap(); g.fillStyle = '#121a27'; g.fillRect(0, 0, W, H); if (BG.complete && BG.naturalWidth) g.drawImage(BG, m.ox, m.oy, 390 * m.s, 844 * m.s); if (dim) { g.fillStyle = 'rgba(8,12,20,' + dim + ')'; g.fillRect(0, 0, W, H); } }
+function machinePt() { const m = bgMap(); return { x: m.ox + 150 * m.s, y: m.oy + 405 * m.s }; }
+// a picture-in-picture window: the game stays in view above it, a thin line ties the window to the machine
+function pip(title) {
+  drawBg(.18);
+  const x = 10, w = W - 20, h = Math.min(H * .56, w * 1.04), y = H - h - 10, mp = machinePt();
+  g.strokeStyle = '#4cc3b5'; g.lineWidth = 2; g.beginPath(); g.arc(mp.x, mp.y, 16, 0, TAU); g.stroke();
+  g.setLineDash([4, 5]); g.beginPath(); g.moveTo(mp.x, mp.y + 16); g.lineTo(mp.x, y); g.stroke(); g.setLineDash([]);
+  g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 24; g.shadowOffsetY = 8; rr(x, y, w, h, 18); g.fillStyle = '#0d1521'; g.fill(); g.restore();
+  rr(x, y, w, h, 18); g.strokeStyle = 'rgba(150,200,196,.45)'; g.lineWidth = 1.5; g.stroke();
+  text(title, x + 14, y + 17, '600 12.5px ' + FONT, '#bdeee6', 'left');
+  const R = { x: x + 6, y: y + 32, w: w - 12, h: h - 38 };
+  g.save(); rr(R.x, R.y, R.w, R.h, 13); g.clip(); g.translate(R.x, R.y);
+  return R;
+}
+const inR = (p, R) => ({ x: p.x - R.x, y: p.y - R.y });
+function finish(msg) { if (!G || G.over) return; G.over = true; setTimeout(() => { $('cH').textContent = 'Job done'; $('cP').textContent = msg + ' Took ' + ((performance.now() - T0) / 1000).toFixed(1) + ' seconds.'; $('card').hidden = false; TESTS[cur].played = true; }, 900); }
+
+// ---------- shared drawing: detailed metal ----------
+function metal(x, y, w, h, a, b) { const gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, a); gr.addColorStop(1, b); g.fillStyle = gr; g.fillRect(x, y, w, h); }
+function brushed(w, h) { g.globalAlpha = .05; g.strokeStyle = '#fff'; g.lineWidth = 1; for (let y = 3; y < h; y += 5) { g.beginPath(); g.moveTo(0, y + (y * 7 % 3)); g.lineTo(w, y + (y * 5 % 3)); g.stroke(); } g.globalAlpha = 1; }
+function pulley(c, r, rot) {
+  g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 12; g.shadowOffsetY = 5;
+  let gr = g.createRadialGradient(c.x - r * .3, c.y - r * .35, r * .1, c.x, c.y, r); gr.addColorStop(0, '#dfe5ea'); gr.addColorStop(.55, '#8e99a3'); gr.addColorStop(1, '#4a535c');
+  g.fillStyle = gr; g.beginPath(); g.arc(c.x, c.y, r, 0, TAU); g.fill(); g.restore();
+  g.strokeStyle = 'rgba(20,26,32,.7)'; g.lineWidth = Math.max(2, r * .1); g.beginPath(); g.arc(c.x, c.y, r * .86, 0, TAU); g.stroke();
+  g.fillStyle = 'rgba(18,24,30,.82)'; for (let k = 0; k < 5; k++) { const a = rot + k * TAU / 5; g.beginPath(); g.ellipse(c.x + Math.cos(a) * r * .52, c.y + Math.sin(a) * r * .52, r * .17, r * .12, a, 0, TAU); g.fill(); }
+  gr = g.createRadialGradient(c.x - r * .08, c.y - r * .08, 1, c.x, c.y, r * .24); gr.addColorStop(0, '#f4f7f9'); gr.addColorStop(1, '#59636c'); g.fillStyle = gr; g.beginPath(); g.arc(c.x, c.y, r * .22, 0, TAU); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.5; g.beginPath(); g.arc(c.x, c.y, r * .96, -2.4, -1.2); g.stroke();
+}
+function beltPath(c1, r1, c2, r2, sag) {
+  const dx = c2.x - c1.x, dy = c2.y - c1.y, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx), b = Math.acos(clamp((r1 - r2) / d, -1, 1));
+  const p = (c, r, t) => ({ x: c.x + r * Math.cos(t), y: c.y + r * Math.sin(t) }), nx = -Math.sin(a), ny = Math.cos(a);
+  const A1 = p(c1, r1, a + b), A2 = p(c2, r2, a + b), B1 = p(c1, r1, a - b), B2 = p(c2, r2, a - b);
+  g.beginPath(); g.moveTo(A1.x, A1.y);
+  g.quadraticCurveTo((A1.x + A2.x) / 2 - nx * sag, (A1.y + A2.y) / 2 - ny * sag, A2.x, A2.y);
+  g.arc(c2.x, c2.y, r2, a + b, a - b, true);
+  g.quadraticCurveTo((B1.x + B2.x) / 2 + nx * sag, (B1.y + B2.y) / 2 + ny * sag, B1.x, B1.y);
+  g.arc(c1.x, c1.y, r1, a - b, a + b, true); g.closePath();
+}
+function belt(c1, r1, c2, r2, sag, run, worn) {
+  g.lineJoin = 'round'; beltPath(c1, r1 + 3, c2, r2 + 3, sag);
+  g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 8; g.shadowOffsetY = 3; g.strokeStyle = worn ? '#3b3029' : '#15181c'; g.lineWidth = 9; g.stroke(); g.restore();
+  g.strokeStyle = worn ? '#5b4a3c' : '#2c3238'; g.lineWidth = 5; g.setLineDash(worn ? [3, 9, 14, 4, 2, 11] : [4, 4]); g.lineDashOffset = -run; g.stroke(); g.setLineDash([]);
+  if (worn) { g.strokeStyle = '#c9b79a'; g.lineWidth = 1; g.setLineDash([2, 23, 1, 31]); g.stroke(); g.setLineDash([]); }
+}
+function bolt(x, y, r, rot, a) {
+  g.save(); g.globalAlpha = a; g.translate(x, y); g.rotate(rot); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 5; g.shadowOffsetY = 2;
+  const gr = g.createLinearGradient(-r, -r, r, r); gr.addColorStop(0, '#f1f4f6'); gr.addColorStop(.5, '#9aa4ad'); gr.addColorStop(1, '#4b545c'); g.fillStyle = gr;
+  g.beginPath(); for (let k = 0; k < 6; k++) { const t = k * TAU / 6; g.lineTo(Math.cos(t) * r, Math.sin(t) * r); } g.closePath(); g.fill();
+  g.shadowColor = 'transparent'; g.fillStyle = 'rgba(20,26,32,.55)'; g.beginPath(); g.arc(0, 0, r * .42, 0, TAU); g.fill(); g.restore();
+}
+
+// =====================================================================
+// A1. Fan belt, picture-in-picture, detailed
+// =====================================================================
+function beltPip() {
+  const S = { step: 0, bolts: [0, 0, 0, 0], hold: -1, cover: 0, old: { x: 0, y: 0, grab: null, gone: 0 }, nw: { x: 0, y: 0, grab: null, on: false }, ten: .15, tgrab: false, lock: 0, run: 0, rot: 0, R: null, t: 0 };
+  const geo = R => ({ c1: { x: R.w * .32, y: R.h * .44 }, r1: R.w * .19, c2: { x: R.w * .74, y: R.h * .36 }, r2: R.w * .1, tray: { x: R.w * .2, y: R.h * .86 }, tr: { x: R.w * .42, y: R.h * .88, w: R.w * .5 } });
+  const boltPos = R => [[.1, .1], [.9, .1], [.1, .7], [.9, .7]].map(([u, v]) => ({ x: R.w * u, y: R.h * v }));
+  return {
+    draw(dt) {
+      S.t += dt; const R = S.R = pip('Galley extractor · Service: fan belt'), q = geo(R);
+      metal(0, 0, R.w, R.h, '#39434d', '#1d242b'); brushed(R.w, R.h);
+      g.fillStyle = 'rgba(0,0,0,.35)'; rr(R.w * .05, R.h * .05, R.w * .9, R.h * .7, 10); g.fill();
+      if (S.lock) { S.rot += dt * 7; S.run += dt * 90; }
+      pulley(q.c1, q.r1, S.rot); pulley(q.c2, q.r2, S.rot * q.r1 / q.r2);
+      if (S.step <= 1 && S.old.gone < 1) { g.save(); g.translate(S.old.x, S.old.y + S.old.gone * R.h); g.globalAlpha = 1 - S.old.gone; belt(q.c1, q.r1, q.c2, q.r2, 16, 0, true); g.restore(); if (S.step === 1 && S.old.gone > 0) { S.old.gone += dt * 2.5; if (S.old.gone >= 1) S.step = 2; } }
+      if (S.nw.on) belt(q.c1, q.r1, q.c2, q.r2, lerp(22, -2, S.ten), S.run, false);
+      // parts tray and the tension lever
+      if (S.step >= 2 && !S.nw.on) { const bx = S.nw.grab ? S.nw.x : q.tray.x, by = S.nw.grab ? S.nw.y : q.tray.y; g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 8; g.strokeStyle = '#15181c'; g.lineWidth = 9; g.beginPath(); g.ellipse(bx, by, 34, 15, -.2, 0, TAU); g.stroke(); g.restore(); g.strokeStyle = '#2c3238'; g.lineWidth = 5; g.setLineDash([4, 4]); g.beginPath(); g.ellipse(bx, by, 34, 15, -.2, 0, TAU); g.stroke(); g.setLineDash([]); if (!S.nw.grab) text('NEW BELT', bx, by + 30, '600 10px ' + FONT, '#93a6ae'); }
+      if (S.step === 3 || S.lock) { const tr = q.tr; g.fillStyle = '#0c1116'; rr(tr.x, tr.y - 7, tr.w, 14, 7); g.fill(); g.fillStyle = 'rgba(76,195,181,.55)'; g.fillRect(tr.x + tr.w * .62, tr.y - 7, tr.w * .18, 14);
+        const kx = tr.x + tr.w * S.ten; g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8; g.shadowOffsetY = 3; const gr = g.createLinearGradient(0, tr.y - 18, 0, tr.y + 18); gr.addColorStop(0, '#ffcf70'); gr.addColorStop(1, '#b97a1c'); g.fillStyle = gr; rr(kx - 13, tr.y - 18, 26, 36, 7); g.fill(); g.restore(); g.fillStyle = 'rgba(0,0,0,.3)'; for (let k = -1; k < 2; k++) g.fillRect(kx - 8, tr.y + k * 7 - 1, 16, 2);
+        text('TENSION', tr.x + tr.w / 2, tr.y - 28, '600 10px ' + FONT, '#93a6ae'); }
+      // the cover plate and its four bolts
+      if (S.cover < 1) { g.save(); g.translate(0, -S.cover * R.h * .9); g.globalAlpha = 1 - S.cover * .6; metal(R.w * .04, R.h * .04, R.w * .92, R.h * .72, '#5b6772', '#353e47'); g.fillStyle = 'rgba(0,0,0,.4)'; for (let k = 0; k < 7; k++) { rr(R.w * .26, R.h * (.16 + k * .07), R.w * .48, R.h * .026, 4); g.fill(); }
+        g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 1; g.strokeRect(R.w * .04 + .5, R.h * .04 + .5, R.w * .92, R.h * .72);
+        boltPos(R).forEach((b, k) => { if (S.bolts[k] < 1) bolt(b.x, b.y, 13, S.bolts[k] * 9, 1); else { g.fillStyle = '#10151a'; g.beginPath(); g.arc(b.x, b.y, 6, 0, TAU); g.fill(); } if (S.hold === k && S.bolts[k] < 1) { g.strokeStyle = '#4cc3b5'; g.lineWidth = 3; g.beginPath(); g.arc(b.x, b.y, 20, -Math.PI / 2, -Math.PI / 2 + TAU * S.bolts[k]); g.stroke(); } });
+        g.restore(); }
+      if (S.step === 0) { if (S.hold >= 0 && S.bolts[S.hold] < 1) S.bolts[S.hold] = Math.min(1, S.bolts[S.hold] + dt * 1.8); if (S.bolts.every(b => b >= 1)) { S.cover += dt * 1.6; if (S.cover >= 1) { S.cover = 1; S.step = 1; } } }
+      g.restore();
+      hint(S.lock ? '<b>Running sweetly.</b>' : ['<b>Hold</b> each of the four bolts to undo it.', '<b>Drag</b> the worn belt off the pulleys.', '<b>Drag</b> the new belt onto the big pulley.', '<b>Slide</b> the lever until the belt is taut, and let go in the green.'][S.step]);
+    },
+    down(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R);
+      if (S.step === 0) S.hold = boltPos(R).findIndex((b, k) => S.bolts[k] < 1 && Math.hypot(p.x - b.x, p.y - b.y) < 30);
+      else if (S.step === 1 && p.y < R.h * .75) S.old.grab = { x: p.x, y: p.y };
+      else if (S.step === 2 && Math.hypot(p.x - q.tray.x, p.y - q.tray.y) < 55) { S.nw.grab = true; S.nw.x = p.x; S.nw.y = p.y; }
+      else if (S.step === 3 && Math.abs(p.y - q.tr.y) < 34) { S.tgrab = true; S.ten = clamp((p.x - q.tr.x) / q.tr.w, 0, 1); } },
+    move(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R);
+      if (S.old.grab && !S.old.gone) { S.old.x = p.x - S.old.grab.x; S.old.y = p.y - S.old.grab.y; if (Math.hypot(S.old.x, S.old.y) > 80) { S.old.gone = .01; S.old.grab = null; } }
+      if (S.nw.grab) { S.nw.x = p.x; S.nw.y = p.y; }
+      if (S.tgrab) S.ten = clamp((p.x - q.tr.x) / q.tr.w, 0, 1); },
+    up() { const R = S.R; if (!R) return; const q = geo(R); S.hold = -1;
+      if (S.old.grab) { S.old.grab = null; S.old.x = S.old.y = 0; }
+      if (S.nw.grab) { S.nw.grab = false; if (Math.hypot(S.nw.x - q.c1.x, S.nw.y - q.c1.y) < q.r1 * 1.3) { S.nw.on = true; S.step = 3; } }
+      if (S.tgrab) { S.tgrab = false; if (S.ten > .62 && S.ten < .8) { S.lock = 1; S.step = 4; finish('New belt fitted and tensioned.'); } } }
+  };
+}
+
+// =====================================================================
+// A2. Fan belt, full screen, cartoon
+// =====================================================================
+function beltToon() {
+  const S = { k: 0, t: 0, miss: 0, pop: 0, rot: 0, won: false };
+  const P = () => [{ x: W * .26, y: H * .34, r: 46, c: '#ff6b6b', sp: 1.5 }, { x: W * .72, y: H * .52, r: 36, c: '#ffd166', sp: 2.1 }, { x: W * .34, y: H * .72, r: 28, c: '#7bdff2', sp: 2.8 }];
+  const hand = (p, t) => W / 2 + Math.sin(t * p.sp) * (W / 2 - 34);
+  function wheel(p, rot, lit) { g.lineWidth = 5; g.strokeStyle = '#1b1b2f'; g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x, p.y, p.r * .3, 0, TAU); g.fill(); g.stroke();
+    for (let k = 0; k < 4; k++) { const a = rot + k * TAU / 4; g.beginPath(); g.moveTo(p.x + Math.cos(a) * p.r * .3, p.y + Math.sin(a) * p.r * .3); g.lineTo(p.x + Math.cos(a) * p.r, p.y + Math.sin(a) * p.r); g.stroke(); }
+    if (lit) { g.strokeStyle = '#fff'; g.lineWidth = 4; g.setLineDash([6, 10]); g.beginPath(); g.arc(p.x, p.y, p.r + 12, 0, TAU); g.stroke(); g.setLineDash([]); } }
+  return {
+    draw(dt) { S.t += dt; S.miss = Math.max(0, S.miss - dt * 3); S.pop = Math.max(0, S.pop - dt * 3); if (S.won) S.rot += dt * 6;
+      g.fillStyle = '#2ec4b6'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.12)'; for (let k = 0; k < 9; k++) { g.beginPath(); g.arc((k * 97) % W, 60 + (k * 173) % (H - 80), 18 + (k % 3) * 12, 0, TAU); g.fill(); }
+      const ps = P();
+      g.strokeStyle = '#1b1b2f'; g.lineWidth = 14; g.lineCap = 'round'; g.lineJoin = 'round';
+      if (S.k > 0) { g.beginPath(); for (let k = 0; k < S.k; k++) g.lineTo(ps[k].x, ps[k].y); if (S.won) g.closePath(); else if (S.k < 3) g.lineTo(hand(ps[S.k], S.t) + (Math.random() - .5) * S.miss * 16, ps[S.k].y - ps[S.k].r - 30); g.stroke(); g.strokeStyle = '#3d3d5c'; g.lineWidth = 5; g.setLineDash([2, 12]); g.lineDashOffset = -S.rot * 20; g.stroke(); g.setLineDash([]); }
+      ps.forEach((p, k) => wheel(p, S.rot * 46 / p.r, k === S.k));
+      if (!S.won) { const p = ps[S.k], hx = hand(p, S.t) + (Math.random() - .5) * S.miss * 16, hy = p.y - p.r - 30;
+        g.strokeStyle = '#1b1b2f'; g.lineWidth = 5; g.fillStyle = '#fff3d6'; g.beginPath(); g.arc(hx, hy, 17, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#1b1b2f'; g.beginPath(); g.moveTo(hx - 9, hy + 22); g.lineTo(hx + 9, hy + 22); g.lineTo(hx, hy + 36); g.closePath(); g.fill(); }
+      if (S.won) { g.fillStyle = '#1b1b2f'; const c = ps[0]; g.beginPath(); g.arc(c.x - 10, c.y - 4, 3.5, 0, TAU); g.arc(c.x + 10, c.y - 4, 3.5, 0, TAU); g.fill(); g.lineWidth = 3.5; g.beginPath(); g.arc(c.x, c.y + 2, 9, .2, Math.PI - .2); g.stroke(); }
+      if (S.pop > 0) text(['', 'Nice!', 'Two!', 'Looped!'][S.k], W / 2, H * .18, '800 ' + (30 + S.pop * 12) + 'px ' + FONT, '#fff');
+      hint(S.won ? '<b>Looped!</b>' : '<b>Tap</b> when the belt is right over the ringed wheel. ' + (3 - S.k) + ' to go.'); },
+    down() { if (S.won) return; const p = P()[S.k]; if (Math.abs(hand(p, S.t) - p.x) < p.r * .9) { S.k++; S.pop = 1; if (S.k === 3) { S.won = true; finish('Belt looped round all three wheels.'); } } else S.miss = 1; },
+    move() {}, up() {}
+  };
+}
+
+// =====================================================================
+// A3. Fan belt, in the world (no window)
+// =====================================================================
+function beltWorld() {
+  const S = { k: 0, a: 0, zone: rnd(0, TAU), miss: 0, flash: 0, t: 0 }, names = ['Loosen', 'Swap', 'Tension'], widths = [1.0, .75, .5];
+  const diff = () => { let d = (S.a - S.zone) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return Math.abs(d); };
+  return {
+    draw(dt) { S.t += dt; S.miss = Math.max(0, S.miss - dt * 3); S.flash = Math.max(0, S.flash - dt * 2.5); if (S.k < 3) S.a = (S.a + dt * (2.4 + S.k * .7)) % TAU;
+      drawBg(.1); const c = machinePt(), r = 58, sx = (Math.random() - .5) * S.miss * 10; c.x = clamp(c.x + sx, r + 16, W - r - 16);
+      g.fillStyle = 'rgba(13,21,33,.55)'; g.beginPath(); g.arc(c.x, c.y, r + 14, 0, TAU); g.fill();
+      g.lineCap = 'round'; g.strokeStyle = 'rgba(232,238,240,.25)'; g.lineWidth = 12; g.beginPath(); g.arc(c.x, c.y, r, 0, TAU); g.stroke();
+      if (S.k < 3) { const w = widths[S.k]; g.strokeStyle = S.flash > 0 ? '#fff' : '#4cc3b5'; g.lineWidth = 12; g.beginPath(); g.arc(c.x, c.y, r, S.zone - w / 2, S.zone + w / 2); g.stroke();
+        g.strokeStyle = S.miss > 0 ? '#ff8a6b' : '#e8c06a'; g.lineWidth = 5; g.beginPath(); g.moveTo(c.x + Math.cos(S.a) * (r - 16), c.y + Math.sin(S.a) * (r - 16)); g.lineTo(c.x + Math.cos(S.a) * (r + 12), c.y + Math.sin(S.a) * (r + 12)); g.stroke(); }
+      else { g.strokeStyle = '#4cc3b5'; g.lineWidth = 12; g.beginPath(); g.arc(c.x, c.y, r, 0, TAU); g.stroke(); }
+      names.forEach((n, k) => { const x = c.x + (k - 1) * 78, y = c.y - r - 40, w = 70; rr(x - w / 2, y - 13, w, 26, 13); g.fillStyle = k < S.k ? '#4cc3b5' : 'rgba(13,21,33,.86)'; g.fill(); g.strokeStyle = k === S.k ? '#e8c06a' : 'rgba(150,200,196,.4)'; g.lineWidth = 1.5; g.stroke(); text(n, x, y, '600 12px ' + FONT, k < S.k ? '#08201d' : '#e8eef0'); });
+      hint(S.k >= 3 ? '<b>Done.</b> You never left the deck.' : '<b>Tap</b> as the marker crosses the green. ' + names[S.k] + '.'); },
+    down() { if (S.k >= 3) return; if (diff() < widths[S.k] / 2 + .08) { S.k++; S.flash = 1; S.zone = rnd(0, TAU); if (S.k === 3) finish('Three clean turns of the spanner.'); } else S.miss = 1; },
+    move() {}, up() {}
+  };
+}
+
+// =====================================================================
+// B1. Light relays, picture-in-picture, detailed
+// =====================================================================
+function relayPip() {
+  const N = 5, bad = Math.floor(Math.random() * N), S = { step: 0, tested: Array(N).fill(0), push: Array(N).fill(0), pull: null, py: 0, gone: false, nw: { grab: false, x: 0, y: 0, in: false }, chase: -1, R: null, t: 0 };
+  const geo = R => { const rw = R.w * .13, gap = (R.w - N * rw) / (N + 1); return { rw, rh: R.h * .26, y: R.h * .3, xs: [...Array(N)].map((_, k) => gap + k * (rw + gap)), tray: { x: R.w * .22, y: R.h * .84 }, btn: { x: R.w * .72, y: R.h * .84, r: 26 } }; };
+  function relay(x, y, w, h, dead) { g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 10; g.shadowOffsetY = 5; let gr = g.createLinearGradient(x, y, x + w, y); gr.addColorStop(0, 'rgba(120,190,235,.9)'); gr.addColorStop(.5, 'rgba(60,120,180,.9)'); gr.addColorStop(1, 'rgba(30,70,120,.95)'); g.fillStyle = gr; rr(x, y, w, h, 5); g.fill(); g.restore();
+    g.fillStyle = 'rgba(235,170,80,.75)'; g.fillRect(x + w * .25, y + h * .35, w * .5, h * .4); g.strokeStyle = 'rgba(120,70,20,.8)'; g.lineWidth = 1; for (let k = 0; k < 6; k++) { g.beginPath(); g.moveTo(x + w * .25, y + h * (.38 + k * .065)); g.lineTo(x + w * .75, y + h * (.38 + k * .065)); g.stroke(); }
+    g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + 3, y + 3, w * .18, h - 6); g.fillStyle = '#dfe5ea'; g.fillRect(x + w * .2, y + h * .1, w * .6, h * .13);
+    if (dead) { g.fillStyle = 'rgba(30,18,8,.7)'; g.beginPath(); g.ellipse(x + w * .6, y + h * .5, w * .3, h * .22, .4, 0, TAU); g.fill(); } }
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip('Light relays · Repair: relay'), q = geo(R);
+      metal(0, 0, R.w, R.h, '#1f5a44', '#0f3327'); g.strokeStyle = 'rgba(214,190,110,.5)'; g.lineWidth = 2.5;
+      q.xs.forEach((x, k) => { const cx = x + q.rw / 2; g.beginPath(); g.moveTo(cx, q.y + q.rh); g.lineTo(cx, R.h * .66); g.lineTo(cx + (k - 2) * 9, R.h * .72); g.lineTo(cx + (k - 2) * 9, R.h); g.stroke(); g.beginPath(); g.moveTo(cx, q.y); g.lineTo(cx, R.h * .12); g.stroke(); });
+      g.beginPath(); g.moveTo(0, R.h * .12); g.lineTo(R.w, R.h * .12); g.stroke();
+      q.xs.forEach((x, k) => { const cx = x + q.rw / 2; S.push[k] = Math.max(0, S.push[k] - dt * 5);
+        let on = S.tested[k] && k !== bad, col = '#253b33'; if (S.chase >= 0) on = (S.t * 8 | 0) % N >= 0 && k <= S.chase; if (on) col = '#5dff8a'; else if (S.tested[k] && k === bad && !S.nw.in) col = Math.sin(S.t * 30) > .2 ? '#ffb347' : '#5a3a12';
+        g.save(); if (col !== '#253b33') { g.shadowColor = col; g.shadowBlur = 14; } g.fillStyle = col; g.beginPath(); g.arc(cx, R.h * .2, 6, 0, TAU); g.fill(); g.restore();
+        g.fillStyle = '#0b0f12'; rr(x - 3, q.y + q.rh - 8, q.rw + 6, 14, 3); g.fill();
+        if (k === bad && S.gone && !S.nw.in) { g.fillStyle = '#d6be6e'; for (let j = 0; j < 4; j++) g.fillRect(x + q.rw * (.14 + j * .22), q.y + q.rh - 6, 3, 8); return; }
+        const oy = k === bad && S.pull ? S.py : 0; relay(x, q.y + S.push[k] * 4 + oy, q.rw, q.rh, k === bad && !S.nw.in && S.tested[k]); });
+      if (S.step === 2 && !S.nw.in) { const x = S.nw.grab ? S.nw.x - q.rw / 2 : q.tray.x - q.rw / 2, y = S.nw.grab ? S.nw.y - q.rh / 2 : q.tray.y - q.rh / 2; relay(x, y, q.rw, q.rh, false); if (!S.nw.grab) text('NEW RELAY', q.tray.x + q.rw * 1.5, q.tray.y, '600 10px ' + FONT, '#b9d6c8', 'left'); }
+      if (S.step === 3 || S.chase >= 0) { const b = q.btn; g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 10; g.shadowOffsetY = 4; const gr = g.createRadialGradient(b.x - 8, b.y - 8, 2, b.x, b.y, b.r); gr.addColorStop(0, '#ff9c8a'); gr.addColorStop(1, '#a8281a'); g.fillStyle = gr; g.beginPath(); g.arc(b.x, b.y, b.r, 0, TAU); g.fill(); g.restore(); text('TEST', b.x, b.y, '700 12px ' + FONT, '#fff'); }
+      if (S.chase >= 0 && S.chase < N - 1) { S.ct = (S.ct || 0) + dt; if (S.ct > .14) { S.ct = 0; S.chase++; if (S.chase === N - 1) finish('The dead relay is out and the bank tests clean.'); } }
+      g.restore();
+      hint(['<b>Tap</b> each relay to test it. One of them is dead.', '<b>Drag</b> the dead relay up and out of its socket.', '<b>Drag</b> the new relay into the empty socket.', '<b>Press</b> Test.', '<b>All five click over.</b>'][S.chase >= 0 ? 4 : S.step]); },
+    down(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R), k = q.xs.findIndex(x => p.x > x - 8 && p.x < x + q.rw + 8 && p.y > q.y - 10 && p.y < q.y + q.rh + 14);
+      if (S.step === 0 && k >= 0) { S.tested[k] = 1; S.push[k] = 1; if (k === bad) S.step = 1; }
+      else if (S.step === 1 && k === bad) { S.pull = p.y; S.py = 0; }
+      else if (S.step === 1 && k >= 0) S.push[k] = 1;
+      else if (S.step === 2 && Math.hypot(p.x - q.tray.x, p.y - q.tray.y) < 50) { S.nw.grab = true; S.nw.x = p.x; S.nw.y = p.y; }
+      else if (S.step === 3 && Math.hypot(p.x - q.btn.x, p.y - q.btn.y) < q.btn.r + 12) { S.chase = 0; S.step = 4; } },
+    move(p0) { const R = S.R; if (!R) return; const p = inR(p0, R); if (S.pull != null) { S.py = Math.min(0, p.y - S.pull); if (S.py < -70) { S.pull = null; S.gone = true; S.step = 2; } } if (S.nw.grab) { S.nw.x = p.x; S.nw.y = p.y; } },
+    up() { const R = S.R; if (!R) return; const q = geo(R); if (S.pull != null) { S.pull = null; S.py = 0; }
+      if (S.nw.grab) { S.nw.grab = false; if (Math.abs(S.nw.x - (q.xs[bad] + q.rw / 2)) < q.rw && Math.abs(S.nw.y - (q.y + q.rh / 2)) < q.rh * .8) { S.nw.in = true; S.push[bad] = 1; S.step = 3; } } }
+  };
+}
+
+// =====================================================================
+// B2. Light relays, full screen, cartoon: match the wires
+// =====================================================================
+function wiresToon() {
+  const C = [['#ff5d5d', 0], ['#ffd23f', 1], ['#4d9de0', 2], ['#3bb273', 3]], order = [0, 1, 2, 3].sort(() => Math.random() - .5), S = { done: [0, 0, 0, 0], drag: -1, x: 0, y: 0, bad: 0, t: 0 };
+  const ly = k => H * (.3 + k * .15), L = k => ({ x: W * .17, y: ly(k) }), Rr = k => ({ x: W * .83, y: ly(order.indexOf(k)) });
+  function sym(k, x, y) { g.fillStyle = '#1b1b2f'; g.beginPath(); if (k === 0) g.arc(x, y, 7, 0, TAU); else if (k === 1) { g.moveTo(x, y - 8); g.lineTo(x + 8, y + 7); g.lineTo(x - 8, y + 7); } else if (k === 2) g.rect(x - 7, y - 7, 14, 14); else { g.moveTo(x, y - 9); g.lineTo(x + 8, y); g.lineTo(x, y + 9); g.lineTo(x - 8, y); } g.closePath(); g.fill(); }
+  function wire(a, b, col) { const mx = (a.x + b.x) / 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(a.x, a.y); g.bezierCurveTo(mx, a.y, mx, b.y, b.x, b.y); g.strokeStyle = '#1b1b2f'; g.lineWidth = 20; g.stroke(); g.strokeStyle = col; g.lineWidth = 12; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 3; g.setLineDash([14, 22]); g.stroke(); g.setLineDash([]); }
+  function plug(p, col, k) { g.lineWidth = 5; g.strokeStyle = '#1b1b2f'; g.fillStyle = col; rr(p.x - 26, p.y - 24, 52, 48, 12); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.arc(p.x, p.y, 14, 0, TAU); g.fill(); sym(k, p.x, p.y); }
+  return {
+    draw(dt) { S.t += dt; S.bad = Math.max(0, S.bad - dt * 3); g.fillStyle = '#fff3d6'; g.fillRect(0, 0, W, H); g.fillStyle = '#f6c177'; g.fillRect(0, 0, W * .09, H); g.fillRect(W * .91, 0, W * .09, H);
+      g.fillStyle = '#1b1b2f'; for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(W * .045, H * (.1 + k * .16), 5, 0, TAU); g.arc(W * .955, H * (.1 + k * .16), 5, 0, TAU); g.fill(); }
+      C.forEach(([col, k]) => { if (S.done[k]) wire(L(k), Rr(k), col); });
+      if (S.drag >= 0) wire(L(S.drag), { x: S.x + (Math.random() - .5) * S.bad * 14, y: S.y }, C[S.drag][0]);
+      C.forEach(([col, k]) => { plug(L(k), col, k); plug(Rr(k), col, k); });
+      const n = S.done.reduce((a, b) => a + b, 0); const lit = n === 4; g.lineWidth = 5; g.strokeStyle = '#1b1b2f'; g.fillStyle = lit ? '#ffe66d' : '#d9d2c1'; g.beginPath(); g.arc(W / 2, H * .15, 26, 0, TAU); g.fill(); g.stroke();
+      if (lit) { g.strokeStyle = '#ffb703'; for (let k = 0; k < 8; k++) { const a = k * TAU / 8 + S.t; g.beginPath(); g.moveTo(W / 2 + Math.cos(a) * 34, H * .15 + Math.sin(a) * 34); g.lineTo(W / 2 + Math.cos(a) * 46, H * .15 + Math.sin(a) * 46); g.stroke(); } }
+      hint(lit ? '<b>Lights on!</b>' : '<b>Drag</b> each wire to its matching colour and shape. ' + (4 - n) + ' to go.'); },
+    down(p) { const k = [0, 1, 2, 3].find(k => !S.done[k] && Math.hypot(p.x - L(k).x, p.y - L(k).y) < 44); if (k != null) { S.drag = k; S.x = p.x; S.y = p.y; } },
+    move(p) { if (S.drag >= 0) { S.x = p.x; S.y = p.y; } },
+    up() { if (S.drag < 0) return; const k = S.drag, t = Rr(k); if (Math.hypot(S.x - t.x, S.y - t.y) < 48) { S.done[k] = 1; if (S.done.every(Boolean)) finish('Four wires home, lights back on.'); } else if (S.x > W * .6) S.bad = 1; S.drag = -1; }
+  };
+}
+
+// =====================================================================
+// B3. Light relays, on your device: trace the circuit (phosphor)
+// =====================================================================
+function circuitCrt() {
+  const N = 4, rotm = (m, k) => ((m << k) | (m >> (4 - k))) & 15, DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+  let base, rot;
+  function gen() { base = Array(N * N).fill(0); const seen = new Set([0]); (function dfs(c) { const x = c % N, y = c / N | 0; [0, 1, 2, 3].sort(() => Math.random() - .5).forEach(d => { const nx = x + DX[d], ny = y + DY[d], n = ny * N + nx; if (nx < 0 || ny < 0 || nx >= N || ny >= N || seen.has(n)) return; seen.add(n); base[c] |= 1 << d; base[n] |= 1 << ((d + 2) % 4); dfs(n); }); })(0); rot = base.map(() => Math.random() * 4 | 0); }
+  const mask = c => rotm(base[c], rot[c]);
+  function lit() { const on = new Set([0]), st = [0]; while (st.length) { const c = st.pop(), x = c % N, y = c / N | 0; for (let d = 0; d < 4; d++) { if (!(mask(c) >> d & 1)) continue; const nx = x + DX[d], ny = y + DY[d], n = ny * N + nx; if (nx < 0 || ny < 0 || nx >= N || ny >= N || on.has(n)) continue; if (mask(n) >> ((d + 2) % 4) & 1) { on.add(n); st.push(n); } } } return on; }
+  do gen(); while (lit().has(N * N - 1));
+  const S = { t: 0, won: false, B: null };
+  return {
+    draw(dt) { S.t += dt; g.fillStyle = '#1b1f24'; g.fillRect(0, 0, W, H);
+      const m = 12, cx = m, cy = m + 50, cw = W - m * 2, ch = H - cy - m; rr(cx, cy, cw, ch, 18); g.fillStyle = '#03141a'; g.fill();
+      const size = Math.min(cw - 70, ch - 150), cell = size / N, bx = cx + (cw - size) / 2, by = cy + 76; S.B = { bx, by, cell };
+      const on = lit(), ink = '#6ff0dc', dim = '#2f7a70', hot = '#e8fffb';
+      g.save(); rr(cx, cy, cw, ch, 18); g.clip();
+      text('LIGHT RELAYS · DECK 4', cx + 18, cy + 26, '700 15px ' + MONO, hot, 'left'); text('TRACE THE FAULT: POWER TO LAMP', cx + 18, cy + 50, '14px ' + MONO, ink, 'left');
+      g.lineCap = 'round'; g.shadowColor = 'rgba(95,227,208,.6)';
+      g.strokeStyle = hot; g.lineWidth = 5; g.shadowBlur = 10; g.beginPath(); g.moveTo(bx - 26, by + cell / 2); g.lineTo(bx, by + cell / 2); g.stroke(); text('PWR', bx - 14, by + cell / 2 - 16, '12px ' + MONO, ink);
+      const lampOn = on.has(N * N - 1), lx = bx + size + 22, lyy = by + size - cell / 2;
+      g.strokeStyle = lampOn ? hot : dim; g.beginPath(); g.moveTo(bx + size, lyy); g.lineTo(lx - 10, lyy); g.stroke(); g.beginPath(); g.arc(lx, lyy, 10, 0, TAU); if (lampOn) { g.fillStyle = hot; g.fill(); } g.stroke();
+      for (let c = 0; c < N * N; c++) { const x = bx + (c % N) * cell, y = by + (c / N | 0) * cell, mx = x + cell / 2, my = y + cell / 2, o = on.has(c);
+        g.shadowBlur = 0; g.strokeStyle = 'rgba(111,240,220,.16)'; g.lineWidth = 1; g.strokeRect(x + 3, y + 3, cell - 6, cell - 6);
+        g.shadowBlur = o ? 10 : 0; g.strokeStyle = o ? hot : dim; g.lineWidth = 5; const mk = mask(c);
+        for (let d = 0; d < 4; d++) if (mk >> d & 1) { g.beginPath(); g.moveTo(mx, my); g.lineTo(mx + DX[d] * cell / 2, my + DY[d] * cell / 2); g.stroke(); }
+        g.fillStyle = o ? hot : dim; g.beginPath(); g.arc(mx, my, 5, 0, TAU); g.fill(); }
+      g.shadowBlur = 0; text(lampOn ? '> CIRCUIT CLOSED. LAMP ON.' : '> ' + on.size + ' OF 16 NODES LIVE' + (Math.sin(S.t * 6) > 0 ? '_' : ''), cx + 18, by + size + 34, '14px ' + MONO, lampOn ? hot : ink, 'left');
+      g.fillStyle = 'rgba(0,0,0,.2)'; for (let y = cy; y < cy + ch; y += 3) g.fillRect(cx, y, cw, 1);
+      g.restore(); text('CSV DUGNAD · CREW PDA', W / 2, m + 26, '13px ' + MONO, '#8d969e');
+      hint(lampOn ? '<b>Lamp on.</b>' : '<b>Tap</b> a square to turn it. Join the power on the left to the lamp on the right.'); },
+    down(p) { if (S.won || !S.B) return; const { bx, by, cell } = S.B, x = Math.floor((p.x - bx) / cell), y = Math.floor((p.y - by) / cell); if (x < 0 || y < 0 || x >= N || y >= N) return; rot[y * N + x] = (rot[y * N + x] + 1) % 4; if (lit().has(N * N - 1)) { S.won = true; finish('Fault traced on your device, lamp lit.'); } },
+    move() {}, up() {}
+  };
+}
+
+// =====================================================================
+// C1. Oven tune, picture-in-picture, detailed: match the trace
+// =====================================================================
+function tunePip() {
+  const S = { amp: .35, f: 1.6, ta: rnd(.6, .9), tf: rnd(2.8, 3.8), grab: null, lx: 0, ly: 0, hold: 0, t: 0, R: null, won: false };
+  const geo = R => ({ sx: R.w * .06, sy: R.h * .06, sw: R.w * .88, sh: R.h * .5, k1: { x: R.w * .28, y: R.h * .79, r: R.w * .12 }, k2: { x: R.w * .72, y: R.h * .79, r: R.w * .12 } });
+  function knob(k, v, label) { g.save(); g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = 12; g.shadowOffsetY = 6; let gr = g.createRadialGradient(k.x - k.r * .3, k.y - k.r * .4, k.r * .1, k.x, k.y, k.r); gr.addColorStop(0, '#6b757f'); gr.addColorStop(.7, '#2b3239'); gr.addColorStop(1, '#14191e'); g.fillStyle = gr; g.beginPath(); g.arc(k.x, k.y, k.r, 0, TAU); g.fill(); g.restore();
+    g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 1; for (let j = 0; j < 28; j++) { const a = j * TAU / 28; g.beginPath(); g.moveTo(k.x + Math.cos(a) * k.r * .86, k.y + Math.sin(a) * k.r * .86); g.lineTo(k.x + Math.cos(a) * k.r, k.y + Math.sin(a) * k.r); g.stroke(); }
+    const a = lerp(-2.3, 2.3, v) - Math.PI / 2; g.strokeStyle = '#ffb347'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(k.x + Math.cos(a) * k.r * .35, k.y + Math.sin(a) * k.r * .35); g.lineTo(k.x + Math.cos(a) * k.r * .8, k.y + Math.sin(a) * k.r * .8); g.stroke();
+    g.strokeStyle = 'rgba(232,238,240,.35)'; g.lineWidth = 2; for (let j = 0; j <= 10; j++) { const t = lerp(-2.3, 2.3, j / 10) - Math.PI / 2; g.beginPath(); g.moveTo(k.x + Math.cos(t) * (k.r + 5), k.y + Math.sin(t) * (k.r + 5)); g.lineTo(k.x + Math.cos(t) * (k.r + 10), k.y + Math.sin(t) * (k.r + 10)); g.stroke(); }
+    text(label, k.x, k.y + k.r + 24, '600 11px ' + FONT, '#93a6ae'); }
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip('Oven 2 · Tune: thermostat drift'), q = geo(R);
+      metal(0, 0, R.w, R.h, '#3a3f45', '#1b1e22'); brushed(R.w, R.h);
+      g.fillStyle = '#05100c'; rr(q.sx, q.sy, q.sw, q.sh, 12); g.fill(); g.save(); rr(q.sx, q.sy, q.sw, q.sh, 12); g.clip();
+      g.strokeStyle = 'rgba(93,255,138,.13)'; g.lineWidth = 1; for (let k = 1; k < 8; k++) { g.beginPath(); g.moveTo(q.sx + q.sw * k / 8, q.sy); g.lineTo(q.sx + q.sw * k / 8, q.sy + q.sh); g.stroke(); } for (let k = 1; k < 5; k++) { g.beginPath(); g.moveTo(q.sx, q.sy + q.sh * k / 5); g.lineTo(q.sx + q.sw, q.sy + q.sh * k / 5); g.stroke(); }
+      const wave = (amp, f, ph) => { g.beginPath(); for (let x = 0; x <= q.sw; x += 3) { const y = q.sy + q.sh / 2 - Math.sin(x / q.sw * f * TAU + ph) * amp * q.sh * .44; x ? g.lineTo(q.sx + x, y) : g.moveTo(q.sx + x, y); } g.stroke(); };
+      const ok = Math.abs(S.amp - S.ta) < .07 && Math.abs(S.f - S.tf) < .22;
+      g.strokeStyle = 'rgba(255,179,71,.75)'; g.lineWidth = 2; g.setLineDash([6, 6]); wave(S.ta, S.tf, S.t * 2); g.setLineDash([]);
+      g.save(); g.shadowColor = '#5dff8a'; g.shadowBlur = 12; g.strokeStyle = ok ? '#e6ffe9' : '#5dff8a'; g.lineWidth = 3; wave(S.amp, S.f, S.t * 2); g.restore();
+      g.fillStyle = 'rgba(0,0,0,.18)'; for (let y = q.sy; y < q.sy + q.sh; y += 3) g.fillRect(q.sx, y, q.sw, 1); g.restore();
+      text('SET', q.sx + 12, q.sy + 14, '600 10px ' + MONO, '#ffb347', 'left'); text('ACTUAL', q.sx + 48, q.sy + 14, '600 10px ' + MONO, '#5dff8a', 'left');
+      if (!S.won) { S.hold = ok ? S.hold + dt : Math.max(0, S.hold - dt * 2); if (S.hold >= 1.1) { S.won = true; S.amp = S.ta; S.f = S.tf; finish('Thermostat back on its mark.'); } }
+      g.fillStyle = '#0c1116'; rr(q.sx, q.sy + q.sh + 8, q.sw, 8, 4); g.fill(); g.fillStyle = '#5dff8a'; rr(q.sx, q.sy + q.sh + 8, q.sw * clamp(S.won ? 1 : S.hold / 1.1, 0, 1), 8, 4); g.fill();
+      knob(q.k1, (S.amp - .1) / .9, 'HEAT'); knob(q.k2, (S.f - 1) / 4, 'CYCLE');
+      g.restore();
+      hint(S.won ? '<b>Locked on.</b>' : ok ? '<b>Hold it there…</b>' : '<b>Turn</b> the two knobs (drag across them) until the green trace sits on the dashed one.'); },
+    down(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R); S.grab = Math.hypot(p.x - q.k1.x, p.y - q.k1.y) < q.k1.r * 1.7 ? 1 : Math.hypot(p.x - q.k2.x, p.y - q.k2.y) < q.k2.r * 1.7 ? 2 : null; S.lx = p.x; S.ly = p.y; },
+    move(p0) { const R = S.R; if (!R || !S.grab || S.won) return; const p = inR(p0, R), d = ((p.x - S.lx) - (p.y - S.ly)) * .005; S.lx = p.x; S.ly = p.y; if (S.grab === 1) S.amp = clamp(S.amp + d * .9, .1, 1); else S.f = clamp(S.f + d * 4, 1, 5); },
+    up() { S.grab = null; }
+  };
+}
+
+// =====================================================================
+// C2. Oven tune, full screen, cartoon: hold the heat
+// =====================================================================
+function tuneToon() {
+  const S = { v: .2, vel: 0, hold: false, fill: 0, t: 0, won: false };
+  return {
+    draw(dt) { S.t += dt; if (!S.won) { S.vel += (S.hold ? 1.7 : -1.3) * dt; S.vel *= Math.pow(.2, dt); S.v += S.vel * dt; if (S.v < 0) { S.v = 0; S.vel = 0; } if (S.v > 1) { S.v = 1; S.vel = 0; } }
+      const bc = .55 + .22 * Math.sin(S.t * .8), bw = .24, inb = Math.abs(S.v - bc) < bw / 2; if (!S.won) { S.fill = clamp(S.fill + (inb ? dt / 4.5 : -dt / 9), 0, 1); if (S.fill >= 1) { S.won = true; finish('Oven holding steady at temperature.'); } }
+      g.fillStyle = '#ffb4a2'; g.fillRect(0, 0, W, H); g.fillStyle = '#ffcdb2'; g.fillRect(0, H * .78, W, H * .22);
+      const ox = W * .1, oy = H * .3, ow = W * .56, oh = H * .46; g.lineWidth = 6; g.strokeStyle = '#1b1b2f'; g.lineJoin = 'round';
+      g.fillStyle = '#e5989b'; rr(ox, oy, ow, oh, 22); g.fill(); g.stroke(); g.fillStyle = '#1b1b2f'; rr(ox + ow * .12, oy + oh * .26, ow * .76, oh * .56, 14); g.fill();
+      const glow = S.v; g.fillStyle = 'rgba(255,' + Math.round(200 - glow * 120) + ',60,' + (.25 + glow * .7) + ')'; rr(ox + ow * .16, oy + oh * .3, ow * .68, oh * .48, 10); g.fill();
+      const fh = 20 + S.v * 70 + Math.sin(S.t * 18) * 5; for (let k = 0; k < 3; k++) { const fx = ox + ow * (.32 + k * .18); g.fillStyle = k === 1 ? '#ffd166' : '#ff7b54'; g.beginPath(); g.moveTo(fx - 14, oy + oh * .78); g.quadraticCurveTo(fx - 16, oy + oh * .78 - fh * .5, fx, oy + oh * .78 - fh * (k === 1 ? 1 : .75)); g.quadraticCurveTo(fx + 16, oy + oh * .78 - fh * .5, fx + 14, oy + oh * .78); g.closePath(); g.fill(); }
+      g.fillStyle = '#fff'; for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(ox + ow * (.25 + k * .25), oy + oh * .13, 11, 0, TAU); g.fill(); g.stroke(); }
+      const tx = W * .8, ty = H * .28, th = H * .5, tw = 34; g.fillStyle = '#fff'; rr(tx - tw / 2, ty, tw, th, 17); g.fill(); g.stroke();
+      g.fillStyle = inb ? '#80ed99' : '#b7e4c7'; g.fillRect(tx - tw / 2 + 3, ty + th * (1 - bc - bw / 2), tw - 6, th * bw);
+      const ny = ty + th * (1 - S.v); g.fillStyle = '#e63946'; g.beginPath(); g.moveTo(tx - tw / 2 - 20, ny - 12); g.lineTo(tx - tw / 2 + 2, ny); g.lineTo(tx - tw / 2 - 20, ny + 12); g.closePath(); g.fill(); g.stroke(); g.fillRect(tx - tw / 2 + 3, ny - 3, tw - 6, 6);
+      g.fillStyle = '#fff'; rr(W * .1, H * .86, W * .8, 26, 13); g.fill(); g.stroke(); g.fillStyle = '#80ed99'; rr(W * .1 + 4, H * .86 + 4, Math.max(18, (W * .8 - 8) * S.fill), 18, 9); g.fill();
+      hint(S.won ? '<b>Steady!</b>' : '<b>Hold</b> to heat, <b>let go</b> to cool. Keep the red pointer in the green band.'); },
+    down() { S.hold = true; }, move() {}, up() { S.hold = false; }
+  };
+}
+
+// ---------- the list ----------
+const JOBS = [
+  { h: 'Service · Galley extractor · fan belt', p: 'A worn machine: one part, the new belt already in your hand.' },
+  { h: 'Repair · Light relays · relay', p: 'A faulty machine: find what failed, then swap it.' },
+  { h: 'Tune · Oven · thermostat drift', p: 'Nothing broken: a setting has wandered and needs bringing back.' } ];
+const TESTS = [
+  { job: 0, name: 'Open it up', how: 'Picture-in-picture', style: 'Detailed', d: 'A window over the game. Undo the bolts, pull the old belt, fit and tension the new one by hand.', make: beltPip },
+  { job: 0, name: 'Loop the belt', how: 'Full screen', style: 'Cartoon', d: 'One-tap timing: drop the belt over three wheels as it swings past.', make: beltToon },
+  { job: 0, name: 'Spanner ring', how: 'In the world', style: 'Simple', d: 'No window at all. A ring appears on the machine where you stand; three well-timed taps.', make: beltWorld },
+  { job: 1, name: 'Find the dead relay', how: 'Picture-in-picture', style: 'Detailed', d: 'A circuit board. Test the relays, pull the dead one, seat the new one, press Test.', make: relayPip },
+  { job: 1, name: 'Match the wires', how: 'Full screen', style: 'Cartoon', d: 'Drag four chunky wires to their matching sockets.', make: wiresToon },
+  { job: 1, name: 'Trace the circuit', how: 'On your device', style: 'Phosphor', d: 'A puzzle on your device screen, in its own look. Turn the squares to join power to the lamp.', make: circuitCrt },
+  { job: 2, name: 'Match the trace', how: 'Picture-in-picture', style: 'Detailed', d: 'An oscilloscope and two knobs. Bring the live trace onto the set one and hold it.', make: tunePip },
+  { job: 2, name: 'Hold the heat', how: 'Full screen', style: 'Cartoon', d: 'Hold to heat, let go to cool. Keep the pointer in the moving green band.', make: tuneToon } ];
+function list() { const el = $('list'); el.textContent = ''; el.style.cssText = 'display:flex;flex-direction:column;gap:18px';
+  JOBS.forEach((j, ji) => { const s = document.createElement('section'); s.className = 'job'; s.innerHTML = '<h2></h2><p></p>'; s.children[0].textContent = j.h; s.children[1].textContent = j.p;
+    TESTS.forEach((t, i) => { if (t.job !== ji) return; const b = document.createElement('button'); b.type = 'button'; b.className = 'test'; b.id = 'test' + i;
+      b.innerHTML = '<b></b><div class="chips"><i class="chip"></i><i class="chip st"></i>' + (t.played ? '<i class="chip ok">Played</i>' : '') + '</div><span></span>'; b.querySelector('b').textContent = t.name; const c = b.querySelectorAll('.chip'); c[0].textContent = t.how; c[1].textContent = t.style; c[0].style.fontStyle = c[1].style.fontStyle = 'normal'; if (c[2]) c[2].style.fontStyle = 'normal'; b.querySelector('span').textContent = t.d; b.onclick = () => open(i); s.appendChild(b); });
+    el.appendChild(s); }); }
+function open(i) { cur = i; const t = TESTS[i]; $('menu').hidden = true; $('stage').hidden = false; $('card').hidden = true; $('sT').textContent = t.name; $('sS').textContent = JOBS[t.job].h.split(' · ').slice(0, 2).join(' · ') + ' · ' + t.how; fit(); G = t.make(); T0 = performance.now(); last = T0; $('hint').dataset.s = ''; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+function close() { cancelAnimationFrame(raf); G = null; $('stage').hidden = true; $('menu').hidden = false; list(); }
+function frame(now) { if (!G) return; const dt = Math.min(.05, (now - last) / 1000); last = now; g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H); g.save(); try { G.draw(dt); } catch (e) { hint('Something went wrong in this test: ' + e.message); } g.restore(); raf = requestAnimationFrame(frame); }
+const pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} if (G && !G.over) G.down(pt(e)); });
+cv.addEventListener('pointermove', e => { if (G && !G.over) G.move(pt(e)); });
+['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, e => { if (G) G.up(pt(e)); }));
+$('back').onclick = close; $('cL').onclick = close; $('again').onclick = () => open(cur); $('cA').onclick = () => open(cur); $('cN').onclick = () => open((cur + 1) % TESTS.length);
+addEventListener('resize', () => { if (G) fit(); });
+list();
+})();
+</script>

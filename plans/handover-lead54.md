@@ -80,3 +80,8 @@ When it reports: merge into claude/u101, `names_check`, `content_gen --check`, `
 - **The user, Dec 13 about 5 PM Eastern: the "every change gets a reviewer" rule is removed** (now in CLAUDE.md "How we work"). Reviewers only when the user agrees, case by case. So the Review links were published after the clean round.
 - Review links published Dec 13 about 5:15 PM Eastern: both Version 7 = 0.99.101-review (frozen d4938209; no reset button; Dev page has the DEV script). Next: the user plays it on a phone.
 - **The user, Dec 13 evening: Fable is available again (weekly reset used), but the lead keeps working alone.** No helpers unless the user asks; no major team changes planned.
+
+## Update, Dec 14: repair minigame tests (the user's ask)
+- The user is rethinking "no mini-games" (design-doc line 19 still says none; not changed yet, this is only a test). Asked for test minigames for the first repair jobs in several presentations and styles.
+- Built as a separate page, nothing in the game: https://claude.ai/artifact/Ss3ZVmHXGGJQjm7xxeYsv1 (Version 1). Source without the backdrop picture: `plans/minigame-tests-src.html` (replace `__BG__` with a data: URI of a 390x844 game screenshot; scratch build script was in the session's scratchpad).
+- Eight tests: fan belt (picture-in-picture detailed, full-screen cartoon, in-world ring), light relays (picture-in-picture detailed, cartoon wires, device-screen circuit puzzle), oven tune (picture-in-picture oscilloscope, cartoon hold-the-heat). Waiting for the user's picks before anything is designed into the game.
