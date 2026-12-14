@@ -15683,7 +15683,10 @@ const MINIGAME_ON = true;
 const MG = (() => {
 let cv = null, g = null, pad = null, hintEl = null, skipEl = null, W = 0, H = 0, DPR = 1, G = null, cur = null, last = 0, vec = null;
 const PT = { x: 0, y: 0 }, WON = new Set(), FONT = '"Avenir Next","Segoe UI",system-ui,sans-serif', MONO = 'ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace';
-function hint(s) { if (hintEl && hintEl.dataset.s !== s) { hintEl.dataset.s = s; hintEl.innerHTML = s; } }
+function hint(s) {
+  if (cur && cur.demo) s = cur.won ? '<b>That is how it is done.</b> ' + (cur.then ? 'Now you try.' : 'Your turn next.') : '<b>Watch ' + cur.demo.who + ':</b> ' + s;   // the teacher's showing you (demo mode, below)
+  if (hintEl && hintEl.dataset.s !== s) { hintEl.dataset.s = s; hintEl.innerHTML = s; }
+}
 function machinePt() { return PT; }
 function finish(msg) { if (!cur || cur.won) return; cur.won = true; cur.wonAt = performance.now(); WON.add(cur.key); G.over = true; }
 // the window: the game stays in view above it, a thin line ties it to where you are working
@@ -15694,7 +15697,7 @@ function pip(title) {
   g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 24; g.shadowOffsetY = 8; rr(x, y, w, h, 18); g.fillStyle = '#0d1521'; g.fill(); g.restore();
   rr(x, y, w, h, 18); g.strokeStyle = 'rgba(150,200,196,.45)'; g.lineWidth = 1.5; g.stroke();
   text(cur.title || title, x + 14, y + 17, '600 12.5px ' + FONT, '#bdeee6', 'left');
-  const R = { x: x + 6, y: y + 32, w: w - 12, h: h - 38 };
+  const R = { x: x + 6, y: y + 32, w: w - 12, h: h - 38 }; cur.R = R;   // (kept for demo mode's finger: a game's points are inside R)
   g.save(); rr(R.x, R.y, R.w, R.h, 13); g.clip(); g.translate(R.x, R.y);
   return R;
 }
@@ -15851,7 +15854,11 @@ function tunePip(TT) {
       hint(S.won ? '<b>Locked on.</b>' : ok ? '<b>Hold it there...</b>' : '<b>Turn</b> the two knobs (drag across them) until the green trace sits on the dashed one.'); },
     down(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R); S.grab = Math.hypot(p.x - q.k1.x, p.y - q.k1.y) < q.k1.r * 1.7 ? 1 : Math.hypot(p.x - q.k2.x, p.y - q.k2.y) < q.k2.r * 1.7 ? 2 : null; S.lx = p.x; S.ly = p.y; },
     move(p0) { const R = S.R; if (!R || !S.grab || S.won) return; const p = inR(p0, R), d = ((p.x - S.lx) - (p.y - S.ly)) * .005; S.lx = p.x; S.ly = p.y; if (S.grab === 1) S.amp = clamp(S.amp + d * .9, .1, 1); else S.f = clamp(S.f + d * 4, 1, 5); },
-    up() { S.grab = null; }
+    up() { S.grab = null; },
+    demo() { const R = S.R; if (!R || S.won) return null; const q = geo(R), da = S.ta - S.amp, df = S.tf - S.f;   // a knob at a time, then wait for the lock
+      if (Math.abs(da) > .03) { const D = da / .0045; return { at: [q.k1, { x: q.k1.x + D / 2, y: q.k1.y - D / 2 }] }; }
+      if (Math.abs(df) > .1) { const D = df / .02; return { at: [q.k2, { x: q.k2.x + D / 2, y: q.k2.y - D / 2 }] }; }
+      return { wait: .4 }; }
   };
 }
 
@@ -16129,7 +16136,8 @@ function roundsPip(TT) {
       g.restore(); hint(S.k >= 3 ? '<b>Round logged.</b>' : '<b>Tap</b> the one gauge whose needle is outside its green band. ' + (3 - S.k) + ' to log.'); },
     down(p0) { if (!S.R || S.k >= 3) return; const p = inR(p0, S.R), q = geo(S.R), i = q.cs.findIndex(c => Math.hypot(p.x - c.x, p.y - c.y) < q.r + 10); if (i < 0) return; S.d.forEach(d => d.shakeMe = false);
       if (S.d[i].bad) { S.k++; S.ok = 1; if (S.k >= 3) finish('Three readings flagged for the Works.'); else deal(); } else { S.d[i].shakeMe = true; S.shake = 1; } },
-    move() {}, up() {}
+    move() {}, up() {},
+    demo() { if (!S.R || S.k >= 3) return null; return { at: [geo(S.R).cs[S.d.findIndex(d => d.bad)]] }; }
   };
 }
 
@@ -16333,7 +16341,7 @@ function jamPip(TT, what) {
 }
 
 // burst joint / making it safe: shut the valve, sleeve the split, bolt it down
-function burstPip(TT) {
+function burstPip(TT, mode) {                           // mode 'valve': only the wheel (making it safe's valve; the sleeve is the fix that follows)
   const S = { step: 0, acc: 0, last: null, nw: NEW(), bolts: [0, 0], hold: -1, R: null, t: 0 }, NEED = Math.PI * 5;
   const geo = R => ({ y: R.h * .46, sp: { x: R.w * .64, y: R.h * .46 }, wc: { x: R.w * .2, y: R.h * .46 }, wr: R.w * .14, tray: { x: R.w * .64, y: R.h * .87 } });
   function sleeve(x, y) { g.save(); shadowOn(8, 4); metal(x - 46, y - 24, 92, 48, '#e6ebef', '#6b757f'); g.restore(); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x - 2, y - 24, 4, 48); }
@@ -16347,10 +16355,14 @@ function burstPip(TT) {
       g.save(); g.translate(q.wc.x, q.wc.y); g.rotate(S.acc); shadowOn(10, 5); g.strokeStyle = '#c0392b'; g.lineWidth = 12; g.beginPath(); g.arc(0, 0, q.wr, 0, TAU); g.stroke(); g.shadowColor = 'transparent'; g.lineWidth = 7; for (let k = 0; k < 3; k++) { g.rotate(TAU / 6); g.beginPath(); g.moveTo(-q.wr, 0); g.lineTo(q.wr, 0); g.stroke(); } g.fillStyle = '#7a1f15'; g.beginPath(); g.arc(0, 0, 10, 0, TAU); g.fill(); g.restore();
       if (S.step === 0) { text('\u21BB', q.wc.x, q.wc.y - q.wr - 26, '700 28px ' + FONT, '#e8c06a'); pbar(q.wc.x - 40, q.wc.y + q.wr + 22, 80, shut); }
       if (S.step === 1 && !S.nw.in) { const x = S.nw.grab ? S.nw.x : q.tray.x, y = S.nw.grab ? S.nw.y : q.tray.y; sleeve(x, y); if (!S.nw.grab) trayLabel('REPAIR SLEEVE', R.w * .24, q.tray.y); }
-      g.restore(); hint(['<b>Circle clockwise</b> on the red wheel to shut the water off.', '<b>Drag</b> the repair sleeve over the split.', '<b>Hold</b> each bolt to wind it down.', '<b>Safe and dry.</b>'][S.step]); },
+      g.restore(); hint(['<b>Circle clockwise</b> on the red wheel to shut the water off.', '<b>Drag</b> the repair sleeve over the split.', '<b>Hold</b> each bolt to wind it down.', '<b>Safe and dry.</b>', '<b>Shut.</b> The water is off.'][S.step]); },
     down(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R); if (S.step === 0) { S.last = null; circ(S, p, q.wc); } else if (S.step === 1 && near(p, q.tray, 80)) { S.nw.grab = true; S.nw.x = p.x; S.nw.y = p.y; } else if (S.step === 2) S.hold = [-28, 28].findIndex(dx => near(p, { x: q.sp.x + dx, y: q.y - 34 }, 28)); },
-    move(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R); if (S.step === 0 && S.last != null) { S.acc = Math.max(0, S.acc + circ(S, p, q.wc)); if (S.acc >= NEED) { S.acc = NEED; S.step = 1; S.last = null; } } if (S.nw.grab) { S.nw.x = p.x; S.nw.y = p.y; } },
-    up() { const R = S.R; if (!R) return; const q = geo(R); S.last = null; S.hold = -1; if (S.nw.grab) { S.nw.grab = false; if (near(S.nw, q.sp, 60)) { S.nw.in = true; S.step = 2; } } }
+    move(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R); if (S.step === 0 && S.last != null) { S.acc = Math.max(0, S.acc + circ(S, p, q.wc)); if (S.acc >= NEED) { S.acc = NEED; S.last = null; if (mode === 'valve') { S.step = 4; finish('Valve shut.'); } else S.step = 1; } } if (S.nw.grab) { S.nw.x = p.x; S.nw.y = p.y; } },
+    up() { const R = S.R; if (!R) return; const q = geo(R); S.last = null; S.hold = -1; if (S.nw.grab) { S.nw.grab = false; if (near(S.nw, q.sp, 60)) { S.nw.in = true; S.step = 2; } } },
+    demo() { const R = S.R; if (!R || S.step >= 3) return null; const q = geo(R);
+      if (S.step === 0) return { turn: { c: q.wc, r: q.wr }, until: () => S.step > 0, max: 9 };
+      if (S.step === 1) return { at: [q.tray, q.sp] };
+      const k = S.bolts[0] < 1 ? 0 : 1; return { at: [{ x: q.sp.x + (k ? 28 : -28), y: q.y - 34 }], until: () => S.bolts[k] >= 1, max: 3 }; }
   };
 }
 
@@ -16409,7 +16421,8 @@ function scanPip(TT, parts, badIx) {
       g.restore(); hint(S.won ? '<b>Found it.</b> Now you know which part to fetch.' : '<b>Sweep</b> the scanner over the machine. Where the signal peaks, <b>hold still</b> to lock on.'); },
     down(p0) { if (!S.R || S.won) return; const p = inR(p0, S.R); S.drag = true; S.x = p.x; S.y = Math.min(p.y, S.R.h * .72); },
     move(p0) { if (!S.R || !S.drag || S.won) return; const p = inR(p0, S.R); S.x = p.x; S.y = Math.min(p.y, S.R.h * .72); },
-    up() { S.drag = false; }
+    up() { S.drag = false; },
+    demo() { const R = S.R; if (!R || S.won) return null; const C = comps(R); return { at: [C[(bad + 2) % 5], C[(bad + 3) % 5], C[bad]], until: () => S.won, max: 6 }; }   // a sweep over two others, then held on the one
   };
 }
 
@@ -16428,7 +16441,9 @@ function gaugePip(TT) {
       g.restore(); hint(['<b>Drag</b> the gauge hose onto the brass test port.', '<b>Tap</b> the red lever to open the port.', '<b>Hold</b> Bleed until the needle stops shaking.', '<b>Tap</b> Log to record the reading.', '<b>2.1 bar here, 3.4 at the manifold.</b> The drop is upstream of this junction.'][S.step]); },
     down(p0) { const R = S.R; if (!R) return; const p = inR(p0, R), q = geo(R); if (S.step === 0 && near(p, q.home, 50)) { S.nw.grab = true; S.nw.x = p.x; S.nw.y = p.y; } else if (S.step === 1 && near(p, q.port, 50)) S.step = 2; else if (S.step === 2 && near(p, q.bl, 44)) S.bleed = true; else if (S.step === 3 && near(p, q.lg, 44)) { S.step = 4; finish('Reading logged: the fault is upstream.'); } },
     move(p0) { if (S.R && S.nw.grab) { const p = inR(p0, S.R); S.nw.x = p.x; S.nw.y = p.y; } },
-    up() { const R = S.R; if (!R) return; const q = geo(R); S.bleed = false; if (S.nw.grab) { S.nw.grab = false; if (near(S.nw, q.port, 50)) { S.nw.in = true; S.step = 1; } } }
+    up() { const R = S.R; if (!R) return; const q = geo(R); S.bleed = false; if (S.nw.grab) { S.nw.grab = false; if (near(S.nw, q.port, 50)) { S.nw.in = true; S.step = 1; } } },
+    demo() { const R = S.R; if (!R || S.step >= 4) return null; const q = geo(R);
+      return S.step === 0 ? { at: [q.home, { x: q.port.x, y: q.port.y - 10 }] } : S.step === 1 ? { at: [q.port] } : S.step === 2 ? { at: [q.bl], until: () => S.step >= 3, max: 4 } : { at: [q.lg] }; }
   };
 }
 
@@ -16482,7 +16497,9 @@ function teamPip(TT) {
       g.fillStyle = '#12231d'; rr(-34, -9, 68, 18, 9); g.fill(); g.fillStyle = inb ? '#5dff8a' : '#ffb347'; g.beginPath(); g.arc(clamp(-diff * 5, -1, 1) * 22, 0, 7, 0, TAU); g.fill(); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-9, -9); g.lineTo(-9, 9); g.moveTo(9, -9); g.lineTo(9, 9); g.stroke(); g.restore();
       [[ax, ay, 'ZEKE', '#ffb347'], [bx, by, 'YOU', '#4cc3b5']].forEach(([x, y, n, c]) => { g.save(); shadowOn(6, 3); g.fillStyle = c; g.beginPath(); g.arc(x, y + 26, 13, 0, TAU); g.fill(); g.restore(); text(n, x, y + 52, '700 11px ' + FONT, '#e8eef0'); });
       pbar(R.w * .15, R.h * .9, R.w * .7, S.prog); g.restore(); hint(S.won ? '<b>Set down gently.</b>' : '<b>Hold</b> to lift your end, <b>let go</b> to lower it. Keep the bubble in the middle while Zeke walks his end.'); },
-    down() { S.hold = true; }, move() {}, up() { S.hold = false; }
+    down() { S.hold = true; }, move() {}, up() { S.hold = false; },
+    demo() { const R = S.R; if (!R || S.won) return null; let on = false;   // lift when your end is low, let go when it is high (a little ahead of the panel)
+      return { at: [{ x: R.w * .86, y: R.h * .5 }], ride: () => { const t = S.t + .2, zp = .5 + .2 * Math.sin(t * .9) + .08 * Math.sin(t * 2.3), e = zp - (S.v + S.vel * .2); if (e > .012) on = true; else if (e < -.012) on = false; return on; }, until: () => S.won, max: 30 }; }
   };
 }
 
@@ -16631,7 +16648,34 @@ function forPart(part, kind, jk) {
   }
   return null;
 }
+function pickStep(A) {                                  // a work step with its own card (section 15's workStep): a round's look, tracing's reading, tuning's turn
+  const j = myJobAny(A.o.job); if (!j) return null;
+  if (A.o.how === 'look') {
+    if (A.o.read || j.kind === 'tracedemo') return { f: gaugePip, n: 'gaugePip', job: j.id, t: (A.o.read && typeof traceName === 'function' ? String(traceName(A.o.read)).replace(/^./, x => x.toUpperCase()) : 'The line') + ' \u00B7 Tracing: take a reading', key: j.id + ':read:' + (A.o.read || A.o.ws) };
+    if (j.kind === 'rounds') { const m = roundSpot((j.route || [])[A.o.ws]); return m && !m.check ? { f: roundsPip, n: 'roundsPip', job: j.id, t: cap1(m.name) + ' \u00B7 Round: read the panel', key: j.id + ':' + A.o.ws } : null; }   // a machine's panel; a check point (an extinguisher, a hatch) keeps its plain look
+    return null;
+  }
+  if (A.o.how === 'turn' && j.kind === 'tune') { const st = jobStops(j)[A.o.ws], o = st && st.opts; if (!o || turnPlan(j, A.o.ws, o) === null) return null;
+    return { f: tunePip, n: 'tunePip', job: j.id, t: (o.label || 'The setting') + ' \u00B7 Tune it', key: j.id + ':' + A.o.ws, win: () => turnWin(A) }; }
+  return null;
+}
+// a turn step solved by its minigame: exactly the presses the card's fewest would make (each through the step's own
+// onTurn, then ok and section 15's wsFinish). turnPlan: [value to start from, signed number of presses], or null (no way there)
+function turnPlan(j, k, o) {
+  const w = wsFind(j.id, k), v0 = w && w.how === 'turn' && w.v !== null ? w.v : Number.isFinite(o.v) ? o.v : 0, by = Number.isFinite(o.by) && o.by > 0 ? o.by : 1, lo = Number.isFinite(o.min) ? o.min : -Infinity, hi = Number.isFinite(o.max) ? o.max : Infinity;
+  if (typeof o.ok !== 'function') return null;
+  for (let n = 1; n <= 12; n++) for (const sg of [-1, 1]) { const v = v0 + sg * n * by; if (v >= lo && v <= hi && o.ok(v)) return [v0, sg * n, by]; }
+  return null;
+}
+function turnWin(A) {
+  const j = myJobAny(A.o.job), st = j && jobStops(j)[A.o.ws], o = st && st.opts; if (!o || ACT !== A || A.o.fin || A.o.open) return;
+  const pl = turnPlan(j, A.o.ws, o); if (!pl) return;
+  const w = wsOf(j, A.o.ws, 'turn'); let t = null; w.v = pl[0];
+  for (let n = 0; n < Math.abs(pl[1]); n++) { w.v += Math.sign(pl[1]) * pl[2]; t = typeof o.onTurn === 'function' ? o.onTurn(w.v) : null; }
+  if (o.ok(w.v)) { A.o.open = false; A.o.fin = true; wsFinish(j, A.o.ws, { value: w.v }, A.o.title, t); }
+}
 function pick(A) {
+  if (A.kind === 'workStep') return pickStep(A);
   if (A.kind === 'make') return { f: makePip, t: 'Machine shop \u00B7 Make a part: ' + (A.o.part || 'part'), key: 'make:' + (A.o.part || '') + ':' + (SHIP.player.work && SHIP.player.work.job || '') };
   if (A.kind === 'job') {
     const mw = myWork(), m = mw && machineById(mw.j.machine); if (!m) return null;
@@ -16645,7 +16689,7 @@ function pick(A) {
       for (const r of rows) { const p = String(r.part || (r.setting ? 'setting' : '')).toUpperCase(); if (p && !parts.includes(p) && parts.length < 5) parts.push(p); }
       for (const p of ['MOTOR', 'FAN', 'WIRING', 'SWITCH', 'FUSE']) if (parts.length < 5 && !parts.includes(p)) parts.push(p);
       const want = String(j.parts && j.parts[0] || '').toUpperCase(); if (want && parts.includes(want)) bad = parts.indexOf(want);
-      return { f: t => scanPip(t, parts, bad), t: name + ' \u00B7 Look it over', key: j.id + ':scan' };
+      return { f: t => scanPip(t, parts, bad), n: 'scanPip', job: j.id, t: name + ' \u00B7 Look it over', key: j.id + ':scan' };
     }
     return null;
   }
@@ -16655,7 +16699,7 @@ function pick(A) {
     if (j.kind === 'chore') f = { lamp: lampPip, vent: scrubPip, calibrate: calibratePip, filter: filterPip, joint: burstPip, fix: screwPip, round: roundsPip,
       seal: t => soapPip(t, 'door'), fault: /breaker/i.test(T2) ? t => breakerPip(t, 'reset') : /jam/i.test(T2) ? jamPip : null }[j.chore] || null;
     else if (j.kind === 'leak') f = soapPip; else if (j.kind === 'nozzle') f = nozzlePip; else if (j.kind === 'team' && st.tag === 'team') f = teamPip;
-    return f ? { f, t: T2, key } : null;
+    return f ? { f, n: f === teamPip ? 'teamPip' : f === roundsPip ? 'roundsPip' : f === burstPip ? 'burstPip' : '', job: j.id, t: T2, key } : null;
   }
   return null;
 }
@@ -16672,45 +16716,148 @@ function make() {
   hintEl = document.createElement('div'); hintEl.id = 'mgHint'; hintEl.setAttribute('role', 'status'); skipEl = document.createElement('button'); skipEl.id = 'mgSkip'; skipEl.type = 'button'; skipEl.textContent = 'Skip'; skipEl.setAttribute('aria-label', 'Skip this and just wait');
   for (const e of [cv, pad, hintEl, skipEl]) { e.hidden = true; document.body.appendChild(e); }
   const pt = e => ({ x: e.clientX, y: e.clientY }), stop = e => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); };
-  pad.addEventListener('pointerdown', e => { stop(e); try { pad.setPointerCapture(e.pointerId); } catch (x) { /* an old browser */ } if (G && cur && !cur.won) try { G.down(pt(e)); } catch (x) { console.error(x); close(); } });
-  pad.addEventListener('pointermove', e => { stop(e); if (G && cur && !cur.won) try { G.move(pt(e)); } catch (x) { console.error(x); close(); } });
-  for (const n of ['pointerup', 'pointercancel']) pad.addEventListener(n, e => { stop(e); if (G && cur) try { G.up(pt(e)); } catch (x) { console.error(x); close(); } });
+  pad.addEventListener('pointerdown', e => { stop(e); try { pad.setPointerCapture(e.pointerId); } catch (x) { /* an old browser */ } if (G && cur && !cur.won && !cur.demo) try { G.down(pt(e)); } catch (x) { console.error(x); close(); } });
+  pad.addEventListener('pointermove', e => { stop(e); if (G && cur && !cur.won && !cur.demo) try { G.move(pt(e)); } catch (x) { console.error(x); close(); } });
+  for (const n of ['pointerup', 'pointercancel']) pad.addEventListener(n, e => { stop(e); if (G && cur && !cur.demo) try { G.up(pt(e)); } catch (x) { console.error(x); close(); } });
   for (const n of ['click', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'contextmenu']) pad.addEventListener(n, stop);
   for (const n of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend']) skipEl.addEventListener(n, e => e.stopPropagation());
-  skipEl.addEventListener('click', e => { e.stopPropagation(); close(); });
+  skipEl.addEventListener('click', e => { e.stopPropagation(); skip(); });
 }
 function fit() { const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, 2); if (w === W && h === H && d === DPR) return; W = w; H = h; DPR = d; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
 function show(on) { for (const e of [cv, pad, hintEl, skipEl]) if (e.hidden === on) e.hidden = !on; }
 function open(A, p) {
-  make(); cur = { A, key: p.key, title: String(p.t || '').slice(0, 60), won: false, wonAt: 0, rect: null }; last = performance.now(); hintEl.dataset.s = ''; hintEl.textContent = '';
-  try { G = p.f(cur.title); } catch (e) { console.error(e); cur = null; G = null; return; }
+  make(); cur = { A, key: p.key, title: String(p.t || '').slice(0, 60), won: false, wonAt: 0, rect: null, R: null, demo: p.demo || null, then: p.then || null, win: p.win || null, skipFn: p.skipFn || null }; last = performance.now(); hintEl.dataset.s = ''; hintEl.textContent = '';
+  DM.k = 0; DM.a = null; DM.ph = 0; DM.t = 0; DM.dn = false; DM.seen = false;
+  try { G = p.f(cur.title); if (cur.demo && typeof G.demo !== 'function') throw new Error('no demo for this game'); } catch (e) { console.error(e); cur = null; G = null; return; }
   if (typeof TIP_Q !== 'undefined' && TIP_Q[0]) DEVICE_SKIN.tip(TIP_Q[0]);   // a tip on screen steps back until the window goes
 }
 function close() {
   if (!cur) return; cur = null; G = null; if (cv) { show(false); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); }
   if (typeof TIP_Q !== 'undefined' && TIP_Q[0]) DEVICE_SKIN.tip(TIP_Q[0]);   // a tip that waited shows now
 }
+// ---- demo mode (the user, 2026-12-14: "the training missions ... show you the minigame and it plays itself ... then they say
+// it's your turn, and you actually try"). Only in lessons. Two ways in: (1) while you stand watching the teacher's turn
+// of a lesson (SHIP.works.cur.st 'watch', near the job's spot, the teacher by you): the window opens with no activity
+// under it; it goes when the game is solved, at Skip, when the lesson ends or when you start doing something. (2) a
+// lesson with no watching (Rounds, Team jobs), or one whose demo you did not see: the first time the lesson's own game
+// would open in your training job, it plays itself first, then "Now you try" and the same game opens for you (Skip
+// goes straight to your turn). The window is titled "<the teacher> shows you: <the lesson>", your presses do nothing,
+// and a fingertip plays the game through its own down / move / up from the game's demo(k) script, so a demo can only show
+// what the game really does. Once a lesson a day (SHOWN, in memory: nothing is saved).
+const LESSON = { m1: ['roundsPip', roundsPip], m5: ['tunePip', tunePip], m6: ['burstPip', t => burstPip(t, 'valve')], m7: ['scanPip', scanPip], m8: ['teamPip', teamPip], m9: ['gaugePip', gaugePip] };
+const SHOWN = new Set(), DM = { k: 0, a: null, ph: 0, t: 0, x: 0, y: 0, sx: 0, sy: 0, dn: false, seen: false };
+const lessonNow = () => { const c = SHIP.works && SHIP.works.cur; return c && typeof c.id === 'string' && LESSON[c.id] ? c : null; };
+const teacherName = id => typeof guideWho === 'function' ? guideWho(id) : typeof worksFirst === 'function' ? worksFirst(id) : 'Your teacher';
+const teacherAt = id => (typeof DECK_CREW !== 'undefined' && DECK_CREW.find(a => a.p && a.p.id === id)) || null;
+const demoOf = c => ({ id: c.id, by: c.by, who: String(teacherName(c.by)).replace(/[<>&]/g, '') });
+const demoTitle = d => d.who + ' shows you: ' + (typeof mechName === 'function' ? mechName(d.id) : 'how it is done');
+function begin(A, p) {                                   // open a game over an activity: in a lesson's own training job, its demo first (once)
+  let d = null;
+  try { const c = lessonNow(); if (c && (c.st === 'do' || c.st === 'watch') && p.job && p.job === c.j && LESSON[c.id][0] === p.n && !SHOWN.has(c.id + ':' + c.d)) { d = demoOf(c); SHOWN.add(c.id + ':' + c.d); } } catch (e) { console.error(e); d = null; }
+  if (d) { open(A, { f: p.f, t: demoTitle(d), key: p.key + ':demo', demo: d, then: p }); if (cur) return; }
+  open(A, p);
+}
+function watchDemo() {                                   // (1): standing, watching the teacher's turn
+  const c = lessonNow(); if (!c || c.st !== 'watch' || SHOWN.has(c.id + ':' + c.d) || !player || player.path.length || player.steer) return;
+  const j = SHIP.jobs.find(x => x.id === c.j); if (!j || typeof trainNear !== 'function' || !trainNear(trainSpot(j))) return;
+  const a = teacherAt(c.by), pp = player.obj.position; if (!(a && Math.hypot(a.x - pp.x, a.z - pp.z) < 6) && !(c.w >= 3)) return;   // the teacher has reached you (or you have stood there a while)
+  const d = demoOf(c); SHOWN.add(c.id + ':' + c.d); open(null, { f: LESSON[c.id][1], t: demoTitle(d), key: 'demo:' + c.id + ':' + c.d, demo: d });
+}
+function skip() {                                        // the Skip button: a demo before your turn goes on to your turn; a step waiting on its game gets its result as the card gave it
+  if (!cur) return; const c = cur; if (c.demo && c.then && ACT === c.A) { open(c.A, c.then); if (cur) return; }
+  close(); if (c.skipFn && ACT === c.A) try { c.skipFn(); } catch (e) { console.error(e); }
+}
+function ended(now) {                                    // won, and its moment on screen over
+  const c = cur; if (c.demo && c.then && ACT === c.A) { open(c.A, c.then); if (cur) return; }
+  close(); const fn = c.demo ? null : c.win; if (fn && ACT === c.A) try { fn(); } catch (e) { console.error(e); }
+}
+// the finger: one action at a time ({ at: [points], until?, max? } a tap, a drag along the points, or a hold until();
+// { turn: { c, r }, until } round a centre; { at, ride(), until } pressing while ride() says so; { wait: secs })
+function dmAbs(p) { return { x: cur.R.x + p.x, y: cur.R.y + p.y }; }
+function dmDown() { DM.dn = true; G.down(dmAbs(DM)); }
+function dmUp() { if (DM.dn) { DM.dn = false; G.up(dmAbs(DM)); } }
+function dmStep(dt) {
+  const R = cur.R; if (!R) return;
+  if (!DM.seen) { DM.seen = true; DM.x = R.w * .5; DM.y = R.h * .93; }
+  if (cur.won) { dmUp(); return; }
+  DM.t += dt;
+  if (!DM.a) { if (DM.t < .6) return; const a = G.demo(DM.k); if (!a) return; DM.a = a; DM.k++; DM.ph = 0; DM.t = 0; DM.sx = DM.x; DM.sy = DM.y; return; }
+  const a = DM.a; if (a.wait) { if (DM.t >= a.wait) { DM.a = null; DM.t = 0; } return; }
+  const P = a.turn ? [{ x: a.turn.c.x, y: a.turn.c.y - a.turn.r }] : a.at, p0 = P[0];
+  if (DM.ph === 0) {                                     // the finger moves over, lifted
+    const T = clamp(Math.hypot(p0.x - DM.sx, p0.y - DM.sy) / 300, .3, .8), u = ease(clamp(DM.t / T, 0, 1)); DM.x = lerp(DM.sx, p0.x, u); DM.y = lerp(DM.sy, p0.y, u);
+    if (DM.t >= T + .25) { DM.ph = 1; DM.t = 0; if (!a.ride) dmDown(); }
+    return;
+  }
+  if (DM.ph === 1) {                                     // pressing
+    const hit = !!a.until && !!a.until(); let over = false;
+    if (a.turn) { const an = -Math.PI / 2 + DM.t * .75 * TAU; DM.x = a.turn.c.x + Math.cos(an) * a.turn.r; DM.y = a.turn.c.y + Math.sin(an) * a.turn.r; G.move(dmAbs(DM)); over = a.until ? hit : DM.t >= 1 / .75; }
+    else if (a.ride) { const on = !!a.ride(); if (on && !DM.dn) dmDown(); else if (!on && DM.dn) dmUp(); over = hit; }
+    else if (P.length > 1) {
+      let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y);
+      const T = clamp(L / 150, .6, 2.6); let d = ease(clamp(DM.t / T, 0, 1)) * L, i = 1;
+      for (; i < P.length - 1; i++) { const l = Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y); if (d <= l) break; d -= l; }
+      const l = Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y) || 1, u = clamp(d / l, 0, 1); DM.x = lerp(P[i - 1].x, P[i].x, u); DM.y = lerp(P[i - 1].y, P[i].y, u); G.move(dmAbs(DM));
+      over = DM.t >= T && (!a.until || hit);
+    } else over = a.until ? hit : DM.t >= .2;
+    if (over || DM.t > (a.max || 12)) { dmUp(); DM.ph = 2; DM.t = 0; }
+    return;
+  }
+  if (DM.t >= .3) { DM.a = null; DM.t = 0; }
+}
+function dmDraw(now) {                                   // the fingertip, over the game
+  const R = cur.R; if (!R || !DM.seen) return; const x = R.x + DM.x, y = R.y + DM.y;
+  g.save(); g.translate(x, y);
+  if (DM.dn) { g.strokeStyle = 'rgba(255,214,107,.8)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 20 + Math.sin(now / 110) * 3, 0, TAU); g.stroke(); }
+  g.rotate(-.45); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 10; g.shadowOffsetY = 4; g.fillStyle = DM.dn ? '#ffd66b' : '#f3f6f7'; rr(-10, DM.dn ? -8 : -12, 20, 50, 10); g.fill();
+  g.shadowColor = 'transparent'; g.strokeStyle = '#0d1521'; g.lineWidth = 2; g.stroke(); g.strokeStyle = 'rgba(13,21,33,.35)'; g.lineWidth = 1.5; g.beginPath(); g.arc(0, DM.dn ? 2 : -2, 6, Math.PI, TAU); g.stroke();
+  g.restore();
+}
+// a card step (section 15's workStep: choose / turn) asks before its card opens: true while its game is up (the card waits; Skip gives it back)
+function card(A) {
+  try {
+    if (cur && cur.A === A) return true;
+    if (A.o.mgTried || A.o.open || A.o.fin || A.phase !== 'do' || !A.body || !live()) return false;
+    A.o.mgTried = true; const p = pick(A); if (p && !WON.has(p.key)) begin(A, p);
+    return !!cur && cur.A === A;
+  } catch (e) { console.error(e); return false; }
+}
+// a choose step answered (section 15's wsCard): the burst pipe's valve is shut by hand before the answer counts. fin is
+// the card's own ending (run when you win or Skip, with the answer you gave). false: no game, the card ends as ever
+function after(A, j, st, opt, fin) {
+  try {
+    if (!live() || ACT !== A || A.phase !== 'do' || !A.body || !(j.kind === 'incident' && j.inc === 'burst' && st.tag === 'safe')) return false;
+    const key = j.id + ':safe'; if (WON.has(key)) return false;   // once a job: a second pick (the first was the wrong valve) is answered at once
+    begin(A, { f: t => burstPip(t, 'valve'), n: 'burstPip', job: j.id, t: String(opt.label || 'The valve') + ' \u00B7 Shut it off', key, win: fin, skipFn: fin });
+    return !!cur && cur.A === A;
+  } catch (e) { console.error(e); return false; }
+}
 function tick() {
   const A = typeof ACT !== 'undefined' ? ACT : null;
-  if (cur && (cur.A !== A || A.phase !== 'do')) close();
-  if (!cur && A && A.phase === 'do' && A.body && !A.o.mgTried && live()) { A.o.mgTried = true; let p = null; try { p = pick(A); } catch (e) { console.error(e); } if (p && !WON.has(p.key)) open(A, p); }
+  if (cur && !cur.A) { let ok = false; try { const c = lessonNow(); ok = !A && !!c && c.id === cur.demo.id && (c.st === 'watch' || c.st === 'do') && !(player.path.length || player.steer); } catch (e) { ok = false; } if (!ok) close(); }   // a watched demo: until the lesson moves on, or you walk off or start something
+  else if (cur && (cur.A !== A || A.phase !== 'do')) close();
+  if (!cur && A && A.phase === 'do' && A.body && !A.o.mgTried && live()) { A.o.mgTried = true; let p = null; try { p = pick(A); } catch (e) { console.error(e); } if (p && !WON.has(p.key)) begin(A, p); }
+  if (!cur && !A && live()) try { watchDemo(); } catch (e) { console.error(e); cur = null; G = null; }
   if (!cur) return;
   const hide = DEV.open || !!DEV.choose || (typeof DIALOGUE !== 'undefined' && !!DIALOGUE) || PAUSE.on || !live(); show(!hide); if (hide) { last = performance.now(); return; }
   const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now; fit();
-  if (!vec) vec = new THREE.Vector3(); vec.set(A.x, A.y + 1, A.z).project(camera); PT.x = (vec.x + 1) / 2 * W; PT.y = (1 - vec.y) / 2 * H;
+  if (!vec) vec = new THREE.Vector3();
+  const at = cur.A ? A : teacherAt(cur.demo.by);          // the line ties the window to where you work, or to the teacher showing you
+  if (at) { vec.set(at.x, (cur.A ? at.y : 0) + 1, at.z).project(camera); PT.x = (vec.x + 1) / 2 * W; PT.y = (1 - vec.y) / 2 * H; } else PT.y = 1e9;
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H); g.save();
-  try { G.draw(dt); } catch (e) { console.error(e); g.restore(); close(); return; }
+  try { if (cur.demo) dmStep(dt); G.draw(dt); } catch (e) { console.error(e); g.restore(); close(); return; }
   g.restore(); g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (cur.demo) try { dmDraw(now); } catch (e) { console.error(e); close(); return; }
   const r = cur.rect; if (r) { const k = r.x + ',' + r.y + ',' + r.w + ',' + r.h; if (pad.dataset.k !== k) { pad.dataset.k = k; pad.style.cssText = 'left:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px';
       hintEl.style.cssText = 'left:' + r.x + 'px;width:' + r.w + 'px;bottom:' + Math.round(H - r.y + 8) + 'px'; skipEl.style.cssText = 'left:' + Math.round(r.x + r.w - 64) + 'px;top:' + Math.round(r.y + 4) + 'px'; } }
-  if (cur.won && now - cur.wonAt > 900) close();
+  if (cur.won && now - cur.wonAt > (cur.demo ? 1500 : 900)) ended(now);
 }
 // for checks (mg_check.py): every game by name, the picker, and a way to open one over the activity you are in
 const GAMES = { beltPip, relayPip, tunePip, elementPip, sealPip, scrubPip, pumpPip, lampPip, filterPip, chargePip, bowlPip, greasePip, roundsPip, valvePip, breakerPip, cablePip, cellPip, cardPip, bearingPip, calibratePip, jamPip, burstPip, screwPip, soapPip, scanPip, gaugePip, nozzlePip, makePip, teamPip, rewirePip, testerPip, liftRoofPip, arrayPip, coilPip, reactorPip, callPip };
-return { tick, open: () => !!cur, holds: A => !!cur && cur.A === A && !cur.won, live, pick, GAMES,
+return { tick, open: () => !!cur, holds: A => !!cur && cur.A === A && (!cur.won || !!cur.then), live, pick, GAMES, card, after, LESSON,
   top: () => cur && cur.rect && cv && !cv.hidden ? cur.rect.y - (hintEl && hintEl.offsetHeight || 44) - 14 : 0,   // the lowest a speech bubble may sit while the window is up (0: no window)
-  state: () => cur ? { key: cur.key, title: cur.title, won: cur.won, rect: cur.rect, hint: hintEl ? hintEl.textContent : '' } : null,
-  win: () => { if (cur) finish('check'); }, skip: close,
+  state: () => cur ? { key: cur.key, title: cur.title, won: cur.won, rect: cur.rect, hint: hintEl ? hintEl.textContent : '', demo: cur.demo ? cur.demo.id : null, standing: !cur.A, then: !!cur.then, finger: cur.demo ? { x: Math.round(DM.x), y: Math.round(DM.y), down: DM.dn, k: DM.k } : null } : null,
+  win: () => { if (cur) finish('check'); }, skip,
   force: name => { const A = ACT; if (!A || !GAMES[name]) return false; close(); open(A, { f: GAMES[name], t: name, key: 'force:' + name + ':' + Math.random() }); return !!cur; } };
 })();
 function actProgress(A = ACT) {
@@ -17576,7 +17723,7 @@ function workStep(j, st, k, spot) {
   if (ACT && ACT.kind === 'workStep') {
     ACT.def.title = how === 'look' ? 'Looking' : title;
     if (how === 'look') { ACT.def.mins = Math.max(.05, mins - Math.min(w.done, mins * .95)); ACT.def.real = true; }   // real seconds: needs don't speed a look
-    else ACT.def.until = A => wsCard(A);                 // choose / turn: you stay at it until the card is answered
+    else ACT.def.until = A => MINIGAME_ON && MG.card(A) ? false : wsCard(A);   // choose / turn: you stay at it until the card is answered   // (15m) a turn with a minigame: its window first, the card at Skip
   }
   return true;
 }
@@ -17587,7 +17734,9 @@ function wsCard(A) {
   const o = st.opts || {}, w = wsOf(j, A.o.ws, A.o.how), opts = Array.isArray(o.options) ? o.options.slice(0, 6) : [];
   const close = () => { A.o.open = false; A.o.fin = true; };
   if (A.o.how === 'choose') {
-    A.o.open = deviceChoose({ title: o.title || A.o.title, text: o.text || 'Which one?', choices: opts.map(x => x.label) }, i => { close(); if (opts[i]) wsFinish(j, A.o.ws, { pick: opts[i].id }, A.o.title); });
+    A.o.open = deviceChoose({ title: o.title || A.o.title, text: o.text || 'Which one?', choices: opts.map(x => x.label) }, i => { const fin = () => { close(); if (opts[i]) wsFinish(j, A.o.ws, { pick: opts[i].id }, A.o.title); };
+      if (MINIGAME_ON && opts[i] && ACT === A) { A.o.open = false; if (MG.after(A, j, st, opts[i], fin)) return; }   // (15m) the burst pipe's valve: shut it by hand, then the answer counts as ever
+      fin(); });
   } else {
     if (w.v === null) w.v = Number.isFinite(o.v) ? o.v : 0;
     const by = Number.isFinite(o.by) && o.by > 0 ? o.by : 1, lo = Number.isFinite(o.min) ? o.min : -Infinity, hi = Number.isFinite(o.max) ? o.max : Infinity;
