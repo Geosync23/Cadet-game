@@ -113,6 +113,14 @@ Read this first in any new session, together with **design-doc.md** and **starsh
 **Next (older):** Dev mode (a hidden testing panel: move the clock, set career progress, start any tradition; plan page first, built switched off), then Pillar 5 Steps 5 and 6, then the ship-wide events up to the end of the promotions (plan on claude/events-plan, awaiting the user's answers). TEAM.md has who's working on what. The "Next" section further down is older history (Decks and the Living Ship's start).
 
 
+## The minigame version (a parallel version; lead 54, 2026-12-14)
+Branch `claude/minigame` (from `claude/u101` 20824114), build `0.99.101-minigame`, switch `MINIGAME_ON` (section 15m, just above `actProgress`). The user's rules and the timing table are in `plans/minigame-analysis.md` (on `claude/lead-54`); the prototype page's source is `plans/minigame-tests-src.html` there.
+- **How it hooks in (four small edits outside 15m):** `actBar` calls `MG.tick()` once a frame; `actProgress` returns null while a window is up (the bar hides); the activity's end in section 15's tick also asks `!MG.holds(A)`; the device skin's tip card and `tp997DevWork` wait while `MG.open()`.
+- **Which game:** `pick(A)` in 15m: a repair (`A.kind === 'job' && A.o.repair`) by the part fitted and the machine kind (`forPart`), the scanner's look (`Inspecting` with the scanner), the machine shop (`make`), and chore / leak / nozzle / team stops (`ixStop`). Anything else, or any error, gives null: the plain bar as ever. Not covered yet: tuning's card, tracing's read, rounds' looks, incident steps (they are `workStep`s with their own cards).
+- **Off for checks:** `MG.live()` is false under `navigator.webdriver` unless `?mg` is in the address (mg_check sets `URL_FLAGS.set('mg', '1')`), and with a controller in use. So cadet_test against 0.99.101-review is ALL IDENTICAL with the switch on.
+- **Nothing is saved:** which games you have won lives in memory only (a reload lets you play one again).
+- **Android:** the parallel app is built with `-PappId=app.starshipcadet.minigame -PappLabel="Cadet Minigames"` so it installs beside the main app and keeps its own saves.
+
 ## Builds
 
 Every build's row is in `plans/build-table.md` (moved out in step 2, 2026-10-20). The game is at build 0.64.2 (the rec deck, published 2026-10-20). From step 2 the build master sets the build number when merging into `claude/integration`; seats add their rows to build-table.md under their work's name (CLAUDE.md "How we work"). The latest combined builds:

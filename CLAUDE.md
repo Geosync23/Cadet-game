@@ -27,6 +27,7 @@ A cozy starship-life sim: a single-file three.js game (`starship-cadet.html`) se
 - `interactions_check.py`: checks the places you can use, the job board and the goal pointer.
 - `gfx_check.py`: checks the Graphics setting (Low, Medium, High), the frame rate limit and the frame-rate reader: each level sets what it should, High comes back pixel-identical, the settings are stored on the phone.
 - `doornav_check.py`: tapping a lift or a place behind doors from anywhere walks you there, through the doors, to the panel you tapped.
+- `mg_check.py`: the minigame version's windows: off in a check's browser, on with `?mg`; the window, the hidden bar, held tips, the held end, the collapse to the usual bar, Skip, and every game drawing.
 - `bubble_check.py`: speech bubbles at phone size with uneven frames: they follow their speaker without shaking, jumping or swapping sides.
 - `devmode_check.py`: checks Dev mode (section 25, `#dev`): nothing without the Dev link, the real save untouched, Undo, Mark, the Dev clock, Take me to.
 - `dev_arrow_check.py`: Dev mode's career arrow: none without #dev, the right next step through the first career steps, drawn apart from the game's arrow, Show/Hide.
