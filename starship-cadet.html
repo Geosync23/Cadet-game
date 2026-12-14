@@ -16708,6 +16708,7 @@ function tick() {
 // for checks (mg_check.py): every game by name, the picker, and a way to open one over the activity you are in
 const GAMES = { beltPip, relayPip, tunePip, elementPip, sealPip, scrubPip, pumpPip, lampPip, filterPip, chargePip, bowlPip, greasePip, roundsPip, valvePip, breakerPip, cablePip, cellPip, cardPip, bearingPip, calibratePip, jamPip, burstPip, screwPip, soapPip, scanPip, gaugePip, nozzlePip, makePip, teamPip, rewirePip, testerPip, liftRoofPip, arrayPip, coilPip, reactorPip, callPip };
 return { tick, open: () => !!cur, holds: A => !!cur && cur.A === A && !cur.won, live, pick, GAMES,
+  top: () => cur && cur.rect && cv && !cv.hidden ? cur.rect.y - (hintEl && hintEl.offsetHeight || 44) - 14 : 0,   // the lowest a speech bubble may sit while the window is up (0: no window)
   state: () => cur ? { key: cur.key, title: cur.title, won: cur.won, rect: cur.rect, hint: hintEl ? hintEl.textContent : '' } : null,
   win: () => { if (cur) finish('check'); }, skip: close,
   force: name => { const A = ACT; if (!A || !GAMES[name]) return false; close(); open(A, { f: GAMES[name], t: name, key: 'force:' + name + ':' + Math.random() }); return !!cur; } };
@@ -75536,6 +75537,7 @@ const bubbles = { list: [], hidden: false, el: null, v: new THREE.Vector3(), on:
       const py = LIFT101_PIN.y, to = Math.max(b.hh + 20, py - BUBLIFT101_UP);
       if (Math.abs(b.x - LIFT101_PIN.x) < b.w / 2 + 30 && b.y > to && b.y - 9 - b.hh < py + 30) b.y = to;
     }
+    if (MINIGAME_ON) { const lim = MG.top(); if (lim > 0) for (const b of on) if (b.y > lim) b.y = Math.max(b.hh + 20, lim); }   // (15m, the user: "make sure speech bubbles are sliding into the play space that we can see") a bubble whose speaker stands behind the minigame's window sits just above it, where you can read it
     if (on.length === 2) {
       // the same two as last frame keep their left-to-right order unless their speakers are clearly the other way round now,
       // and once stacked they stay stacked until they'd be 12 px apart side by side (0.47.9: no flipping from frame to frame)

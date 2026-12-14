@@ -42,6 +42,10 @@ with sync_playwright() as pw:
     if ok:
         check(' · ' in s['mg']['title'] and s['mg']['hint'], f"on: the window is titled for the machine and the part, with a hint ({s['mg']})")
         r = s['mg']['rect']; check(r and r['w'] <= 380 and r['y'] + r['h'] <= 780 and r['y'] > 250, f'on: the window sits in the lower part of a phone screen ({r})')
+        # a speech bubble from someone standing behind the window sits above it
+        lim = g.ev("MG.top()"); g.ev("bubbleSay(player, 'A test line from behind the window.', 6)"); g.step(8)
+        bb = g.ev("(e => e ? (r => [Math.round(r.top), Math.round(r.bottom), getComputedStyle(e.parentNode).display])(e.getBoundingClientRect()) : null)(document.querySelector('.bub'))"); print('  bubble:', bb, 'limit', lim, 'window top', r['y'])
+        check(lim and lim < r['y'] and bb and bb[1] <= r['y'] - 30 and bb[0] >= 0, f'on: a speech bubble behind the window is lifted clear of it ({bb}, limit {lim}, window {r["y"]})')
         g.ev("tipShow('t:mgcheck', 'A test tip.')"); g.step(3); check(not g.ev(ST)['tip'], 'on: a tip waits while the window is up')
         g.ev("ACT.done = ACT.def.mins + 5"); g.step(30); s = g.ev(ST)
         check(s['act'] and s['act'][1] == 'do' and s['mg'] and not s['done'], f'on: the job cannot end while you are still playing ({s})')
