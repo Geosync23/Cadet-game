@@ -16652,11 +16652,14 @@ function forPart(part, kind, jk) {
   }
   return null;
 }
+// (the user, 2026-12-14) the gauge game is off rounds (the same game at every stop, every round, was too much): parked, kept for checks behind ?mgrounds
+const ROUNDPIP_ON = false;
+const roundPipOn = () => ROUNDPIP_ON || (typeof URL_FLAGS !== 'undefined' && URL_FLAGS.has('mgrounds'));
 function pickStep(A) {                                  // a work step with its own card (section 15's workStep): a round's look, tracing's reading, tuning's turn
   const j = myJobAny(A.o.job); if (!j) return null;
   if (A.o.how === 'look') {
     if (A.o.read || j.kind === 'tracedemo') return { f: gaugePip, n: 'gaugePip', job: j.id, t: (A.o.read && typeof traceName === 'function' ? String(traceName(A.o.read)).replace(/^./, x => x.toUpperCase()) : 'The line') + ' \u00B7 Tracing: take a reading', key: j.id + ':read:' + (A.o.read || A.o.ws) };
-    if (j.kind === 'rounds') { const m = roundSpot((j.route || [])[A.o.ws]); return m && !m.check ? { f: roundsPip, n: 'roundsPip', job: j.id, t: cap1(m.name) + ' \u00B7 Round: read the panel', key: j.id + ':' + A.o.ws } : null; }   // a machine's panel; a check point (an extinguisher, a hatch) keeps its plain look
+    if (j.kind === 'rounds') { if (!roundPipOn()) return null; const m = roundSpot((j.route || [])[A.o.ws]); return m && !m.check ? { f: roundsPip, n: 'roundsPip', job: j.id, t: cap1(m.name) + ' \u00B7 Round: read the panel', key: j.id + ':' + A.o.ws } : null; }   // a machine's panel; a check point (an extinguisher, a hatch) keeps its plain look
     return null;
   }
   if (A.o.how === 'turn' && j.kind === 'tune') { const st = jobStops(j)[A.o.ws], o = st && st.opts; if (!o || turnPlan(j, A.o.ws, o) === null) return null;
@@ -16754,7 +16757,7 @@ function close() {
 // what the game really does. Once a lesson a day (SHOWN, in memory: nothing is saved).
 const LESSON = { m1: ['roundsPip', roundsPip], m5: ['tunePip', tunePip], m6: ['burstPip', t => burstPip(t, 'valve')], m7: ['scanPip', scanPip], m8: ['teamPip', teamPip], m9: ['gaugePip', gaugePip] };
 const SHOWN = new Set(), DM = { k: 0, a: null, ph: 0, t: 0, x: 0, y: 0, sx: 0, sy: 0, dn: false, seen: false };
-const lessonNow = () => { const c = SHIP.works && SHIP.works.cur; return c && typeof c.id === 'string' && LESSON[c.id] ? c : null; };
+const lessonNow = () => { const c = SHIP.works && SHIP.works.cur; return c && typeof c.id === 'string' && LESSON[c.id] && (c.id !== 'm1' || roundPipOn()) ? c : null; };
 const teacherName = id => typeof guideWho === 'function' ? guideWho(id) : typeof worksFirst === 'function' ? worksFirst(id) : 'Your teacher';
 const teacherAt = id => (typeof DECK_CREW !== 'undefined' && DECK_CREW.find(a => a.p && a.p.id === id)) || null;
 const demoOf = c => ({ id: c.id, by: c.by, who: String(teacherName(c.by)).replace(/[<>&]/g, '') });

@@ -144,7 +144,11 @@ with sync_playwright() as pw:
     # G. a round's look (Day 2): the panel game over the look, then the same marks card
     ROUND = "() => roundJob(SHIP.time.day, Math.max(0, SHIP.time.min - 1), {})"
     MSTOP = "(n => { const j = myJob(), ks = j.route.map((id, k) => [id, k]).filter(([id, k]) => !roundSpot(id).check && !(j.stepsDone || []).includes(k)).map(x => x[1]); return ks.length > n ? ks[n] : -1; })"
-    mg(True); k = at_step(ROUND, MSTOP + "(0)", 'round, game')
+    mg(True); k = at_step(ROUND, MSTOP + "(0)", 'round, parked')
+    if k is not None:
+        s = g.ev(ST2); check(s['mg'] is None and s['bar'] == 'Looking' and not s['card'], f'round: the gauge game is parked, a round stop is the plain look ({s})')
+        g.ev("ACT.done = ACT.def.mins"); g.step(20); s = g.ev(ST2); check(s['card'], f'round, parked: the marks card ({s})'); g.ev("devChosen(0)"); g.step(8)
+    g.ev("URL_FLAGS.set('mgrounds', '1')"); k = at_step(ROUND, MSTOP + "(0)", 'round, game')
     if k is not None:
         s = g.ev(ST2); print('  round, game:', s['mg'] and s['mg']['title'], '| stop', k)
         if check(s['mg'] and 'Round' in s['mg']['title'] and s['bar'] is None and not s['card'], f'round: a look at a machine opens the panel game ({s})'):
@@ -263,6 +267,7 @@ with sync_playwright() as pw:
                     if check(s['mg'] and s['mg']['demo'] == 'm1', f'demo first, skip: a fresh demo ({s})'):
                         skip_click(s); s = g.ev(ST2); check(s['mg'] and not s['mg']['demo'] and 'Round' in s['mg']['title'], f'demo first: Skip goes straight to your turn ({s})')
         g.ev("MG.skip(); if (ACT) actEnd(true); if (DEV.choose) devChosen(-1); SHIP.works.cur = null")
+    g.ev("URL_FLAGS.delete('mgrounds')")
     check(g.ev("Object.keys(MG.LESSON).every(id => { const f = MG.LESSON[id][1]; return typeof MG.GAMES[MG.LESSON[id][0]] === 'function' && typeof f === 'function'; })"), 'every lesson with a demo names a game')
     check(not g.errors, f'page errors: {g.errors[:3]}')
     g.close()
