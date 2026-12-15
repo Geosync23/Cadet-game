@@ -398,7 +398,7 @@ body.tiDev .device,body.tiDev .devdlg,body.tiDev .devtip{z-index:71}
 // [one-byte script] (tools/one_byte.py; FR1's review, A10): no character outside Latin-1 below. In a string write \uXXXX; in a comment, plain words. names_check fails on one.
 (() => {
 /* =====================================================================
-   STARSHIP CADET: CSV Dugnad                           build 0.99.103-minigame
+   STARSHIP CADET: CSV Dugnad                           build 0.99.104-minigame
    Cozy starship life sim. Single file, three.js r128, no image assets.
 
    FILE MAP
@@ -9727,7 +9727,7 @@ function applyLight(k) {
 // use it); ?debug shows the Night/Day button (skip to 21:40, sleep to 07:40).
 // Nothing here calls R().
 // =====================================================================
-const GAME_BUILD = '0.99.103-minigame';                         // keep in step with the header's build line
+const GAME_BUILD = '0.99.104-minigame';                         // keep in step with the header's build line
 // ---- the ship notes bus and the flag store (Pillar 4): how every section tells the others what happened ----
 // simNote(kind, data) -> the note { kind, t (ship minute), ...data }: handed to every onSim(kind, fn) listener (and
 //   onSim('*', fn) ones), each in try/catch, so one bad listener never stops the rest. Each note is also kept for two
@@ -60324,7 +60324,7 @@ function introUiReset() {
   const U = INTRO_UI; (U.said || []).forEach(simClear); U.night = null; U.chiefD = null;
   const own = typeof IX_GOAL !== 'undefined' && IX_GOAL && (IX_GOAL.label === INTRO_BED_GOAL || IX_GOAL.label === 'Zeke Torres' || INTRO_ARROW_LABELS.has(IX_GOAL.label));
   if (own && typeof clearGoal === 'function') clearGoal();
-  Object.assign(U, { tableD: null, arrow: null, arrowAt: 0, min: null, step: undefined, said: [], callAt: 0, goal: false, goalKey: '', meet: [], next: 0, still: 0, stillAt: null, more: 0, bed: false, tour: [], pause: null, calder: false, calderAt: null, calls: 0, beat: null, sow: false, hand: null });   // hand: DS1's device hand-over
+  Object.assign(U, { tableD: null, arrow: null, arrowAt: 0, min: null, step: undefined, said: [], callAt: 0, goal: false, goalKey: '', meet: [], next: 0, still: 0, stillAt: null, more: 0, bed: false, tour: [], pause: null, calder: false, calderAt: null, calls: 0, beat: null, sow: false, hand: null, landAt: 0, landHeld: 0, landStall: 0, landStep: undefined, landBeat: 0, landPin: undefined });   // hand: DS1's device hand-over; land*: the tour's clock (0.99.104)
   if ('pilotAt' in U) Object.assign(U, { pilotAt: 0, ternOpened: false, ternShut: false });
 }
 // section 14 plans the crew again when this changes (introBeats depends on nothing else)
@@ -60568,9 +60568,13 @@ function tourLandTick() {                                 // introTick's, every 
   if (U.landStep !== I.step) { U.landStep = I.step; U.landStall = 0; }
   // (a stall: away from him, or a step of his that is not a walk and is not moving on; never his walks with you, nor the wardrobe with your bag in your hands)
   const stc = introStep(), withHim = introWithEscort({ deck: deckDef.num, tile: player.here() }), slow = !withHim || !!stc && stc.mode !== 'lead' && !(bag && I.step === 'stow');
+  if (U.landPin === undefined) U.landPin = TOUR_LAND + .001;
+  if (SHIP.time.min - U.landPin > 3) { I.done.land3 = -1; return; }   // a jump in time (a skip, a save from later on): never back, the evening as it was
+  // his hand-over waiting on the clock itself (a reload in the device step: the cabin's two quiet minutes): the clock runs for that, and waits again from there
+  if (typeof introHandDue === 'function' && introHandDue() && I.done['hand:start'] === undefined && typeof clothesCabinQuiet === 'function' && !clothesCabinQuiet(Math.floor(shipNow()))) { U.landPin = SHIP.time.min; return; }
   if (!scene) { U.landHeld = (U.landHeld || 0) + dt; if (slow) U.landStall = (U.landStall || 0) + dt; }
   if (U.landHeld > TOUR_LAND_HOLD || U.landStall > TOUR_LAND_STALL) { I.done.land3 = -1; return; }
-  SHIP.time.min = TOUR_LAND + .001;
+  SHIP.time.min = U.landPin;
   U.landBeat = (U.landBeat || 0) + dt; if (U.landBeat >= 1000 / SHIP_RATE) { U.landBeat = 0; U.min = null; }   // the tour's steps still move on at their usual beat (introTick's once-a-minute look), by where you are
 }
 const INTRO_CLOSE = 3.5;
