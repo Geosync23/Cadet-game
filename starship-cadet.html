@@ -398,7 +398,7 @@ body.tiDev .device,body.tiDev .devdlg,body.tiDev .devtip{z-index:71}
 // [one-byte script] (tools/one_byte.py; FR1's review, A10): no character outside Latin-1 below. In a string write \uXXXX; in a comment, plain words. names_check fails on one.
 (() => {
 /* =====================================================================
-   STARSHIP CADET: CSV Dugnad                           build 0.99.101-minigame
+   STARSHIP CADET: CSV Dugnad                           build 0.99.102-minigame
    Cozy starship life sim. Single file, three.js r128, no image assets.
 
    FILE MAP
@@ -9727,7 +9727,7 @@ function applyLight(k) {
 // use it); ?debug shows the Night/Day button (skip to 21:40, sleep to 07:40).
 // Nothing here calls R().
 // =====================================================================
-const GAME_BUILD = '0.99.101-minigame';                         // keep in step with the header's build line
+const GAME_BUILD = '0.99.102-minigame';                         // keep in step with the header's build line
 // ---- the ship notes bus and the flag store (Pillar 4): how every section tells the others what happened ----
 // simNote(kind, data) -> the note { kind, t (ship minute), ...data }: handed to every onSim(kind, fn) listener (and
 //   onSim('*', fn) ones), each in try/catch, so one bad listener never stops the rest. Each note is also kept for two
@@ -12440,7 +12440,7 @@ function devHeadsTick(t) {
     for (let i = HU_Q.length - 1; i >= 0; i--) if (HU_Q[i].key === key) HU_Q.splice(i, 1);   // the start replaces a waiting 'soon'
     HU_Q.push({ key, stage, at, title: devHuName(x), where: x.where, goal: devItemGoal(x), ...(beam ? { beam: true } : {}), ...(x.todo ? { todo: true } : {}) });
   }
-  for (const a of SHIP.device.appts) if (a && a.kind === 'invite' && a.status === 'asked' && a.by && Number.isFinite(a.at)) {   // 0.72.6 (playtest 2, item 12): an invitation still waiting for your answer reminds you too, like an appointment
+  for (const a of APPTFREE_ON ? [] : SHIP.device.appts) if (a && a.kind === 'invite' && a.status === 'asked' && a.by && Number.isFinite(a.at)) {   // 0.72.6 (playtest 2, item 12): an invitation still waiting for your answer reminds you too, like an appointment
     const at = a.at, key = 'invite|' + a.id; if (at - R.ahead > t || at + 3 <= t) continue;
     const stage = t < at ? 'soon' : 'start', k = key + '|' + stage;
     if (devHeard(k) || (stage === 'soon' && at - t < 3)) continue;
@@ -13500,6 +13500,7 @@ deviceApp({ id: 'appointments', title: 'Appointments', short: 'Appts', icon: 'ca
     else if (verb === 'ask' && apptDraft && apptDraft.with.length && apptDraft.where) {
       const d = apptDraft, ids = d.with.slice(), at = (d.day - 1) * 1440 + d.min, len = 30, kind = apptKind(d.where, ids[0]);
       if (at <= now + 10) { apptSay = 'That\'s too soon. Pick a later time.'; return; }
+      if (!apptYouFree(d.day, d.min, d.min + len)) { apptSay = 'That\'s in your shift. Pick a time in your free time.'; return; }
       delete d.later; delete d.some;
       const nextId = () => D.appts.reduce((m, x) => Math.max(m, x.id), 0) + 1;
       const ask = (pid, t, where) => { const a = { id: nextId(), with: [pid], at: t, len, where: where || apptSpot(d.where, t, len), kind, status: 'asked', by: null };
@@ -16126,6 +16127,31 @@ function greasePip(TT) {
 }
 
 // 10. Rounds: read the panel
+// (the user, 2026-12-14) a round's panel: the same gauges, nothing to solve. The needles show the machine as it is (all mid-band: fine;
+// one outside its band: worn, or further out, something's off), the look's own words sit under them, and the marks
+// are buttons in the window (the marks card's choices, the same result). state: 'fine' | 'worn' | 'off'; marks: [{ id, label }]
+function glancePip(TT, state, clue, marks, onPick) {
+  const names = ['AIR FLOW', 'COOLANT', 'LINE', 'DRAW'], S = { R: null, t: 0, pick: -1 }, odd = state === 'fine' ? -1 : Math.random() * 4 | 0, hi = Math.random() < .5;
+  const D = names.map((n, i) => { const b0 = rnd(.3, .5), b1 = b0 + rnd(.2, .28); let v = lerp(b0, b1, rnd(.38, .62));
+    if (i === odd) { const out = state === 'worn' ? rnd(.07, .1) : rnd(.13, .19); v = clamp(hi ? b1 + out : b0 - out, .03, .97); }
+    return { n, b0, b1, v, f: rnd(5, 11), j: i === odd ? (state === 'worn' ? .012 : .028) : .008 }; });
+  const geo = R => { const r = Math.min(R.w * .2, R.h * .135), n = marks.length, gap = 8, bw = (R.w - 24 - gap * (n - 1)) / n, bh = Math.max(38, R.h * .115), by = R.h - bh - 12;
+    return { r, cs: [[.27, .2], [.73, .2], [.27, .5], [.73, .5]].map(([u, v]) => ({ x: R.w * u, y: R.h * v })), bs: marks.map((m, k) => ({ x: 12 + k * (bw + gap), y: by, w: bw, h: bh })) }; };
+  const lines = (str, w) => { const ws = String(str || '').split(' '), out = ['']; for (const x of ws) { const t = out[out.length - 1] ? out[out.length - 1] + ' ' + x : x; if (g.measureText(t).width > w && out[out.length - 1]) out.push(x); else out[out.length - 1] = t; } return out.slice(0, 3); };
+  return {
+    draw(dt) { S.t += dt; const R = S.R = pip(TT || 'Rounds · The panel'), q = geo(R);
+      metal(0, 0, R.w, R.h, '#2f3a36', '#151c1a'); brushed(R.w, R.h);
+      q.cs.forEach((c, i) => { const d = D[i]; dial(c, q.r, d.v + Math.sin(S.t * d.f + i) * d.j, d.b0, d.b1, d.n); });
+      g.font = '500 14px ' + FONT; const L = lines(clue, R.w - 36), y0 = (R.h * .5 + q.r + q.bs[0].y) / 2 + 8 - (L.length - 1) * 9;
+      L.forEach((t, k) => text(t, R.w / 2, y0 + k * 18, '500 14px ' + FONT, '#d5e6e2'));
+      q.bs.forEach((b, k) => { const on = S.pick === k; g.fillStyle = on ? '#4cc3b5' : 'rgba(12,17,22,.72)'; rr(b.x, b.y, b.w, b.h, 9); g.fill(); g.strokeStyle = 'rgba(150,200,196,.8)'; g.lineWidth = 1.5; g.stroke();
+        text(String(marks[k].label).toUpperCase(), b.x + b.w / 2, b.y + b.h / 2 + 1, '700 ' + (String(marks[k].label).length > 16 ? 11 : 13) + 'px ' + FONT, on ? '#0c1116' : '#bdeee6'); });
+      g.restore(); hint(S.pick >= 0 ? '<b>Marked.</b>' : '<b>Read the panel.</b> Is every needle in the green?'); },
+    down(p0) { if (!S.R || S.pick >= 0) return; const p = inR(p0, S.R), k = geo(S.R).bs.findIndex(b => p.x >= b.x - 3 && p.x <= b.x + b.w + 3 && p.y >= b.y - 6 && p.y <= b.y + b.h + 8); if (k < 0) return;
+      S.pick = k; try { onPick(marks[k].id); } catch (e) { console.error(e); } finish('Marked.'); },
+    move() {}, up() {}, state: () => ({ state, odd, pick: S.pick, bs: S.R ? geo(S.R).bs.map(b => ({ x: S.R.x + b.x + b.w / 2, y: S.R.y + b.y + b.h / 2 })) : [] })
+  };
+}
 function roundsPip(TT) {
   const names = ['AIR FLOW', 'COOLANT', 'LINE', 'DRAW'], S = { k: 0, d: null, shake: 0, ok: 0, R: null, t: 0 };
   function deal() { const bad = Math.random() * 4 | 0; S.d = names.map((n, i) => { const b0 = rnd(.3, .5), b1 = b0 + rnd(.2, .28), out = Math.random() < .5 ? b0 - rnd(.1, .2) : b1 + rnd(.1, .18); return { n, b0, b1, v: i === bad ? clamp(out, .03, .97) : rnd(b0 + .04, b1 - .04), bad: i === bad, f: rnd(5, 11) }; }); }
@@ -16654,12 +16680,20 @@ function forPart(part, kind, jk) {
 }
 // (the user, 2026-12-14) the gauge game is off rounds (the same game at every stop, every round, was too much): parked, kept for checks behind ?mgrounds
 const ROUNDPIP_ON = false;
+const ROUNDGLANCE_ON = true;                              // in its place: the panel with the marks on it, its needles the machine's real state (glancePip)
 const roundPipOn = () => ROUNDPIP_ON || (typeof URL_FLAGS !== 'undefined' && URL_FLAGS.has('mgrounds'));
 function pickStep(A) {                                  // a work step with its own card (section 15's workStep): a round's look, tracing's reading, tuning's turn
   const j = myJobAny(A.o.job); if (!j) return null;
   if (A.o.how === 'look') {
     if (A.o.read || j.kind === 'tracedemo') return { f: gaugePip, n: 'gaugePip', job: j.id, t: (A.o.read && typeof traceName === 'function' ? String(traceName(A.o.read)).replace(/^./, x => x.toUpperCase()) : 'The line') + ' \u00B7 Tracing: take a reading', key: j.id + ':read:' + (A.o.read || A.o.ws) };
-    if (j.kind === 'rounds') { if (!roundPipOn()) return null; const m = roundSpot((j.route || [])[A.o.ws]); return m && !m.check ? { f: roundsPip, n: 'roundsPip', job: j.id, t: cap1(m.name) + ' \u00B7 Round: read the panel', key: j.id + ':' + A.o.ws } : null; }   // a machine's panel; a check point (an extinguisher, a hatch) keeps its plain look
+    if (j.kind === 'rounds' && !roundPipOn()) { const id = (j.route || [])[A.o.ws], m = roundSpot(id), st = jobStops(j)[A.o.ws], mk = st && st.opts && Array.isArray(st.opts.marks) ? st.opts.marks.slice(0, 3) : [];
+      if (!ROUNDGLANCE_ON || !m || m.check || mk.length < 2 || typeof roundState !== 'function') return null;
+      const rs = roundState(id), s3 = rs === 'healthy' ? 'fine' : rs === 'worn' ? 'worn' : 'off';
+      if (!['fine', 'worn', 'off'].every(x => mk.some(y => y.id === x))) return null;
+      // two answers (the user, 2026-12-15): everything in the green, or not. "Not" records what the machine really is (worn or off), as the right mark on the card did
+      const two = [{ id: 'fine', label: 'All in the green' }, { id: s3 === 'fine' ? 'off' : s3, label: 'Something\'s off' }];
+      return { f: t => glancePip(t, s3, st.opts.text || '', two, pick => { if (ACT === A) { A.o.mgPick = pick; A.done = Math.max(A.done, A.def.mins); } }), n: '', job: j.id, t: cap1(m.name) + ' \u00B7 Round', key: j.id + ':' + A.o.ws + ':glance' }; }
+    if (j.kind === 'rounds') { const m = roundSpot((j.route || [])[A.o.ws]); return m && !m.check ? { f: roundsPip, n: 'roundsPip', job: j.id, t: cap1(m.name) + ' \u00B7 Round: read the panel', key: j.id + ':' + A.o.ws } : null; }   // a machine's panel; a check point (an extinguisher, a hatch) keeps its plain look
     return null;
   }
   if (A.o.how === 'turn' && j.kind === 'tune') { const st = jobStops(j)[A.o.ws], o = st && st.opts; if (!o || turnPlan(j, A.o.ws, o) === null) return null;
@@ -16737,7 +16771,7 @@ function make() {
 function fit() { const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, 2); if (w === W && h === H && d === DPR) return; W = w; H = h; DPR = d; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
 function show(on) { for (const e of [cv, pad, hintEl, skipEl]) if (e.hidden === on) e.hidden = !on; }
 function open(A, p) {
-  make(); cur = { A, key: p.key, n: p.n || '', title: String(p.t || '').slice(0, 60), won: false, wonAt: 0, rect: null, R: null, demo: p.demo || null, then: p.then || null, win: p.win || null, skipFn: p.skipFn || null }; last = performance.now(); hintEl.dataset.s = ''; hintEl.textContent = '';
+  make(); cur = { A, key: p.key, n: p.n || '', title: String(p.t || '').slice(0, 60), won: false, wonAt: 0, rect: null, R: null, demo: p.demo || null, passive: p.passive === true, then: p.then || null, win: p.win || null, skipFn: p.skipFn || null }; last = performance.now(); hintEl.dataset.s = ''; hintEl.textContent = '';
   DM.k = 0; DM.a = null; DM.ph = 0; DM.t = 0; DM.dn = false; DM.seen = false;
   try { G = p.f(cur.title); if (cur.demo && typeof G.demo !== 'function') throw new Error('no demo for this game'); } catch (e) { console.error(e); cur = null; G = null; return; }
   if (typeof TIP_Q !== 'undefined' && TIP_Q[0]) DEVICE_SKIN.tip(TIP_Q[0]);   // a tip on screen steps back until the window goes
@@ -16850,7 +16884,7 @@ function tick() {
   if (!cur && A && A.phase === 'do' && A.body && !A.o.mgTried && live()) { A.o.mgTried = true; let p = null; try { p = pick(A); } catch (e) { console.error(e); } if (p && !WON.has(p.key) && !onceSkip(p)) begin(A, p); }
   if (!cur && !A && live()) try { watchDemo(); } catch (e) { console.error(e); cur = null; G = null; }
   if (!cur) return;
-  const hide = DEV.open || !!DEV.choose || (typeof DIALOGUE !== 'undefined' && !!DIALOGUE) || PAUSE.on || !live(); show(!hide); if (hide) { last = performance.now(); return; }
+  const hide = DEV.open || !!DEV.choose || (typeof DIALOGUE !== 'undefined' && !!DIALOGUE) || PAUSE.on || !live(); show(!hide); if (cur.passive && !skipEl.hidden) skipEl.hidden = true; if (hide) { last = performance.now(); return; }
   const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now; fit();
   if (!vec) vec = new THREE.Vector3();
   const at = cur.A ? A : teacherAt(cur.demo.by);          // the line ties the window to where you work, or to the teacher showing you
@@ -16865,9 +16899,9 @@ function tick() {
 }
 // for checks (mg_check.py): every game by name, the picker, and a way to open one over the activity you are in
 const GAMES = { beltPip, relayPip, tunePip, elementPip, sealPip, scrubPip, pumpPip, lampPip, filterPip, chargePip, bowlPip, greasePip, roundsPip, valvePip, breakerPip, cablePip, cellPip, cardPip, bearingPip, calibratePip, jamPip, burstPip, screwPip, soapPip, scanPip, gaugePip, nozzlePip, makePip, teamPip, rewirePip, testerPip, liftRoofPip, arrayPip, coilPip, reactorPip, callPip };
-return { tick, open: () => !!cur, holds: A => !!cur && cur.A === A && (!cur.won || !!cur.then), live, pick, GAMES, card, after, LESSON,
+return { tick, open: () => !!cur, holds: A => !!cur && cur.A === A && !cur.passive && (!cur.won || !!cur.then), live, pick, GAMES, card, after, LESSON,
   top: () => cur && cur.rect && cv && !cv.hidden ? cur.rect.y - (hintEl && hintEl.offsetHeight || 44) - 14 : 0,   // the lowest a speech bubble may sit while the window is up (0: no window)
-  state: () => cur ? { key: cur.key, title: cur.title, won: cur.won, rect: cur.rect, hint: hintEl ? hintEl.textContent : '', demo: cur.demo ? cur.demo.id : null, standing: !cur.A, then: !!cur.then, finger: cur.demo ? { x: Math.round(DM.x), y: Math.round(DM.y), down: DM.dn, k: DM.k } : null } : null,
+  state: () => cur ? { key: cur.key, title: cur.title, won: cur.won, rect: cur.rect, hint: hintEl ? hintEl.textContent : '', demo: cur.demo ? cur.demo.id : null, standing: !cur.A, then: !!cur.then, passive: !!cur.passive, glance: G && G.state ? G.state() : null, finger: cur.demo ? { x: Math.round(DM.x), y: Math.round(DM.y), down: DM.dn, k: DM.k } : null } : null,
   win: () => { if (cur) finish('check'); }, skip,
   force: name => { const A = ACT; if (!A || !GAMES[name]) return false; close(); open(A, { f: GAMES[name], t: name, key: 'force:' + name + ':' + Math.random() }); return !!cur; } };
 })();
@@ -17776,6 +17810,7 @@ function workStepEnd(A, abort) {
   if (A.o.read && typeof traceRead === 'function') { SHIP.player.wsteps = SHIP.player.wsteps.filter(x => x !== w); traceRead(j, A.o.read); device.refresh(); return; }   // 24i's pipe kit (the act's o.read: a machine id): its reading, never jobStepDone
   const st = jobStops(j)[A.o.ws], marks = st && st.opts && Array.isArray(st.opts.marks) ? st.opts.marks.slice(0, 6) : null;
   if (!marks || !marks.length) { wsFinish(j, A.o.ws, {}, A.o.title); return; }
+  if (MINIGAME_ON && A.o.mgPick && marks.some(x => x.id === A.o.mgPick)) { wsFinish(j, A.o.ws, { pick: A.o.mgPick }, A.o.title); return; }   // (15m) marked on the round's panel: the card's own result, no card
   if (!deviceChoose({ title: st.opts.title || A.o.title, text: [st.opts.text, st.opts.ask || 'How does it look?'].filter(Boolean).join(' '), choices: marks.map(x => x.label) }, i => { if (marks[i]) wsFinish(j, A.o.ws, { pick: marks[i].id }, A.o.title); })) toast(A.o.title, 'Your device is busy; tap it again to mark it.');
 }
 // the stop is done: section 17 marks it (with the result), and you hear what's next, as for a chore's stop
@@ -22654,6 +22689,12 @@ function hatchTier(who) {
 // 0.33.32 (the user's "the job board never has any jobs"): 3 ship hours are only 5 real minutes, so a small job is
 // now held to the end of the shift its wait runs out in, and at most HOLD_MAX at once (jobsHour lets the oldest go,
 // j.released). On your days off (playerShiftOn, Saturday and Sunday) nothing is held: the crew take it then.
+// (the user, 2026-12-15) appointments are for free time only, and only by consent: no invitation along to a tradition or a ship-wide
+// event (those you just turn up to), none from crew before APPT_FREE_DAY, none in your shift hours, and an invitation you have not
+// answered never rings like an appointment. Your own asks and the crew's offers both keep to your free time (apptYouFree)
+const APPTFREE_ON = true, APPT_FREE_DAY = 5;
+const apptYouFree = (day, from, to) => !APPTFREE_ON || !(devShiftOn(day) && from < DAY_SHIFT[1] && to > DAY_SHIFT[0]);   // minutes of that day
+const ZEKEHANG_ON = true;                                // (the user, 2026-12-15) Zeke's bubbles on Day 1 hang a little longer, a little more again on your round
 const DAY_SHIFT = [540, 1020];                           // 09:00-17:00, when you're on shift (08:00 until the playtest's 0.44.14, the user's)
 const HOLD_MAX = 4;                                      // small jobs held for you at once, at most (6 until 0.33.40, the plan for 0.60.7; 3 until 0.44.16, the playtest's "a few more jobs on the board")
 // every third or so new small job goes to the crew at once (shareOut, jobsHour), unless that would leave you fewer than
@@ -54892,7 +54933,7 @@ const apptWorking = (p, d, from, to) => { for (let t = from; t < to; t += 5) { c
 const apptEvenings = (p, d, len) => { const out = []; for (let a = 1140; a + len + 10 <= 1320; a += 15) out.push([a, a + len + 10]); return out; };   // 10 minutes more: the host's walk there (a scope turn at 19:00 had Sato seated at 19:12)
 const APPT_RULES = {
   'brennan-book': { hosts: ['brennan'], tier: 1, once: true, onShift: () => true, where: () => [{ deck: 3, room: /^Galley$/, types: ['event', 'work:galley'] }],
-    times: (p, d) => weekday(d) < 5 ? [[870, 900]] : [], pose: 'talk', what: 'taste three spoons and pick your favourite' },
+    times: (p, d) => weekday(d) < 5 ? [APPTFREE_ON ? [1025, 1055] : [870, 900]] : [], pose: 'talk', what: 'taste three spoons and pick your favourite' },   // free time only: just after your shift, while she is at the pass
   scope: { hosts: ['sato'], tier: 1, once: 'week', onShift: () => false, where: () => [{ deck: 2, room: /^Observatory$/, types: ['common-room', 'window'] }],
     times: (p, d) => apptEvenings(p, d, 20), key: (h, d) => ['tavessa', 'shoals', 'comet'][Math.floor((d - 1) / 7) % 3], pose: 'sit:talk', what: 'take a turn at the big scope with her' },
   'teach-me': { hosts: Object.keys(APPT_TEACH), tier: 2, once: 'week', onShift: () => false, key: h => h,
@@ -54948,7 +54989,7 @@ function apptSlots(kind, host, from, n = 6) {
   for (let d = Math.max(from || 0, R.today ? today : today + 1); d <= today + (R.days || APPT_ASK_DAYS); d++) {
     if (p && typeof aboard === 'function' && !aboard(p, d)) continue;
     for (const [a, b] of R.times(p, d)) {
-      if ((d - 1) * 1440 + a < now + 30 || mine.some(x => x.day === d && x.from < b && a < x.to) || eventPauses({ id: 'appt-' + kind, at: [a, b] }, d) || lightBusy(d, a, b)) continue;   // never in a ship-wide event's paused hours (the storm); nor the Last Light's hour (0.99.7, EV1)
+      if ((d - 1) * 1440 + a < now + 30 || mine.some(x => x.day === d && x.from < b && a < x.to) || eventPauses({ id: 'appt-' + kind, at: [a, b] }, d) || lightBusy(d, a, b) || !apptYouFree(d, a, b)) continue;   // never in a ship-wide event's paused hours (the storm); nor the Last Light's hour (0.99.7, EV1)
       if (R.path === 'appt') { const w = apptOverlayAt(kind, host); if (w && apptReply(p, { with: [host], at: (d - 1) * 1440 + a, len: b - a, where: w, kind: 'invite' }).answer === 'yes' && push({ day: d, from: a, to: b, shift: false })) return out; continue; }
       if (R.guests) { if (R.guests(d).filter(q => apptLate(evPerson(q), d, a, b, R)).length >= 2 && push({ day: d, from: a, to: b, shift: false })) return out; continue; }
       const sh = R.onShift(host, d), w = R.where(host)[0];
@@ -55008,7 +55049,7 @@ function apptAsk(kind, host) {                           // you ask; they answer
 function apptHour(now) {
   const X = apptState(), d = Math.floor(now / 1440) + 1, m = now - (d - 1) * 1440;
   X.offers = X.offers.filter(o => o.day >= d - 1 && o.status === 'asked');
-  if (m < 480 || m > 1200 || X.offerDay === d) return;
+  if (m < 480 || m > 1200 || X.offerDay === d || APPTFREE_ON && d < APPT_FREE_DAY) return;
   for (const kind of Object.keys(APPT_RULES)) if ((APPT_WORDS[kind] || {}).starts === 'invite') for (const host of APPT_RULES[kind].hosts) {
     if (!apptCan(kind, host, d + 1) || (X.declined || {})[apptKeyOf(kind, host)] > d - 7 || schedU(idHash(host), d * 24 + Math.floor(m / 60), 1201) > .25) continue;
     const s = apptSlot(kind, host); if (!s) continue;
@@ -56706,6 +56747,7 @@ function socIntroNote(d) {                                  // the bus's introSt
 function socialInvite(o = {}) {
   socInit(); const from = o.from, p = SOC.idx.has(from) ? SOC.crew[SOC.idx.get(from)] : null;
   if (!p || !SHIP.device || !Array.isArray(SHIP.device.appts)) return null;
+  if (APPTFREE_ON && o.trad) return null;                // no appointment for a tradition: you just turn up
   const day = o.day || SHIP.time.day, D = SHIP.device;
   let at = isFinite(o.at) ? (o.at < 1440 ? (day - 1) * 1440 + o.at : o.at) : null, where = o.where || null, len = o.len || 60;
   if (o.trad) {
@@ -56714,6 +56756,7 @@ function socialInvite(o = {}) {
     at = seg.from; where = seg.placeId; len = Math.min(60, seg.to - seg.from);   // plans are in absolute ship minutes
   }
   if (!isFinite(at) || !where || at < shipNow()) return null;
+  if (APPTFREE_ON && (day < APPT_FREE_DAY || !apptYouFree(day, at - (day - 1) * 1440, at - (day - 1) * 1440 + len))) return null;
   if (D.appts.some(a => a.by === from && a.kind === 'invite' && Math.abs(a.at - at) < 60 && a.status !== 'no')) return null;   // asked already
   const id = D.appts.reduce((m, x) => Math.max(m, x.id || 0), 0) + 1;
   D.appts.push({ id, with: [from], at, len, where, kind: 'invite', status: 'asked', by: from, trad: o.trad || null, inv: o.kind || (o.trad ? 'trad' : 'personal') });
@@ -56911,10 +56954,12 @@ const INVITE_ASK = { dinner: 'Eat with me tonight? I\'ll save you a seat.', obse
 function socInvites(h) {
   const d = Math.floor(h / 24) + 1, I = SHIP.social.invites || (SHIP.social.invites = []), t = h * 60 + 30;
   for (let k = I.length - 1; k >= 0; k--) if (I[k].day < d - 7) I.splice(k, 1);
-  if (!socGate('d5') || !SHIP.device || I.some(x => x.day === d)) return;
+  if (APPTFREE_ON && SHIP.device && Array.isArray(SHIP.device.appts) && SHIP.device.appts.some(a => a && a.trad && a.kind === 'invite')) {   // an older save's invitations along to traditions: the ones still to come go
+    const now = h * 60; SHIP.device.appts = SHIP.device.appts.filter(a => !(a && a.trad && a.kind === 'invite' && (a.status === 'asked' || a.status === 'yes') && a.at + (a.len || 0) > now)); }
+  if (!socGate('d5') || !SHIP.device || I.some(x => x.day === d) || APPTFREE_ON && d < APPT_FREE_DAY) return;
   let n = 0; const S = schedData();
   const going = (p, id) => planDay(p, d).some(s => s.tag && (s.tag === 'ev-' + id || s.tag.startsWith('ev-' + id + '-')));
-  for (const e of typeof eventsOn === 'function' ? eventsOn(d) : []) {
+  for (const e of typeof eventsOn === 'function' && !APPTFREE_ON ? eventsOn(d) : []) {
     if (n >= INVITE_MAX || (e.honorees && e.honorees.length)) continue;
     const iv = e.ev && e.ev.invite || {}, odds = isFinite(iv.odds) ? iv.odds : INVITE_ODDS; if (schedU(socHash(e.id), d, 653) >= odds) continue;
     const hostId = iv.host || (SOC.crew.find(q => q.name === (e.ev && e.ev.from)) || {}).id;
@@ -56928,7 +56973,7 @@ function socInvites(h) {
     const r = SHIP.rel[p.id]; if ((r.inviteDay || 0) > d - INVITE_GAP || schedU(p.seed, d, 656) >= INVITE_PERSONAL * (warmth(p.id, t) === 'warm' ? 1.5 : 1)) continue;
     const v = typeof VOICE !== 'undefined' && VOICE[p.id], kinds = (v && Array.isArray(v.invites) && v.invites.length ? v.invites : [...new Set((p.habits || []).map(x => INVITE_HABIT[x]).filter(Boolean))]).concat(['dinner']);
     let hit = null;
-    const trad = kinds.map(k => (typeof eventsOn === 'function' ? eventsOn(d) : []).find(e => e.id === k && going(p, e.id))).find(Boolean);   // a voice card's invites may name a tradition: they ask you along when they're going
+    const trad = APPTFREE_ON ? null : kinds.map(k => (typeof eventsOn === 'function' ? eventsOn(d) : []).find(e => e.id === k && going(p, e.id))).find(Boolean);   // a voice card's invites may name a tradition: they ask you along when they're going
     if (trad && !I.some(x => x.day === d && x.trad === trad.id)) { const appt = socialInvite({ trad: trad.id, day: d, from: p.id }); if (appt) { r.inviteDay = d; I.push({ day: d, from: p.id, trad: trad.id, kind: 'trad', appt, said: false, line: evText((trad.ev && trad.ev.invite && trad.ev.invite.line) || (trad.ev && trad.ev.ask), trad, p) || null }); n++; continue; } }
     const bed = S.byId.get(p.bed), at8 = (d - 1) * 1440 + 1200, w8 = planWhere(p, at8);   // close friends ask you round to their quarters (doorOpenFor lets you in)
     if (relTier(p.id) >= 4 && bed && w8 && !w8.moving && (w8.act === 'leisure' || w8.act === 'off') && schedU(p.seed, d, 662) < .3) hit = { k: 'quarters', seg: { from: at8, to: at8 + 45, placeId: bed.id } };
@@ -75763,6 +75808,7 @@ function bubblePerson(who) {
 }
 function bubbleSay(who, text, secs = 4.5) {
   if (!who || !text) return null;
+  if (ZEKEHANG_ON && typeof SHIP !== 'undefined' && SHIP.time && SHIP.time.day === 1) try { const zp = bubblePerson(who); if (zp && zp.id === 'torres-zeke') { const zj = typeof myJob === 'function' && myJob(); secs *= zj && zj.kind === 'rounds' ? 1.5 : 1.3; } } catch (e) { /* as asked */ }
   if (!bubbles.el) { bubbles.el = document.createElement('div'); bubbles.el.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden'; document.body.insertBefore(bubbles.el, document.getElementById('ixGoal')); }   // under the goal arrow (DS1, the user on 0.91.0: Zeke's bubbles hid the wardrobe arrow); no arrow yet: last, as before
   for (const b of bubbles.list.filter(b => b.who === who)) { b.el.remove(); bubbles.list.splice(bubbles.list.indexOf(b), 1); }
   while (bubbles.list.length >= BUBBLE_MAX) bubbles.list.shift().el.remove();

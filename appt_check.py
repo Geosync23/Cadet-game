@@ -154,10 +154,10 @@ with sync_playwright() as pw:
         check(not [e for e in g.errors if 'pageerror' in e], 'talk: no page errors')
         g.close()
     if want('ask'):
-        for kind, host, day0 in [('scope', 'sato', 3), ('teach-me', 'torres-zeke', 3), ('shadow', 'holt', 3), ('shadow', 'dlamini-lukas', 3), ('midnight-feast', 'bunk', 4)]:
+        for kind, host, day0 in [('scope', 'sato', 3), ('teach-me', 'torres-zeke', 3), ('shadow', 'dlamini-lukas', 3), ('midnight-feast', 'bunk', 4)]:
             one_off(won, kind, host, day0)
     if want('invite'):
-        one_off(won, 'brennan-book', 'brennan', 3, how='invite')
+        one_off(won, 'brennan-book', 'brennan', 5, how='invite')
         k = one_off(won, 'garden-bed', 'cruz-tove', 17, how='invite', quiet='keep')
         if isinstance(k, tuple):
             g, b = k
@@ -170,7 +170,7 @@ with sync_playwright() as pw:
             check(g.ev("dressingOn().includes('gardenBedYours')"), 'garden-bed: the sign drawn on Deck 3')
             g.close()
     if want('overlay'):
-        for kind, host, day0, min0 in [('show-tell', 'raman', 3, 600), ('rehearse', 'tomas', 3, 600)]:
+        for kind, host, day0, min0 in [('show-tell', 'raman', 5, 600), ('rehearse', 'tomas', 10, 600)]:
             label = kind + ' (' + host + ')'
             g = Game(pw, won, 900, 760); g.ev(SAYHOOK); g.ev(SETUP % ((day0 - 1) * 1440 + min0, "['" + host + "']"))
             b = json.loads(g.ev("JSON.stringify(" + (INVITE % (kind, kind)) + ")"))
@@ -196,7 +196,7 @@ with sync_playwright() as pw:
             check(not [e for e in g.errors if 'pageerror' in e], f'{label}: no page errors')
             g.close()
     if want('round'):
-        g = Game(pw, won, 900, 760); g.ev(SAYHOOK); g.ev(SETUP % (3 * 1440 + 600, "['mensah']"))
+        g = Game(pw, won, 900, 760); g.ev(SAYHOOK); g.ev(SETUP % (11 * 1440 + 600, "['mensah']"))
         b = json.loads(g.ev("JSON.stringify(" + (INVITE % ('night-round', 'night-round')) + ")"))
         if check(bool(b), f'round: invited, accepted (Day {b and b["day"]}, the night before your day off: {b and g.ev("!devShiftOn(" + str(b["day"] + 1) + ")")})'):
             g.ev(f"skipTo(({b['day']} - 1) * 1440 + {b['from']} - 12)"); g.step(5); g.ev("goToDeck(3, null)"); g.step(10)
@@ -242,7 +242,7 @@ with sync_playwright() as pw:
             after = json.loads(g.ev("JSON.stringify(APPT_WORDS.scope.after.map(l => l.text))"))
             check(sum(1 for t in said if t in after) == 1, f'rules: the scope\'s after line said once the next day ({[t for t in said if t in after]})')
             g.close()
-        g = Game(pw, won, 900, 760); g.ev(SETUP % (2 * 1440 + 600, "['brennan']"))
+        g = Game(pw, won, 900, 760); g.ev(SETUP % (4 * 1440 + 600, "['brennan']"))
         b = json.loads(g.ev("JSON.stringify(" + (INVITE % ('brennan-book', 'brennan-book')) + ")"))
         if b:
             g.ev(f"apptKeep(SHIP.apptx.book.find(x => x.id === {b['id']}))")
@@ -315,7 +315,7 @@ with sync_playwright() as pw:
         def reload(g):
             g.ev("eval('(' + saveGame.toString().replace('if (NOSAVE ||', 'if (false &&') + ')')()")
             g.page.goto(g.page.url.replace('?nosave&debug', '?debug'), wait_until='commit', timeout=180000); g.page.wait_for_function('window.__sc !== undefined || window.__err', timeout=180000, polling=500); g.step(5)
-        g = Game(pw, won, 900, 760); g.ev(SETUP % (2 * 1440 + 600, "['brennan']"))
+        g = Game(pw, won, 900, 760); g.ev(SETUP % (4 * 1440 + 600, "['brennan']"))
         b = json.loads(g.ev("JSON.stringify(" + (INVITE % ('brennan-book', 'brennan-book')) + ")"))
         if check(bool(b), 'fixes: Brennan\'s book booked for the reload'):
             g.ev(f"skipTo(({b['day']} - 1) * 1440 + {b['from']} - 20)"); g.step(5); to_room(g, b)
@@ -330,7 +330,7 @@ with sync_playwright() as pw:
             r = json.loads(g.ev(f"JSON.stringify(SHIP.apptx.book.find(x => x.id === {b['id']}))"))
             check(bool(r['done']) and not r.get('gone'), f'fixes: Brennan\'s book kept after the reload ({r.get("done")}, {r.get("gone")})')
         g.ev("localStorage.clear()"); check(not [e for e in g.errors if 'pageerror' in e], 'fixes: Brennan reload: no page errors'); g.close()
-        g = Game(pw, won, 900, 760); g.ev(SAYHOOK); g.ev(SETUP % (3 * 1440 + 600, "['mensah']"))
+        g = Game(pw, won, 900, 760); g.ev(SAYHOOK); g.ev(SETUP % (11 * 1440 + 600, "['mensah']"))
         b = json.loads(g.ev("JSON.stringify(" + (INVITE % ('night-round', 'night-round')) + ")"))
         if check(bool(b), 'fixes: the night round booked for the reload'):
             BENCH = "(() => { const pl = DECKS[3].places.find(q => q.room === '+' && q.type === 'bench'), c = cellPos(...pl.at); player.obj.position.set(c.x + .8, 0, c.z + .8); player.stop(); })()"
@@ -358,7 +358,7 @@ with sync_playwright() as pw:
             check(r == 1, f'fixes: after a reload (at {now}) Mensah waits at the bench again, and a tap picks the round up at stop 2 (RV17 R1: {r})')
         g.ev("localStorage.clear()"); check(not [e for e in g.errors if 'pageerror' in e], 'fixes: round reload: no page errors'); g.close()
         # RV17 #3: Brennan's book (14:30, a weekday) on your shift, and with heads-ups off
-        g = Game(pw, won, 900, 760); g.ev(SETUP % (2 * 1440 + 600, "['brennan']"))
+        g = Game(pw, won, 900, 760); g.ev(SETUP % (4 * 1440 + 600, "['brennan']"))
         b = json.loads(g.ev("JSON.stringify(" + (INVITE % ('brennan-book', 'brennan-book')) + ")"))
         if check(bool(b), 'fixes: Brennan\'s book booked for the heads-ups'):
             at = (b['day'] - 1) * 1440 + b['from']

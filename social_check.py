@@ -344,7 +344,7 @@ with sync_playwright() as pw:
     if not w['open'] or w['shut'] != [False, False, False, False] or w['tue'] != [True, True, False, False]: fail('week-1 gates wrong')
     if w['mem'] != [100, True, False] or w['mentor'][:2] != ['torres-zeke', 'you']: fail(f"intro memories or mentor wrong: {w['mem']} {w['mentor']}")
     if w['week1'] != 'week1' or w['done'] != [False, True, True] or not w['saved']: fail('week-1 lines or the end of week 1 wrong')
-    if not w.get('invite') or not w['invite']['ok'] or w['invite']['again'] is not None or w['invite']['none'] is not None: fail(f"socialInvite wrong: {w.get('invite')}")
+    if not w.get('invite') or w['invite']['ok'] or w['invite']['none'] is not None: fail('(the user, 2026-12-15: no invitation along to a tradition) ' + f"socialInvite wrong: {w.get('invite')}")
 
     # 9. gifts (0.36.24): Give from your hands, how it lands by taste, once a week each, double on a birthday; crew gifts; keepsakes
     gf = g.ev(r"""(() => {
@@ -424,7 +424,7 @@ with sync_playwright() as pw:
       return o;
     })()""")
     print('Invitations:', json.dumps(iv))
-    if max(iv['days']) > 2 or sum(iv['days']) < 4 or iv['bad']: fail(f"invitations wrong: per day {iv['days']}, not fitting their plan {iv['bad']}")
+    if max(iv['days']) > 2 or sum(iv['days']) < 1 or any(iv['days'][:4]) or iv['bad']: fail(f"invitations wrong: per day {iv['days']}, not fitting their plan {iv['bad']}")
     if iv.get('line') and iv['line']['kind'] != 'invite': fail(f"the inviter's tap line should be the invitation: {iv.get('line')}")
 
     # 12. bunk visits and notes (0.36.27): a friend knocks in the evening when you're in your bunk room; notes when you're out

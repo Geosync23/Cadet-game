@@ -146,8 +146,14 @@ with sync_playwright() as pw:
     MSTOP = "(n => { const j = myJob(), ks = j.route.map((id, k) => [id, k]).filter(([id, k]) => !roundSpot(id).check && !(j.stepsDone || []).includes(k)).map(x => x[1]); return ks.length > n ? ks[n] : -1; })"
     mg(True); k = at_step(ROUND, MSTOP + "(0)", 'round, parked')
     if k is not None:
-        s = g.ev(ST2); check(s['mg'] is None and s['bar'] == 'Looking' and not s['card'], f'round: the gauge game is parked, a round stop is the plain look ({s})')
-        g.ev("ACT.done = ACT.def.mins"); g.step(20); s = g.ev(ST2); check(s['card'], f'round, parked: the marks card ({s})'); g.ev("devChosen(0)"); g.step(8)
+        g.ev("actEnd(true)"); g.ev(f"(k => {{ SHIP.machines[myJob().route[k]].state = 'worn'; }})({k})"); g.step(3)
+        if check(g.ev(STEPK + f"({k})") and wait_do('round, panel'), 'round, panel: the stop starts'):
+            s = g.ev(ST2); gl = (s['mg'] or {}).get('glance') or {}
+            if check(s['mg'] and 'Round' in s['mg']['title'] and not s['card'] and gl.get('state') == 'worn' and len(gl.get('bs') or []) == 2, f'round: the panel with two answers, its needles the machine ({s})'):
+                g.ev("ACT.done = ACT.def.mins + 5"); g.step(20); s = g.ev(ST2); check(s['mg'] and not s['card'] and s['act'] and s['act'][1] == 'do', f'round, panel: it waits for your answer ({s})')
+                b = gl['bs'][1]; g.page.mouse.click(b['x'], b['y']); g.step(40); s = g.ev(ST2)
+                check(s['mg'] is None and not s['card'] and s['job'] and k in s['job']['steps'] and (s['job']['res'] or {}).get(str(k), {}).get('pick') == 'worn', f'round, panel: "Something\'s off" on a worn machine marks it worn, no card ({s})')
+            g.ev(f"(k => {{ SHIP.machines[myJob().route[k]].state = 'healthy'; }})({k})")
     g.ev("URL_FLAGS.set('mgrounds', '1')"); k = at_step(ROUND, MSTOP + "(0)", 'round, game')
     if k is not None:
         s = g.ev(ST2); print('  round, game:', s['mg'] and s['mg']['title'], '| stop', k)
