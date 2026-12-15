@@ -398,7 +398,7 @@ body.tiDev .device,body.tiDev .devdlg,body.tiDev .devtip{z-index:71}
 // [one-byte script] (tools/one_byte.py; FR1's review, A10): no character outside Latin-1 below. In a string write \uXXXX; in a comment, plain words. names_check fails on one.
 (() => {
 /* =====================================================================
-   STARSHIP CADET: CSV Dugnad                           build 0.99.102-minigame
+   STARSHIP CADET: CSV Dugnad                           build 0.99.103-minigame
    Cozy starship life sim. Single file, three.js r128, no image assets.
 
    FILE MAP
@@ -9727,7 +9727,7 @@ function applyLight(k) {
 // use it); ?debug shows the Night/Day button (skip to 21:40, sleep to 07:40).
 // Nothing here calls R().
 // =====================================================================
-const GAME_BUILD = '0.99.102-minigame';                         // keep in step with the header's build line
+const GAME_BUILD = '0.99.103-minigame';                         // keep in step with the header's build line
 // ---- the ship notes bus and the flag store (Pillar 4): how every section tells the others what happened ----
 // simNote(kind, data) -> the note { kind, t (ship minute), ...data }: handed to every onSim(kind, fn) listener (and
 //   onSim('*', fn) ones), each in try/catch, so one bad listener never stops the rest. Each note is also kept for two
@@ -60254,7 +60254,7 @@ const INTRO_HAND = { give: 3, lines: ['Oh, hold on. Nearly forgot the important 
   after: ['Right, onward. The mess is on Deck 3.', 'And Brennan doesn\'t hold plates for anyone.'] };   // the user's mix (ZW1's plans/zeke-words.md), stand-ins for walk.hand / walk.hand.after
 const INTRO_HAND_MAIL = 'Before you land | New hand, I\'m writing this before the Tern docks, so by the time you read it I\'ll have handed you this in person and said most of it already. Here\'s the rest. What do you do first? Dinner. Always dinner first. Then everything else. Is it always this much? First night, yes. By Thursday it\'s just home with a lift in it. And if you\'re the quiet sort, good. The quiet ones last longest. Tomorrow, ten to nine, the Works bay. I\'ll be the one with the tea. Zeke';
 const INTRO_HAND_NEAR = 2.2;                               // m: he's come up to you
-const introHandGap = text => Math.min(INTRO_TOUR_GAP, Math.max(2200, 1200 + 40 * String(text).length));   // (lead 30's (c)) real ms to the next line, by its length: 60 characters 3.6 s (his tour pace), a short one 2.2 s
+const introHandGap = text => TOURLAND_ON ? Math.max(2500, 1300 + 55 * String(text).length) : Math.min(INTRO_TOUR_GAP, Math.max(2200, 1200 + 40 * String(text).length));   // (lead 30's (c)) real ms to the next line, by its length: 60 characters 3.6 s (his tour pace), a short one 2.2 s
 const INTRO_HAND_READ = 45000;                             // real ms: reading his Mail with the device open that long, he goes on anyway
 const introHandLines = after => introWriterLines(after ? 'walk.hand.after' : 'walk.hand') || (after ? INTRO_HAND.after : INTRO_HAND.lines);   // one flag key each, in the file's order
 // (DS1, lead 31) the arrival dinner keeps its order with the later arrival: a tradition in the mess (the Sunday long table)
@@ -60292,7 +60292,7 @@ function introHandTick() {
     D['hand:start'] = t; H.n = 0; H.a = 0; H.next = now; H.hold = [SHIP.time.day, Math.floor(SHIP.time.min) + .001];   // held just past the minute: a frame's step never crosses it
   }
   if (now < H.next || DIALOGUE) return;
-  const say = text => { if (typeof bubbleSay === 'function') bubbleSay(a.h, text, 4.5); H.next = INTRO_UI.next = now + introHandGap(text); };
+  const say = text => { if (typeof bubbleSay === 'function') bubbleSay(a.h, text, TOURLAND_ON ? introHandGap(text) / 1000 + .9 : 4.5); H.next = INTRO_UI.next = now + introHandGap(text); };
   if (H.opened) {                                          // reading his Mail: once it's closed, his last lines, then on we go
     if (typeof DEV !== 'undefined' && DEV.open && now < H.opened + INTRO_HAND_READ) return;   // still reading (at most INTRO_HAND_READ: then he goes on while you read)
     const L = introHandLines(true); if (H.a < L.length) { say(L[H.a++]); return; }
@@ -60546,6 +60546,33 @@ const INTRO_STROLL = 0.5;                                 // his pace on the wal
 const INTRO_TOUR_GAP = 3600;                              // real ms between his tour lines (a 60-character bubble reads in about 3 s)
 // his first lines wait until you've reached him (the user on 0.63.1, 0.42.47): the greeting at the ramp starts only within
 // INTRO_CLOSE m of you, so it doesn't fly by as you walk up; the tour's pacing is otherwise as it was (the user: "perfect")
+// (0.99.103, the user, 2026-12-15) the welcome tour's lines each get time by their length, a little more than the flat 3.6 s even for
+// the short ones (tourGap, real ms to his next line; the bubble itself stays .9 s longer, as 4.5 s did over 3.6), and so the
+// evening does not slip, the ship's clock lands on TOUR_LAND as you first step onto Deck 3 (tourLandTick, tourLandJump)
+const TOURLAND_ON = true, TOUR_LAND = 18 * 60 + 5, TOUR_LAND_HOLD = 240000, TOUR_LAND_STALL = 30000;   // 18:05: when a prompt follower reached Deck 3 in 0.99.102; held there at most 240 real s, 30 stalled on any one step (tourLandTick's `slow`)
+const tourGap = text => TOURLAND_ON ? Math.max(3900, 1300 + 55 * String(text || '').length) : INTRO_TOUR_GAP;
+const tourSecs = text => TOURLAND_ON ? tourGap(text) / 1000 + .9 : 4.5;
+function tourLandOn() { const I = SHIP.intro; return TOURLAND_ON && introOn() && SHIP.time.day === 0 && I.done.land3 === undefined; }
+function tourLandJump(n) {                                // goToDeck's: the lift is taking you to Deck 3 for the first time, earlier than TOUR_LAND
+  if (n !== 3 || !tourLandOn() || !introEscorting(introStep())) return;
+  const abs = introAbs(0, TOUR_LAND); if (shipNow() < abs) skipTo(abs);
+}
+function tourLandTick() {                                 // introTick's, every frame: the clock runs as ever, but waits at TOUR_LAND while you are still on Decks 5 and 4
+  if (!tourLandOn()) return;
+  const I = SHIP.intro, U = INTRO_UI, now = simNow(), dt = Math.min(250, now - (U.landAt || now)); U.landAt = now;
+  if (!introEscorting(introStep()) || (deckDef.num !== 5 && deckDef.num !== 4 && deckDef.num !== 3)) { I.done.land3 = -1; return; }   // the tour is over, or you went elsewhere: as it was
+  if (deckDef.num === 3) { I.done.land3 = Math.floor(shipNow()); return; }
+  if (SHIP.time.min <= TOUR_LAND) return;
+  // a step that does not move on while the clock waits (you are not following): the clock goes on, so his waits run out as they always did
+  const scene = !!(typeof DIALOGUE !== 'undefined' && DIALOGUE) || !!(typeof introHandDue === 'function' && introHandDue()), bag = typeof bagHeld === 'function' && bagHeld();
+  if (U.landStep !== I.step) { U.landStep = I.step; U.landStall = 0; }
+  // (a stall: away from him, or a step of his that is not a walk and is not moving on; never his walks with you, nor the wardrobe with your bag in your hands)
+  const stc = introStep(), withHim = introWithEscort({ deck: deckDef.num, tile: player.here() }), slow = !withHim || !!stc && stc.mode !== 'lead' && !(bag && I.step === 'stow');
+  if (!scene) { U.landHeld = (U.landHeld || 0) + dt; if (slow) U.landStall = (U.landStall || 0) + dt; }
+  if (U.landHeld > TOUR_LAND_HOLD || U.landStall > TOUR_LAND_STALL) { I.done.land3 = -1; return; }
+  SHIP.time.min = TOUR_LAND + .001;
+  U.landBeat = (U.landBeat || 0) + dt; if (U.landBeat >= 1000 / SHIP_RATE) { U.landBeat = 0; U.min = null; }   // the tour's steps still move on at their usual beat (introTick's once-a-minute look), by where you are
+}
 const INTRO_CLOSE = 3.5;
 const introClose = a => !!a && typeof player !== 'undefined' && Math.hypot(a.x - player.obj.position.x, a.z - player.obj.position.z) <= INTRO_CLOSE;
 const INTRO_TOUR = [
@@ -60586,14 +60613,14 @@ function introTourTick() {
   const td = t && Math.max(Math.abs(here[0] - t.at[0]), Math.abs(here[1] - t.at[1]));
   if (t && deckDef.num === t.deck && (t.leave ? td > t.leave : td <= t.r)) {   // (before the dinner hand-over: its step may move on in the very frame you arrive)
     I.done['tour:' + t.id] = Math.floor(shipNow());
-    { const L = introTourSplit(t), q = { t, ...L, at: 0, held: 0, cap: (L.core.length + 1) * INTRO_TOUR_GAP }, k = Q.findIndex(x => x.t.walk && !x.t.must); if (t.must && k >= 0) Q.splice(k, 0, q); else Q.push(q); }   // (a must place goes before the walk's lines)
+    { const L = introTourSplit(t), q = { t, ...L, at: 0, held: 0, cap: TOURLAND_ON ? L.core.reduce((n, x) => n + tourGap(x), INTRO_TOUR_GAP) : (L.core.length + 1) * INTRO_TOUR_GAP }, k = Q.findIndex(x => x.t.walk && !x.t.must); if (t.must && k >= 0) Q.splice(k, 0, q); else Q.push(q); }   // (a must place goes before the walk's lines)
     if (!t.walk) for (let i = Q.length - 1; i >= 0; i--) if (Q[i].t.walk && !Q[i].t.must) Q.splice(i, 1);   // at the lift, the walk's lines left unsaid are skipped
   } else if (t && INTRO_STEPS.indexOf(st) >= INTRO_STEPS.findIndex(x => x.id === t.step) + 2) I.done['tour:' + t.id] = -1;   // passed it without coming near
   if (st.id === 'table' || st.id === 'chief' || st.id === 'free') {   // the tour hands over to dinner: extras and places not yet reached are dropped; the core
     Q.forEach(q => { q.extra.length = 0; }); INTRO_UI.pause = null;   // lines left finish first (the dinner chat waits for them, introTick)
     for (const x of INTRO_TOUR) if (I.done['tour:' + x.id] === undefined) I.done['tour:' + x.id] = -1;
     while (Q.length && !Q[0].core.length) Q.shift();
-    if (Q.length && !DIALOGUE && a && typeof bubbleSay === 'function' && now >= INTRO_UI.next) { bubbleSay(a.h, Q[0].core.shift(), 4.5); INTRO_UI.next = now + INTRO_TOUR_GAP; }
+    if (Q.length && !DIALOGUE && a && typeof bubbleSay === 'function' && now >= INTRO_UI.next) { const tx = Q[0].core.shift(); bubbleSay(a.h, tx, tourSecs(tx)); INTRO_UI.next = now + tourGap(tx); }
     return;
   }
   // a place whose core lines are done goes once the next is waiting or you've left it (its extras dropped); one on a
@@ -60612,7 +60639,7 @@ function introTourTick() {
     if (scene && !head.core.length) return;
     if (now >= INTRO_UI.next && (head.t.id !== 'shuttle' || introClose(a))) {   // his first lines wait until you've reached him (the user on 0.63.1, 0.42.47)
       const text = head.core.length ? head.core.shift() : head.extra.shift();
-      if (!head.at) head.at = now; bubbleSay(a.h, text, 4.5); INTRO_UI.next = now + INTRO_TOUR_GAP; INTRO_UI.still = now;
+      if (!head.at) head.at = now; bubbleSay(a.h, text, tourSecs(text)); INTRO_UI.next = now + tourGap(text); INTRO_UI.still = now;
     }
     return;
   }
@@ -60620,7 +60647,7 @@ function introTourTick() {
   const key = here.join(','); if (key !== INTRO_UI.stillAt) { INTRO_UI.stillAt = key; INTRO_UI.still = now; return; }
   if (now - INTRO_UI.still > 8000 && now >= INTRO_UI.next && st.mode !== 'meet' && !scene && Math.hypot(a.x - player.obj.position.x, a.z - player.obj.position.z) <= 3) {
     const l = introWriterLine('walk.more.' + (INTRO_UI.more + 1)); INTRO_UI.still = now;
-    if (l) { INTRO_UI.more++; bubbleSay(a.h, l[0], 4.5); INTRO_UI.next = now + INTRO_TOUR_GAP; }
+    if (l) { INTRO_UI.more++; bubbleSay(a.h, l[0], tourSecs(l[0])); INTRO_UI.next = now + tourGap(l[0]); }
   }
 }
 // the first night (the user): after Torres lets you go on Sunday, and on Monday evening if you never found it, the
@@ -60645,7 +60672,7 @@ function introNightTick() {
   }
   if (!a || Math.hypot(a.x - p.x, a.z - p.z) > 10) { I.done.goodnight = Math.floor(shipNow()); I.done['goodnight:owed'] = 1; U.night = null; introDone('free'); return; }   // you went: the arrow anyway (and the rest later, introNightOwedTick)
   if (DIALOGUE || now < U.next || typeof bubbleSay !== 'function') return;
-  bubbleSay(a.h, U.night.shift(), 4.5); U.next = now + INTRO_TOUR_GAP; U.hushTo = now + 4500;   // the crowd's chatter waits (introHush)
+  { const tx = U.night.shift(); bubbleSay(a.h, tx, tourSecs(tx)); U.next = now + tourGap(tx); U.hushTo = now + (TOURLAND_ON ? tourGap(tx) + 900 : 4500); }   // the crowd's chatter waits (introHush)
   if (!U.night.length) { I.done.goodnight = Math.floor(shipNow()); U.night = null; introDone('free'); }   // and he lets you go
 }
 // (DS1, the user, patch 0.92.3 #1) with the bunk's arrow up, once ever, a tip on how bedtime works (the writers' tip.bedtime
@@ -61031,6 +61058,7 @@ function introTick() {
   if (INTRO_BOOT) { INTRO_BOOT = false; const mon = typeof SLOT_NEW !== 'undefined' && SLOT_NEW === 'monday'; if (typeof newGameStart === 'function') newGameStart(!mon); if (mon) introSkip(); }   // (Monday: a new game in an empty save slot, skipping the arrival, as New game does)
   if (!introOn() || typeof player === 'undefined') { if (document.getElementById('devPoint') || INTRO_DEV_GLOW) introDevGlowTick(); if (ARR94_TRK_GLOW) arr94TrkTick(); return; }   // (the patch, #14: an intro skipped mid-glow)
   const I = SHIP.intro;
+  if (I.step !== 'manifest') tourLandTick();
   if (I.step === 'manifest') { SHIP.time.day = INTRO_START.day; SHIP.time.min = INTRO_START.min; if (typeof ternRamp === 'function') ternRamp(false, 0); introManifest(); return; }
   const now = Math.floor(shipNow());
   if (now !== INTRO_UI.min) {
@@ -78267,6 +78295,7 @@ const deckEl = document.getElementById('deck');
 function goToDeck(n, at) {
   if (n === 7 && !REC_DECK) return;                      // the rec deck is dormant (REC_DECK)
   endSteer(); player.stop();
+  try { if (typeof tourLandJump === 'function') tourLandJump(n); } catch (e) { /* as it was */ }
   for (const c of crew) c.setActive(false);
   deckCrewClear();
   unloadDeck(); buildDeck(DECKS[n]); indexRoomTiles();
