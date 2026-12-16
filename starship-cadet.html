@@ -398,7 +398,7 @@ body.tiDev .device,body.tiDev .devdlg,body.tiDev .devtip{z-index:71}
 // [one-byte script] (tools/one_byte.py; FR1's review, A10): no character outside Latin-1 below. In a string write \uXXXX; in a comment, plain words. names_check fails on one.
 (() => {
 /* =====================================================================
-   STARSHIP CADET: CSV Dugnad                           build 0.99.105-minigame
+   STARSHIP CADET: CSV Dugnad                           build 0.99.106-minigame
    Cozy starship life sim. Single file, three.js r128, no image assets.
 
    FILE MAP
@@ -9727,7 +9727,7 @@ function applyLight(k) {
 // use it); ?debug shows the Night/Day button (skip to 21:40, sleep to 07:40).
 // Nothing here calls R().
 // =====================================================================
-const GAME_BUILD = '0.99.105-minigame';                         // keep in step with the header's build line
+const GAME_BUILD = '0.99.106-minigame';                         // keep in step with the header's build line
 // ---- the ship notes bus and the flag store (Pillar 4): how every section tells the others what happened ----
 // simNote(kind, data) -> the note { kind, t (ship minute), ...data }: handed to every onSim(kind, fn) listener (and
 //   onSim('*', fn) ones), each in try/catch, so one bad listener never stops the rest. Each note is also kept for two
@@ -9858,7 +9858,10 @@ for (const tok of location.hash.slice(1).split('.')) { const i = tok.indexOf('-'
 const urlFlag = name => URL_FLAGS.has(name) ? URL_FLAGS.get(name) : null;   // a switch's value ('' when it has none), or null
 const NOSAVE = URL_FLAGS.has('nosave') || URL_FLAGS.has('crowd') || URL_FLAGS.has('poses') || URL_FLAGS.has('seats'),   // the crowd, pose and seat demos (section 8b) never touch the save
       DEBUG = URL_FLAGS.has('debug');
-const DEVMODE = URL_FLAGS.has('dev') && !NOSAVE;          // Dev mode (section 25; plans/devmode-plan.html): only with #dev, and its own save ("-dev" on the names); off, nothing changes
+// (0.99.106, the user 2026-12-16) DEVSET_ON: Settings' "Dev mode" On/Off keeps a mark in this browser and loads the game again; the mark turns Dev mode on like the link does
+const DEVSET_ON = true, DEVSET_KEY = 'starship-cadet-devmode';
+const devSetMark = () => { try { return DEVSET_ON && localStorage.getItem(DEVSET_KEY) === '1'; } catch (e) { return false; } };
+const DEVMODE = (URL_FLAGS.has('dev') || devSetMark()) && !NOSAVE;          // Dev mode (section 25; plans/devmode-plan.html): only with #dev, and its own save ("-dev" on the names); off, nothing changes
 const SHORT_FRIDAY = true;                               // Short Fridays and the Captain's address (section 18f; plans/fridays-build-brief.md): on (the user's yes, 2026-10-21); false gives the game without them
 const WEEKEND_ON = true, WEEKEND_TRADS = new Set(['saturday-run', 'every-song', 'night-owls-cocoa', 'sunday-story', 'gerald-clinic', 'garden-picnic', 'bread-day', 'big-jigsaw']);   // the weekend traditions (0.92.5 item 16, FX14; plans/handover-fx14.md): on in the game from 0.92.5 (the user, 2026-10-25: "ship them switched on, no preview"; FX16); false = the game before them. Their .trad files load only with it (section 18's loader)
 const weekendTag = tag => typeof tag === 'string' && tag.startsWith('ev-') && [...WEEKEND_TRADS].some(id => tag === 'ev-' + id || tag.startsWith('ev-' + id + '-'));   // a weekend tradition's plan tag (FX9: their hosts stay to its end)
@@ -12255,7 +12258,7 @@ function deviceLoad(s) {
       kind: typeof a.kind === 'string' ? a.kind : 'social', status: ['asked', 'yes', 'no', 'kept', 'missed'].includes(a.status) ? a.status : 'no', by: typeof a.by === 'string' ? a.by : null,
       ...(Number.isInteger(a.grp) ? { grp: a.grp } : {}), ...(a.places && typeof a.places === 'object' ? { places: Object.fromEntries(Object.entries(a.places).filter(([k, v]) => typeof v === 'string').slice(0, 8)) } : { places: undefined }) }));   // places: each person's seat (0.71.2)
   const pointsSeen = {}; if (d.pointsSeen && typeof d.pointsSeen === 'object') for (const k in d.pointsSeen) if (Number.isInteger(d.pointsSeen[k]) && d.pointsSeen[k] > 0 && k.length < 60) pointsSeen[k] = Math.min(99, d.pointsSeen[k]);
-  return { memos, tipsSeen, appts, booted: d.booted === true, settings: { phosphor: PHOSPHORS[st.phosphor] ? st.phosphor : 'cyan', fx: st.fx !== false, tips: st.tips !== false, quiet: st.quiet === true, ...(st.mgOnce === true ? { mgOnce: true } : {}), ...(Array.isArray(st.mgDone) && st.mgDone.length ? { mgDone: st.mgDone.filter(k => typeof k === 'string' && k.length < 24).slice(-60) } : {}),   // (15m) the minigame version's setting and the games you have finished, kept only once there is something to keep
+  return { memos, tipsSeen, appts, booted: d.booted === true, settings: { phosphor: PHOSPHORS[st.phosphor] ? st.phosphor : 'cyan', fx: st.fx !== false, tips: st.tips !== false, quiet: st.quiet === true, ...(st.mgOnce === true ? { mgOnce: true } : {}), ...(st.mgOff === true ? { mgOff: true } : {}), ...(Array.isArray(st.mgDone) && st.mgDone.length ? { mgDone: st.mgDone.filter(k => typeof k === 'string' && k.length < 24).slice(-60) } : {}),   // (15m) the minigame version's setting and the games you have finished, kept only once there is something to keep
       ...(['all', 'first', 'off'].includes(st.teach) ? { teach: st.teach } : {}), ...(st.doors === 'all' || st.doors === 'none' ? { doors: st.doors } : st.autoDoors === false ? { doors: 'none' } : {}) },   // autoDoors: 0.93.2, kept only when off   // the arrows plan: Teaching arrows, kept only once chosen
     ...(Object.keys(pointsSeen).length ? { pointsSeen } : {}),   // the panel pointer's counts (piece C), only once one has shown
     calendarRemind: { on: r.on !== false, ahead: [15, 30, 60].includes(r.ahead) ? r.ahead : 15, morning: r.morning !== false, per, everyday: r.everyday !== false,
@@ -13645,6 +13648,14 @@ deviceApp({ id: 'mail', title: 'Mail', icon: 'mail', order: 40, badge: () => mai
 // Settings: the screen's colour (the three phosphors), screen effects (the flicker and roll; always off when the
 // phone asks for reduced motion), tips on or off; New game (2026-10-22, from the HUD), which asks on this page first:
 // "Start a new game? Your current game will be lost." Start over (section 13's newGameGo) or Keep playing
+function devSetAct(on) {                                  // Settings' Dev mode: the game as it is is saved, the mark set or cleared, and the page loaded again (Dev mode has its own saves)
+  if (!DEVSET_ON || on === DEVMODE && !(on === false && URL_FLAGS.has('dev'))) return;
+  try { if (typeof saveGame === 'function' && !NOSAVE && !(typeof TITLE !== 'undefined' && TITLE.on)) saveGame(); } catch (e) {}
+  try { if (on) localStorage.setItem(DEVSET_KEY, '1'); else localStorage.removeItem(DEVSET_KEY); } catch (e) { return; }
+  location.reload();
+}
+const devSetBlocks = () => DEVSET_ON && !NOSAVE && (!navigator.webdriver || URL_FLAGS.has('devset')) ? [{ kind: 'text', text: 'Dev mode (testing tools, with its own separate saves; the game loads again)' },
+  { kind: 'buttons', items: [{ label: 'On', action: { app: 'settings', do: 'devmode', arg: true }, on: DEVMODE }, { label: 'Off', action: { app: 'settings', do: 'devmode', arg: false }, on: !DEVMODE }] }] : [];
 function devNewAct(verb) {
   if (verb === 'newgame') { devNewSure = true; return true; }
   if (verb === 'newkeep') { devNewSure = false; return true; }
@@ -13665,7 +13676,7 @@ function saveIO101Blocks() {
 }
 deviceApp({ id: 'settings', title: 'Settings', icon: 'gear', order: 99,
   act(verb, arg) {
-    if (devNewAct(verb)) return; if (GFX100_ON && gfxSettingsAct(verb, arg)) return; if (SND.settingsAct(verb, arg)) return; const st = SHIP.device.settings; if (verb === 'phosphor' && PHOSPHORS[arg]) { st.phosphor = arg; devPhosphorPage(); deviceFire('phosphor'); } else if (verb === 'fx') st.fx = !!arg; else if (verb === 'tips') st.tips = !!arg; else if (verb === 'mgonce') st.mgOnce = !!arg; else if (verb === 'quiet') st.quiet = !!arg;
+    if (devNewAct(verb)) return; if (GFX100_ON && gfxSettingsAct(verb, arg)) return; if (SND.settingsAct(verb, arg)) return; const st = SHIP.device.settings; if (verb === 'phosphor' && PHOSPHORS[arg]) { st.phosphor = arg; devPhosphorPage(); deviceFire('phosphor'); } else if (verb === 'fx') st.fx = !!arg; else if (verb === 'tips') st.tips = !!arg; else if (verb === 'mgonce') st.mgOnce = !!arg; else if (verb === 'mgon') { if (!MG.open()) st.mgOff = !arg; } else if (verb === 'devmode') devSetAct(!!arg); else if (verb === 'quiet') st.quiet = !!arg;
     else if (verb === 'heads') SHIP.device.calendarRemind.on = !!arg; else if (verb === 'everyday') SHIP.device.calendarRemind.everyday = !!arg;
     else if (verb === 'ahead' && [15, 30, 60].includes(arg)) SHIP.device.calendarRemind.ahead = arg;
     else if (verb === 'teach' && TEACH_MODES[arg]) st.teach = arg;
@@ -13678,13 +13689,14 @@ deviceApp({ id: 'settings', title: 'Settings', icon: 'gear', order: 99,
       { kind: 'text', text: 'Screen colour' },
       { kind: 'buttons', items: Object.entries(PHOSPHORS).map(([k, label]) => ({ label, action: { app: 'settings', do: 'phosphor', arg: k }, on: st.phosphor === k })) },
       { kind: 'text', text: 'Screen effects (flicker and roll)' }, { kind: 'buttons', items: on(st.fx, 'fx') },
-      { kind: 'text', text: 'The rest of the settings are on your device, once you have it aboard.' }].concat(saveIO101Blocks()).concat(typeof padSetBlocks === 'function' ? padSetBlocks() : []) };
+      { kind: 'text', text: 'The rest of the settings are on your device, once you have it aboard.' }].concat(saveIO101Blocks()).concat(devSetBlocks()).concat(typeof padSetBlocks === 'function' ? padSetBlocks() : []) };
     return { title: 'Settings', blocks: [
       ...(GFX100_ON ? gfxSettingsBlocks() : []),          // GFX1 (0.99.100): Graphics, Frame rate limit, Show frame rate
       { kind: 'text', text: 'Screen colour' },
       { kind: 'buttons', items: Object.entries(PHOSPHORS).map(([k, label]) => ({ label, action: { app: 'settings', do: 'phosphor', arg: k }, on: st.phosphor === k })) },
       { kind: 'text', text: 'Screen effects (flicker and roll)' }, { kind: 'buttons', items: on(st.fx, 'fx') },
       { kind: 'text', text: 'Tips' }, { kind: 'buttons', items: on(st.tips, 'tips') },
+      ...(MINIGAME_ON && MGSET_ON && MG.can() ? [{ kind: 'text', text: 'Minigames (off: every job just shows its progress bar)' }, { kind: 'buttons', items: on(st.mgOff !== true, 'mgon') }] : []),   // (0.99.106) the whole thing on or off
       ...(MINIGAME_ON && MG.live() ? [{ kind: 'text', text: 'Minigames only once (after you have done a kind of minigame once, that job just shows its progress bar)' }, { kind: 'buttons', items: on(st.mgOnce === true, 'mgonce') }] : []),   // (15m, the user 2026-12-14) off unless you choose it
       { kind: 'text', text: 'Quiet off shift (work news as badges, no pop-ups, outside your shift)' }, { kind: 'buttons', items: on(st.quiet, 'quiet') },
       ...(AUTO_DOORS_ON ? [{ kind: 'text', text: ADOOR_WORDS }, { kind: 'buttons', items: ADOOR_CHOICES.map(([k, label]) => ({ label, action: { app: 'settings', do: 'doors', arg: k }, on: doorsMode() === k })) }] : []),   // 0.93.2: Auto doors (15b)
@@ -13696,7 +13708,7 @@ deviceApp({ id: 'settings', title: 'Settings', icon: 'gear', order: 99,
       { kind: 'text', text: 'Meals and your shift too' }, { kind: 'buttons', items: on(R.everyday, 'everyday') },
       ...(teachShown() ? [{ kind: 'text', text: 'Teaching arrows (pointers that show you something new)' },
         { kind: 'buttons', items: Object.entries(TEACH_MODES).map(([k, label]) => ({ label, action: { app: 'settings', do: 'teach', arg: k }, on: teachMode() === k })) }] : [])]
-      .concat(saveIO101Blocks()).concat(typeof padSetBlocks === 'function' ? padSetBlocks() : []) };   // the Controller page's button, once a pad is seen (section 26, P4)
+      .concat(saveIO101Blocks()).concat(devSetBlocks()).concat(typeof padSetBlocks === 'function' ? padSetBlocks() : []) };   // the Controller page's button, once a pad is seen (section 26, P4)
   } });
 
 // Wallet: credits and your locker (0.28.10)
@@ -15684,7 +15696,7 @@ let BAR_TXT = '';
 // Skip puts the window away and the plain bar carries on. Tips wait while a window is up (the device skin asks MG.open).
 // Off: MINIGAME_ON false, a controller in use, or a check's browser (navigator.webdriver) without ?mg in the address.
 // Everything inside is in its own scope: it shares no name with the game, and Math.random here never touches R()
-const MINIGAME_ON = true;
+const MINIGAME_ON = true, MGSET_ON = true;
 const MG = (() => {
 let cv = null, g = null, pad = null, hintEl = null, skipEl = null, W = 0, H = 0, DPR = 1, G = null, cur = null, last = 0, vec = null;
 const PT = { x: 0, y: 0 }, WON = new Set(), FONT = '"Avenir Next","Segoe UI",system-ui,sans-serif', MONO = 'ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace';
@@ -16749,7 +16761,9 @@ function pick(A) {
 function doneList() { const st = SHIP.device && SHIP.device.settings; return st ? (Array.isArray(st.mgDone) ? st.mgDone : (st.mgDone = [])) : []; }
 function onceSkip(p) { const st = SHIP.device && SHIP.device.settings; return !!(st && st.mgOnce === true && p.n && doneList().includes(p.n)); }
 // ---- the window on the page ----
-function live() { return MINIGAME_ON && (!navigator.webdriver || URL_FLAGS.has('mg')) && !document.body.classList.contains('pad'); }
+// (0.99.106, the user 2026-12-16) Settings' "Minigames" On/Off (MGSET_ON): off, every job is its plain bar and card, as in the game without minigames
+function can() { return MINIGAME_ON && (!navigator.webdriver || URL_FLAGS.has('mg')) && !document.body.classList.contains('pad'); }
+function live() { return can() && !(MGSET_ON && SHIP.device && SHIP.device.settings && SHIP.device.settings.mgOff === true); }
 function make() {
   if (cv) return;
   const st = document.createElement('style');
@@ -16899,7 +16913,7 @@ function tick() {
 }
 // for checks (mg_check.py): every game by name, the picker, and a way to open one over the activity you are in
 const GAMES = { beltPip, relayPip, tunePip, elementPip, sealPip, scrubPip, pumpPip, lampPip, filterPip, chargePip, bowlPip, greasePip, roundsPip, valvePip, breakerPip, cablePip, cellPip, cardPip, bearingPip, calibratePip, jamPip, burstPip, screwPip, soapPip, scanPip, gaugePip, nozzlePip, makePip, teamPip, rewirePip, testerPip, liftRoofPip, arrayPip, coilPip, reactorPip, callPip };
-return { tick, open: () => !!cur, holds: A => !!cur && cur.A === A && !cur.passive && (!cur.won || !!cur.then), live, pick, GAMES, card, after, LESSON,
+return { tick, open: () => !!cur, holds: A => !!cur && cur.A === A && !cur.passive && (!cur.won || !!cur.then), live, can, pick, GAMES, card, after, LESSON,
   top: () => cur && cur.rect && cv && !cv.hidden ? cur.rect.y - (hintEl && hintEl.offsetHeight || 44) - 14 : 0,   // the lowest a speech bubble may sit while the window is up (0: no window)
   state: () => cur ? { key: cur.key, title: cur.title, won: cur.won, rect: cur.rect, hint: hintEl ? hintEl.textContent : '', demo: cur.demo ? cur.demo.id : null, standing: !cur.A, then: !!cur.then, passive: !!cur.passive, glance: G && G.state ? G.state() : null, finger: cur.demo ? { x: Math.round(DM.x), y: Math.round(DM.y), down: DM.dn, k: DM.k } : null } : null,
   win: () => { if (cur) finish('check'); }, skip,
@@ -54989,7 +55003,7 @@ function apptSlots(kind, host, from, n = 6) {
   for (let d = Math.max(from || 0, R.today ? today : today + 1); d <= today + (R.days || APPT_ASK_DAYS); d++) {
     if (p && typeof aboard === 'function' && !aboard(p, d)) continue;
     for (const [a, b] of R.times(p, d)) {
-      if ((d - 1) * 1440 + a < now + 30 || mine.some(x => x.day === d && x.from < b && a < x.to) || eventPauses({ id: 'appt-' + kind, at: [a, b] }, d) || lightBusy(d, a, b) || !apptYouFree(d, a, b)) continue;   // never in a ship-wide event's paused hours (the storm); nor the Last Light's hour (0.99.7, EV1)
+      if ((d - 1) * 1440 + a < now + 30 || mine.some(x => x.day === d && x.from < b && a < x.to) || eventPauses({ id: 'appt-' + kind, at: [a, b] }, d) || lightBusy(d, a, b) || !(SHADOWDUTY_ON && kind === 'shadow') && !apptYouFree(d, a, b)) continue;   // never in a ship-wide event's paused hours (the storm); nor the Last Light's hour (0.99.7, EV1)
       if (R.path === 'appt') { const w = apptOverlayAt(kind, host); if (w && apptReply(p, { with: [host], at: (d - 1) * 1440 + a, len: b - a, where: w, kind: 'invite' }).answer === 'yes' && push({ day: d, from: a, to: b, shift: false })) return out; continue; }
       if (R.guests) { if (R.guests(d).filter(q => apptLate(evPerson(q), d, a, b, R)).length >= 2 && push({ day: d, from: a, to: b, shift: false })) return out; continue; }
       const sh = R.onShift(host, d), w = R.where(host)[0];
@@ -55037,6 +55051,21 @@ function apptAskable() {
   return out;
 }
 let APPT_SAY = null;
+// (0.99.106, the user 2026-12-16) An hour in another department is a duty, not an invitation: from the second week the ship
+// books one for you each week (a department in turn, inside its host's shift and yours), with no asking and no answer; it is
+// the one appointment allowed in your shift hours. Tried once a ship day until the week has one.
+const SHADOWDUTY_ON = true; let APPT_DUTY_DAY = 0;
+function apptShadowDuty(d) {
+  if (!SHADOWDUTY_ON || d < 8 || APPT_DUTY_DAY === d) return null; APPT_DUTY_DAY = d;
+  const wk = x => Math.floor((x - 1) / 7), X = apptState(), R = APPT_RULES.shadow, H = R.hosts;
+  if (!APPT_WORDS.shadow || X.book.some(b => b.kind === 'shadow' && !b.gone && wk(b.day) === wk(d)) || H.some(h => apptKeptOn('shadow', h).some(x => wk(x) === wk(d)))) return null;
+  for (let i = 0; i < H.length; i++) {
+    const host = H[(wk(d) + i) % H.length]; if (!evPerson(host) || R.dept(host) === 'works') continue;
+    const b = apptTry('shadow', host, apptSlots('shadow', host, d + 1).filter(s => wk(s.day) === wk(d) && weekday(s.day) < 5));
+    if (b) { b.duty = true; if (typeof deviceNotify === 'function') deviceNotify({ app: 'appointments', text: 'Assigned: an hour with ' + APPT_DEPT_WORD[R.dept(host)] + ', ' + devDayName(b.day) + ' ' + hhmm(b.from) + '.', urgent: false }); return b; }
+  }
+  return null;
+}
 function apptAsk(kind, host) {                           // you ask; they answer with a time, or not this week
   const b = apptCan(kind, host, SHIP.time.day + 1) ? apptTry(kind, host, apptSlots(kind, host)) : null, n = (APPT_WORDS[kind].ask || []).length;
   const p = evPerson(b ? b.host : host === 'bunk' ? apptBunkmates()[0] : host), q = apptWord(kind, 'ask', 0, {}, p.id);
@@ -55049,6 +55078,7 @@ function apptAsk(kind, host) {                           // you ask; they answer
 function apptHour(now) {
   const X = apptState(), d = Math.floor(now / 1440) + 1, m = now - (d - 1) * 1440;
   X.offers = X.offers.filter(o => o.day >= d - 1 && o.status === 'asked');
+  if (SHADOWDUTY_ON && m >= 480 && m <= 1200) apptShadowDuty(d);
   if (m < 480 || m > 1200 || X.offerDay === d || APPTFREE_ON && d < APPT_FREE_DAY) return;
   for (const kind of Object.keys(APPT_RULES)) if ((APPT_WORDS[kind] || {}).starts === 'invite') for (const host of APPT_RULES[kind].hosts) {
     if (!apptCan(kind, host, d + 1) || (X.declined || {})[apptKeyOf(kind, host)] > d - 7 || schedU(idHash(host), d * 24 + Math.floor(m / 60), 1201) > .25) continue;
