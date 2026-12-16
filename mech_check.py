@@ -1646,9 +1646,9 @@ M21 = r"""((k, opt) => {
     if (k === 0) { const b = sdPeek().book[0]; out.effect = b ? [b.day, b.at, b.branch, b.job] : null; }
     if (k === 1) { const j = SHIP.jobs.find(x => x.reserved === M21_SLOT); out.effect = j ? [j.m21, heldForYou(j), j.machine, Math.round((j.until - shipNow()) / 1440), !!j.cause] : null;
       const cond = id => SHIP.machines[id].cond; out.worst = j ? machineList().filter(x => !x.stub && SHIP.machines[x.id] && panelPlace(x.id) && !ENGINE_KINDS.has(x.kind) && jobTier({ machine: x.id }) <= playerTier() && x.id !== j.machine && !SHIP.jobs.some(y => y !== j && y.machine === x.id && y.status !== 'done')).every(x => cond(x.id) >= cond(j.machine)) : null; }
-    if (k === 2) { const before = M21_PARTS.map(p => SHIP.stores[p] || 0); const seen = [];
-      for (let h = (d - 1) * 24 + 10; h <= (d + 3) * 24; h++) { const t = h * 60; for (const f of WORK_TICKS) try { f(t, true); } catch (e) { } if (!seen.length && (SHIP.stores[M21_PARTS[0]] || 0) !== before[0]) seen.push([Math.floor(t / 1440) + 1, t % 1440]); }
-      out.effect = [m21State().order, m21State().got, M21_PARTS.map((p, i) => (SHIP.stores[p] || 0) - before[i]), seen[0] || null, SHIP.mail.filter(x => x.from === 'Stores' && /parts order/i.test(x.subject)).length]; }
+    if (k === 2) { const before = M21_PARTS.map(p => SHIP.stores[p] || 0); const seen = []; let last = before.slice(); const up = before.map(() => 0);   // counts what arrives: the crew may use a part from the shelf in these days
+      for (let h = (d - 1) * 24 + 10; h <= (d + 3) * 24; h++) { const t = h * 60; for (const f of WORK_TICKS) try { f(t, true); } catch (e) { } const cur = M21_PARTS.map(p => SHIP.stores[p] || 0); cur.forEach((v, i) => { if (v > last[i]) up[i] += v - last[i]; }); if (!seen.length && cur[0] > last[0]) seen.push([Math.floor(t / 1440) + 1, t % 1440]); last = cur; }
+      out.effect = [m21State().order, m21State().got, up, seen[0] || null, SHIP.mail.filter(x => x.from === 'Stores' && /parts order/i.test(x.subject)).length]; }
     return out;
   } finally { promoNotice = pn; }
 })"""
